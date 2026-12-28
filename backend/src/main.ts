@@ -9,9 +9,15 @@ async function bootstrap() {
   const app = await NestFactory.create<NestExpressApplication>(AppModule);
   configureApp(app);
   const config: ConfigService<Env, true> = app.get(ConfigService);
-  await app.listen(
-    config.get('PORT', { infer: true }),
-    config.get('HOST', { infer: true }),
-  );
+  const port = config.get('PORT', { infer: true });
+  if (process.env.VERCEL) {
+    // Vercel passes requests on itself, and doesn't find a server that only
+    // listens on one address.
+    await app.listen(port);
+  } else {
+    await app.listen(port, config.get('HOST', { infer: true }));
+  }
 }
-await bootstrap();
+// Not awaited: Vercel waits for this file to load before it lets the server
+// start listening.
+void bootstrap();
