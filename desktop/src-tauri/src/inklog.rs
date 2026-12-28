@@ -11,8 +11,8 @@ use crate::convert::Upload;
 use crate::error::{Error, Result};
 use crate::game::Kind;
 
-/// Where Inklog runs while it's being built. There is no public address yet.
-pub const DEFAULT_ADDRESS: &str = "http://localhost:3000";
+/// The public Inklog. The person can enter another address with their key.
+pub const DEFAULT_ADDRESS: &str = "https://inklog-app.vercel.app";
 
 pub enum Outcome {
     /// Inklog has it now, or had it already. It answers the same to both.

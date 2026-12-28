@@ -1,0 +1,76 @@
+name: Desktop app
+
+on:
+  push:
+    tags: ["desktop-v*"]
+  pull_request:
+    paths: ["desktop/**", ".github/workflows/desktop.yml"]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: desktop-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  build:
+    strategy:
+      matrix:
+        include:
+          - system: macos-latest
+            args: --target universal-apple-darwin --bundles app,dmg
+            file: desktop/src-tauri/target/universal-apple-darwin/release/bundle/dmg/*.dmg
+          - system: windows-latest
+            args: --bundles nsis
+            file: desktop/src-tauri/target/release/bundle/nsis/*-setup.exe
+    runs-on: ${{ matrix.system }}
+    timeout-minutes: 60
+    defaults:
+      run:
+        shell: bash
+        working-directory: desktop/src-tauri
+    steps:
+      - uses: actions/checkout@v7
+      - name: Check that the tag matches the app's version
+        if: github.ref_type == 'tag'
+        run: |
+          version="${GITHUB_REF_NAME#desktop-v}"
+          grep -qF "\"version\": \"$version\"" tauri.conf.json
+          grep -qxF "version = \"$version\"" Cargo.toml
+      - name: Set up Rust
+        run: |
+          rustup update stable --no-self-update
+          rustup default stable
+      - name: Add both kinds of Mac
+        if: runner.os == 'macOS'
+        run: rustup target add aarch64-apple-darwin x86_64-apple-darwin
+      - run: cargo test --locked
+      - name: Build
+        working-directory: desktop
+        run: npx --yes @tauri-apps/cli@2.12.3 build ${{ matrix.args }}
+      - uses: actions/upload-artifact@v7
+        with:
+          name: inklog-${{ runner.os }}
+          path: ${{ matrix.file }}
+          if-no-files-found: error
+
+  release:
+    if: github.ref_type == 'tag'
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
+        with:
+          path: files
+          merge-multiple: true
+      - name: Draft the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          (cd files && sha256sum -- * > SHA256SUMS.txt)
+          gh release create "$GITHUB_REF_NAME" files/* --draft --verify-tag \
+            --title "Inklog ${GITHUB_REF_NAME#desktop-v}" --notes-file desktop/RELEASE_NOTES.md

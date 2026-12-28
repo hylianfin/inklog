@@ -60,7 +60,7 @@ pub enum Error {
     NoInklogKey,
     #[error("Couldn't read or save the battle log: {0}")]
     Store(#[from] rusqlite::Error),
-    #[error("Couldn't use the keychain: {0}")]
+    #[error("Couldn't reach your saved sign-in: {0}")]
     Keychain(#[from] keyring::Error),
     #[error("Couldn't open your browser: {0}")]
     Browser(#[from] tauri_plugin_opener::Error),

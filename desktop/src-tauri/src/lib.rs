@@ -18,6 +18,8 @@ use std::time::{Duration, SystemTime, UNIX_EPOCH};
 use serde::Serialize;
 use tauri::{AppHandle, Emitter, Manager, State};
 use tauri_plugin_opener::OpenerExt;
+use tokio::sync::Notify;
+use tokio::time::Instant;
 
 use error::{Error, Result};
 use inklog::{DEFAULT_ADDRESS, Inklog, Owner};
@@ -28,13 +30,17 @@ use store::Store;
 use sync::Rehearsal;
 use vault::Secrets;
 
-/// SplatNet keeps 50 games of each kind, so this is far more often than needed
-/// to miss none. It matches what s3s does.
-const AUTO_SYNC_EVERY: Duration = Duration::from_secs(5 * 60);
+/// How many seconds to leave between automatic syncs, and what people can
+/// change it to. SplatNet keeps 50 games of each kind, so all of these are more
+/// often than needed to miss none. The first two match what s3s does.
+const SYNC_SECONDS_AT_FIRST: u64 = 5 * 60;
+const FEWEST_SYNC_SECONDS: u64 = 60;
+const MOST_SYNC_SECONDS: u64 = 60 * 60;
 /// How many games the window lists.
 const SHOWN: u32 = 300;
 
 const AUTO_SYNC: &str = "auto sync";
+const SYNC_SECONDS: &str = "sync seconds";
 const LAST_SYNC: &str = "last sync";
 const PLAYER: &str = "player";
 /// "on" once the person has seen the test run and pressed Upload.
@@ -48,6 +54,10 @@ struct App {
     secrets: Mutex<Secrets>,
     login: tokio::sync::Mutex<Option<LoginAttempt>>,
     syncing: tokio::sync::Mutex<()>,
+    /// When the last sync began, automatic or not. None until the first one.
+    checked: Mutex<Option<Instant>>,
+    /// Wakes the automatic sync up to work out again when it's due.
+    schedule: Notify,
     upload_problem: Mutex<Option<Error>>,
     /// Whether the keychain has answered yet. macOS may be asking the person.
     unlocked: AtomicBool,
@@ -67,6 +77,10 @@ struct Status {
     /// Whether this build has the nxapi registration that signing in needs.
     can_sign_in: bool,
     auto_sync: bool,
+    sync_seconds: u64,
+    /// When the next automatic sync is due, in seconds since 1970. None when
+    /// there won't be one.
+    next_sync: Option<u64>,
     stopped: Option<String>,
     /// Seconds since 1970.
     last_sync: Option<u64>,
@@ -109,6 +123,12 @@ impl App {
         };
         let player: Option<Player> =
             store.setting(PLAYER)?.and_then(|player| serde_json::from_str(&player).ok());
+        let auto_sync = store.setting(AUTO_SYNC)?.as_deref() != Some("off");
+        let stopped = lock(&self.stopped).clone();
+        let sync_seconds = sync_seconds(&store)?;
+        let next_sync = (auto_sync && account.is_some() && stopped.is_none() && !self.sample).then(|| {
+            now() + self.due(sync_seconds).saturating_duration_since(Instant::now()).as_secs()
+        });
         Ok(Status {
             account: account.map(|account| {
                 let mut player = player.unwrap_or_default();
@@ -123,8 +143,10 @@ impl App {
             unlocked: self.unlocked.load(Ordering::Acquire),
             syncing: self.syncing.try_lock().is_err(),
             can_sign_in: self.net.nxapi.is_complete(),
-            auto_sync: store.setting(AUTO_SYNC)?.as_deref() != Some("off"),
-            stopped: lock(&self.stopped).clone(),
+            auto_sync,
+            sync_seconds,
+            next_sync,
+            stopped,
             last_sync: store.setting(LAST_SYNC)?.and_then(|time| time.parse().ok()),
             saved,
             waiting,
@@ -139,6 +161,13 @@ impl App {
             inklog_address: self.inklog_address(&store)?,
             sample: self.sample,
         })
+    }
+
+    fn due(&self, sync_seconds: u64) -> Instant {
+        match *lock(&self.checked) {
+            Some(checked) => checked + Duration::from_secs(sync_seconds),
+            None => Instant::now(),
+        }
     }
 
     fn inklog_address(&self, store: &Store) -> Result<String> {
@@ -310,6 +339,17 @@ async fn start_uploads(handle: AppHandle) -> Result<Status> {
 #[tauri::command]
 fn set_auto_sync(app: State<App>, on: bool) -> Result<Status> {
     lock(&app.store).set(AUTO_SYNC, if on { "on" } else { "off" })?;
+    app.schedule.notify_one();
+    app.status()
+}
+
+/// Changes how long to wait between automatic syncs. A number out of range
+/// becomes the nearest one that's allowed.
+#[tauri::command]
+fn set_sync_seconds(app: State<App>, seconds: u64) -> Result<Status> {
+    let seconds = seconds.clamp(FEWEST_SYNC_SECONDS, MOST_SYNC_SECONDS);
+    lock(&app.store).set(SYNC_SECONDS, &seconds.to_string())?;
+    app.schedule.notify_one();
     app.status()
 }
 
@@ -338,6 +378,8 @@ async fn run_sync(handle: &AppHandle) -> Result<()> {
     let app = handle.state::<App>();
     let _running = app.syncing.try_lock().map_err(|_| Error::AlreadySyncing)?;
     let before = lock(&app.secrets).account.clone().ok_or(Error::NotConnected)?;
+    *lock(&app.checked) = Some(Instant::now());
+    app.schedule.notify_one();
     let _ = handle.emit("syncing", ());
     let mut account = before.clone();
 
@@ -395,11 +437,15 @@ async fn auto_sync(handle: AppHandle) {
     if !handle.state::<App>().sample {
         unlock(&handle).await;
     }
-    let mut every = tokio::time::interval(AUTO_SYNC_EVERY);
-    every.set_missed_tick_behavior(tokio::time::MissedTickBehavior::Delay);
+    let app = handle.state::<App>();
     loop {
-        every.tick().await;
-        let app = handle.state::<App>();
+        let seconds = sync_seconds(&lock(&app.store)).unwrap_or(SYNC_SECONDS_AT_FIRST);
+        tokio::select! {
+            () = tokio::time::sleep_until(app.due(seconds)) => {}
+            // Another sync began or the setting changed, so it's due at another time.
+            () = app.schedule.notified() => continue,
+        }
+        *lock(&app.checked) = Some(Instant::now());
         let ready = app.status().is_ok_and(|now| now.account.is_some() && now.auto_sync && now.stopped.is_none());
         if !ready || app.sample {
             continue;
@@ -411,6 +457,11 @@ async fn auto_sync(handle: AppHandle) {
         }
         let _ = handle.emit("synced", ());
     }
+}
+
+fn sync_seconds(store: &Store) -> Result<u64> {
+    let saved = store.setting(SYNC_SECONDS)?.and_then(|seconds| seconds.parse().ok());
+    Ok(saved.unwrap_or(SYNC_SECONDS_AT_FIRST).clamp(FEWEST_SYNC_SECONDS, MOST_SYNC_SECONDS))
 }
 
 fn lock<T>(mutex: &Mutex<T>) -> MutexGuard<'_, T> {
@@ -445,6 +496,8 @@ pub fn run() {
                 secrets: Mutex::new(Secrets { account, inklog_key: None }),
                 login: Default::default(),
                 syncing: Default::default(),
+                checked: Default::default(),
+                schedule: Default::default(),
                 stopped: Default::default(),
                 upload_problem: Default::default(),
                 unlocked: AtomicBool::new(sample.is_some()),
@@ -470,6 +523,7 @@ pub fn run() {
             rehearse_upload,
             start_uploads,
             set_auto_sync,
+            set_sync_seconds,
             sync_now
         ])
         .run(tauri::generate_context!())
@@ -480,19 +534,25 @@ pub fn run() {
 mod tests {
     use super::*;
 
-    #[test]
-    fn status_says_when_the_key_stopped_working() {
-        let app = App {
+    fn app() -> App {
+        App {
             net: Net::new(Endpoints::default(), NxapiClient::default()),
             store: Mutex::new(Store::in_memory().unwrap()),
             secrets: Default::default(),
             login: Default::default(),
             syncing: Default::default(),
+            checked: Default::default(),
+            schedule: Default::default(),
             stopped: Default::default(),
             upload_problem: Default::default(),
             unlocked: AtomicBool::new(true),
             sample: true,
-        };
+        }
+    }
+
+    #[test]
+    fn status_says_when_the_key_stopped_working() {
+        let app = app();
         let status = app.status().unwrap();
         assert!(status.inklog.is_none() && !status.uploads && !status.key_refused);
 
@@ -504,5 +564,26 @@ mod tests {
         assert_eq!(status.inklog.unwrap().handle, "moss");
         assert!(status.uploads && status.key_refused);
         assert!(status.upload_problem.unwrap().contains("reset"));
+    }
+
+    #[test]
+    fn the_next_sync_follows_the_setting() {
+        let mut app = app();
+        app.sample = false;
+        assert_eq!(app.status().unwrap().sync_seconds, 300);
+        assert_eq!(app.status().unwrap().next_sync, None, "nobody is connected");
+
+        lock(&app.secrets).account = Some(Account::from_tokens("a.b.c", "bullet").unwrap());
+        *lock(&app.checked) = Some(Instant::now());
+        for (saved, seconds) in [("90", 90), ("5", 60), ("99999", 3600), ("soon", 300)] {
+            lock(&app.store).set(SYNC_SECONDS, saved).unwrap();
+            let status = app.status().unwrap();
+            assert_eq!(status.sync_seconds, seconds);
+            let wait = status.next_sync.unwrap() - now();
+            assert!((seconds - 2..=seconds).contains(&wait), "{wait} of {seconds}");
+        }
+
+        lock(&app.store).set(AUTO_SYNC, "off").unwrap();
+        assert_eq!(app.status().unwrap().next_sync, None);
     }
 }
