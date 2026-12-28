@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width" />
+    <meta name="color-scheme" content="light dark" />
+    <title>Inklog</title>
+    <link rel="stylesheet" href="app.css" />
+    <script type="module" src="app.js"></script>
+  </head>
+  <body>
+    <div id="drag" data-tauri-drag-region></div>
+
+    <aside>
+      <section id="who" aria-label="Your account"></section>
+      <nav id="filters" aria-label="Games"></nav>
+      <footer>
+        <p id="problem" role="alert" hidden></p>
+        <p id="state" role="status"></p>
+        <button id="sync">Sync now</button>
+        <label class="check"><input type="checkbox" id="auto" /> Sync every 5 minutes</label>
+      </footer>
+    </aside>
+
+    <main id="games">
+      <section id="list" aria-label="Battle list"></section>
+      <section id="detail" aria-label="Selected game" aria-live="polite"></section>
+    </main>
+
+    <main id="connect" hidden>
+      <div>
+        <h1>Connect your account</h1>
+        <p>Inklog reads your battles from SplatNet 3, so it needs a way in. Pick whichever suits you.</p>
+
+        <div class="switch" role="radiogroup" aria-label="How to connect">
+          <label><input type="radio" name="method" value="nintendo" /> Sign in with Nintendo</label>
+          <label><input type="radio" name="method" value="tokens" /> Paste tokens</label>
+        </div>
+
+        <section id="by-nintendo">
+          <p id="not-set-up" class="notice" hidden>
+            Nintendo sign-in is off in this build until <code>src-tauri/nxapi.json</code> is filled in. You can paste
+            tokens instead.
+          </p>
+          <p>
+            You sign in once and the app stays connected. Nintendo's sign-in only works with help from
+            <a href="https://github.com/samuelthomas2774/nxapi-znca-api" target="_blank">nxapi</a>, a service run by
+            neither Nintendo nor Inklog. It receives your Nintendo Account ID, your ID token, your Switch app token, and
+            what the sign-in sends to and gets back from Nintendo. It never receives your password.
+          </p>
+          <label class="check"><input type="checkbox" id="agree" /> I agree to share this with nxapi</label>
+          <ol>
+            <li>
+              <p>Sign in on Nintendo's page and stop at the “Select this account” button.</p>
+              <button id="open-nintendo" disabled>Open Nintendo sign-in</button>
+            </li>
+            <li>
+              <form id="finish">
+                <label for="link">Right-click that button, copy the link, and paste it here.</label>
+                <div class="field">
+                  <input id="link" autocomplete="off" spellcheck="false" disabled />
+                  <button id="finish-button" disabled>Finish sign-in</button>
+                </div>
+              </form>
+            </li>
+          </ol>
+        </section>
+
+        <form id="by-tokens">
+          <p>
+            For people who take their tokens out of the Switch app themselves. Nothing goes to nxapi this way. The tokens
+            last about six hours, and then you paste new ones.
+            <a href="https://github.com/frozenpandaman/s3s/wiki/mitmproxy-instructions" target="_blank">How to find them</a>
+          </p>
+          <label for="gtoken">gtoken</label>
+          <input id="gtoken" type="password" autocomplete="off" spellcheck="false" />
+          <label for="bullet">bulletToken</label>
+          <input id="bullet" type="password" autocomplete="off" spellcheck="false" aria-describedby="bullet-hint" />
+          <p id="bullet-hint" class="hint">You can leave this empty. The app gets one with your gtoken.</p>
+          <button id="use-tokens">Check and connect</button>
+        </form>
+
+        <p id="connect-problem" class="notice" role="alert" hidden></p>
+        <button id="back" class="quiet">Back to your games</button>
+      </div>
+    </main>
+
+    <main id="inklog" hidden>
+      <div>
+        <h1>Send your battles to Inklog</h1>
+
+        <form id="key-form">
+          <p>
+            Copy your API key from Inklog's settings and paste it here.
+            <a id="find-key" target="_blank">Open Inklog's settings</a>
+          </p>
+          <label for="key">API key</label>
+          <input id="key" type="password" autocomplete="off" spellcheck="false" />
+          <label for="address">Inklog's address</label>
+          <input id="address" autocomplete="off" spellcheck="false" aria-describedby="address-hint" />
+          <p id="address-hint" class="hint">Keep this unless your Inklog runs somewhere else.</p>
+          <button id="use-key">Check key</button>
+        </form>
+
+        <section id="rehearsal" aria-live="polite"></section>
+
+        <p id="inklog-problem" class="notice" role="alert" hidden></p>
+        <button id="inklog-back" class="quiet">Back to your games</button>
+      </div>
+    </main>
+  </body>
+</html>
