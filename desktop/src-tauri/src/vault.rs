@@ -1,5 +1,8 @@
-//! What must stay secret, in the system keychain. It's all one entry, so
-//! macOS asks for permission once and not once per secret.
+//! What must stay secret, in the system keychain: Keychain on macOS, Credential
+//! Manager on Windows. On macOS it's all one entry, so the person is asked for
+//! permission once and not once per secret. Windows never asks, but limits an
+//! entry to 1280 UTF-16 units, which is less than one sign-in. There it's
+//! split over as many entries as it takes.
 
 use keyring::{Entry, Error::NoEntry};
 use serde::{Deserialize, Serialize};
@@ -31,32 +34,104 @@ impl Secrets {
     }
 }
 
-fn entry() -> Result<Entry> {
-    Ok(Entry::new("Inklog", "Nintendo Account")?)
+const NAME: &str = "Nintendo Account";
+/// Characters per entry. One character is at most two UTF-16 units.
+const PART: usize = if cfg!(windows) { 640 } else { usize::MAX };
+
+/// The first entry has the plain name, the others end in their number.
+fn entry(name: &str, part: usize) -> Result<Entry> {
+    let name = if part == 0 { name.to_owned() } else { format!("{name} {}", part + 1) };
+    Ok(Entry::new("Inklog", &name)?)
+}
+
+fn split(text: &str, size: usize) -> Vec<String> {
+    let mut parts = vec![String::new()];
+    let mut room = size;
+    for character in text.chars() {
+        if room == 0 {
+            parts.push(String::new());
+            room = size;
+        }
+        parts.last_mut().expect("there is always a part").push(character);
+        room -= 1;
+    }
+    parts
+}
+
+fn read(name: &str) -> Result<Option<String>> {
+    let mut whole = String::new();
+    for part in 0.. {
+        match entry(name, part)?.get_password() {
+            Ok(text) => whole.push_str(&text),
+            Err(NoEntry) if part == 0 => return Ok(None),
+            Err(NoEntry) => break,
+            Err(error) => return Err(error.into()),
+        }
+        if PART == usize::MAX {
+            break;
+        }
+    }
+    Ok(Some(whole))
+}
+
+fn write(name: &str, text: &str) -> Result<()> {
+    let parts = split(text, PART);
+    for (part, text) in parts.iter().enumerate() {
+        entry(name, part)?.set_password(text)?;
+    }
+    if PART == usize::MAX { Ok(()) } else { erase(name, parts.len()) }
+}
+
+/// Deletes the entries from this one on.
+fn erase(name: &str, first: usize) -> Result<()> {
+    for part in first.. {
+        match entry(name, part)?.delete_credential() {
+            Ok(()) if PART == usize::MAX => break,
+            Ok(()) => {}
+            Err(NoEntry) => break,
+            Err(error) => return Err(error.into()),
+        }
+    }
+    Ok(())
 }
 
 pub fn load() -> Result<Secrets> {
-    match entry()?.get_password() {
-        Ok(saved) => Ok(Secrets::read(&saved)),
-        Err(NoEntry) => Ok(Secrets::default()),
-        Err(error) => Err(error.into()),
-    }
+    Ok(read(NAME)?.map(|saved| Secrets::read(&saved)).unwrap_or_default())
 }
 
 pub fn save(secrets: &Secrets) -> Result<()> {
     if secrets.is_empty() {
-        return match entry()?.delete_credential() {
-            Ok(()) | Err(NoEntry) => Ok(()),
-            Err(error) => Err(error.into()),
-        };
+        return erase(NAME, 0);
     }
-    let secrets = serde_json::to_string(secrets).expect("secrets are plain text");
-    Ok(entry()?.set_password(&secrets)?)
+    write(NAME, &serde_json::to_string(secrets).expect("secrets are plain text"))
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn splits_what_does_not_fit() {
+        assert_eq!(split("abcde", 2), ["ab", "cd", "e"]);
+        assert_eq!(split("🦑🐙", 1), ["🦑", "🐙"]);
+        assert_eq!(split("abcd", 2), ["ab", "cd"]);
+        assert_eq!(split("abcd", usize::MAX), ["abcd"]);
+    }
+
+    /// Uses the real Credential Manager. macOS would ask the person first.
+    #[cfg(windows)]
+    #[test]
+    fn windows_keeps_a_long_sign_in() {
+        let name = "Inklog test";
+        let long = "🦑token".repeat(700);
+        erase(name, 0).unwrap();
+        write(name, &long).unwrap();
+        assert_eq!(read(name).unwrap().as_deref(), Some(&*long));
+        write(name, "short").unwrap();
+        assert_eq!(read(name).unwrap().as_deref(), Some("short"));
+        erase(name, 0).unwrap();
+        assert_eq!(read(name).unwrap(), None);
+    }
 
     #[test]
     fn keeps_a_sign_in_saved_by_the_first_version() {

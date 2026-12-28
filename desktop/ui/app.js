@@ -131,7 +131,8 @@ function who() {
         "div",
         { class: "nobody" },
         el("h2", {}, "Opening your account"),
-        el("p", {}, "Your computer may ask whether Inklog can use the keychain. That's where your sign-in is saved."),
+        navigator.userAgent.includes("Mac") &&
+          el("p", {}, "Your Mac may ask whether Inklog can use the keychain. That's where your sign-in is saved."),
       ),
     ];
   }

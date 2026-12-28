@@ -6,11 +6,14 @@ Saves your Splatoon 3 battles and Salmon Run shifts from SplatNet 3 and sends th
 
 ## Status
 
+Downloads for Mac and Windows are on the [releases page](https://github.com/hylianfin/inklog/releases). The Windows
+version is built and tested automatically, but nobody has signed in with it yet.
+
 | Part | State |
 | --- | --- |
 | Signing in with Nintendo, reading and saving battles | Works, tried with a real account on Switch app 3.6.0 |
 | Pasting tokens | Works against a mock server. Not yet tried with real tokens |
-| Sending to Inklog | The conversion matches s3s field by field. Not yet uploaded to a real Inklog account |
+| Sending to Inklog | The conversion matches s3s field by field. Works, tried with a real account |
 
 ## Run it
 
@@ -18,7 +21,7 @@ Saves your Splatoon 3 battles and Salmon Run shifts from SplatNet 3 and sends th
 cargo install tauri-cli --locked   # once
 cargo tauri dev                    # from this folder
 INKLOG_SAMPLE=1 cargo tauri dev    # made-up player and games, no account needed
-cargo tauri build                  # makes the .app and .dmg
+cargo tauri build                  # makes the .app and .dmg, or the installer on Windows
 ```
 
 `INKLOG_SAMPLE` can also be `tokens`, `expired` or `none`, to see the app with pasted tokens, with tokens that ran out, or
@@ -66,8 +69,8 @@ Games get the same IDs as from s3s, so games that s3s already uploaded aren't ad
 marked with the reason and skipped. Any other failure leaves the games in the queue for the next sync, and never stops
 battles from being saved. If the key was reset, the app asks for the new one and carries on.
 
-There is no public Inklog address yet, so the app uses `http://localhost:3000` unless told otherwise. It only sends the
-key over `https://`, or to this computer.
+The app uses `https://inklog-app.vercel.app` unless the person enters another address, such as `http://localhost:3000`
+for one running on this computer. The address is in `inklog.rs` and in `capabilities/default.json`. It only sends the key over `https://`, or to this computer.
 
 ## How it works
 
@@ -88,7 +91,16 @@ those is new: older games may be missing too, and only those lists say how an An
 
 The sign-in is kept in the system keychain. macOS asks again after every rebuild, because a build that isn't signed with a
 developer certificate counts as a new app each time. Games are in `games.sqlite` in the app's data folder, on macOS
-`~/Library/Application Support/dev.inklog.desktop`.
+`~/Library/Application Support/dev.inklog.desktop` and on Windows `%APPDATA%\dev.inklog.desktop`.
+
+## Making a release
+
+1. Raise `version` in both `src-tauri/tauri.conf.json` and `src-tauri/Cargo.toml`, and merge that.
+2. Push a tag with the same number: `git tag desktop-v0.2.0 && git push origin desktop-v0.2.0`
+
+GitHub then tests the app on both systems, builds one `.dmg` for all Macs and one `.exe` installer for Windows, and
+publishes them. `.github/workflows/desktop.yml` does this. The builds aren't signed with a paid certificate, so macOS and
+Windows both warn people the first time they open the app. `RELEASE_NOTES.md` tells them what to do.
 
 ## When it stops working
 
@@ -100,5 +112,4 @@ to find the new ones.
 
 The SplatNet 3 protocol was worked out by the people behind [s3s](https://github.com/frozenpandaman/s3s),
 [s3si.ts](https://github.com/spacemeowx2/s3si.ts) and [nxapi](https://github.com/samuelthomas2774/nxapi). This app was
-written after reading the first two, which are licensed under GPLv3. Settle this app's own licence with that in mind before
-you distribute it.
+written after reading the first two. Like them, it is licensed under GPLv3, see `LICENSE` at the top of the repository.

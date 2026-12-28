@@ -11,6 +11,7 @@
         { "url": "https://github.com/samuelthomas2774/nxapi-znca-api" },
         { "url": "https://github.com/frozenpandaman/s3s/wiki/mitmproxy-instructions" },
         { "url": "https://nxapi-auth.fancy.org.uk/*" },
+        { "url": "https://inklog-app.vercel.app/*" },
         { "url": "http://localhost:3000/*" }
       ]
     }
