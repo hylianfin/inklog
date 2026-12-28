@@ -8,16 +8,20 @@ import {
 } from '@nestjs/common';
 import { InjectDrizzle } from '@nestjs/drizzle';
 import { waitUntil } from '@vercel/functions';
-import { and, desc, eq, inArray, lt } from 'drizzle-orm';
-import {
-  battleInputSchema,
-  type ParsedBattle,
-} from '../battles/battle-input.js';
+import { and, desc, eq, inArray, lt, sql } from 'drizzle-orm';
+import type { ParsedBattle } from '../battles/battle-input.js';
 import { BattlesService } from '../battles/battles.service.js';
+import { parseExportedBattle } from '../battles/older-battle-input.js';
+import { CURRENT_GAME, type Game } from '../catalog/catalog.js';
 import { isUniqueViolation, type Database } from '../database/database.js';
 import { imports, type Import } from '../database/schema.js';
 import { readLines, UnreadableFileError } from './battle-lines.js';
-import { PAGE_SIZE, StatinkClient, StatinkError } from './statink.client.js';
+import {
+  PAGE_SIZE,
+  SPLATOON_2_PAGE_SIZE,
+  StatinkClient,
+  StatinkError,
+} from './statink.client.js';
 
 const BATCH = 100;
 const HEARTBEAT_MS = 60_000;
@@ -27,7 +31,7 @@ const STALE_MS = 5 * HEARTBEAT_MS;
 const INTERRUPTED =
   'The import was interrupted. Start it again: battles you already have are skipped.';
 const NO_BATTLES =
-  'No Splatoon 3 battles found. On stat.ink, use "JSON (stat.ink format, gzipped)" under "Export (Splatoon 3)".';
+  'No Splatoon battles found. On stat.ink, use "JSON (stat.ink format, gzipped)" under the exports for Splatoon 3 or Splatoon 1.';
 
 @Injectable()
 export class ImportsService implements OnModuleInit, OnModuleDestroy {
@@ -77,9 +81,19 @@ export class ImportsService implements OnModuleInit, OnModuleDestroy {
     screenName: string,
     token: string,
   ): Promise<Import> {
-    const job = await this.create(userId, 'api');
+    const job = await this.create(userId, 'api', CURRENT_GAME);
     this.apiQueue = this.apiQueue.then(() =>
       this.run(job, () => this.importFromApi(job, screenName, token)),
+    );
+    waitUntil(this.apiQueue);
+    return job;
+  }
+
+  /** stat.ink knows whose Splatoon 2 battles to send by the token alone. */
+  async startSplatoon2Api(userId: string, token: string): Promise<Import> {
+    const job = await this.create(userId, 'api', 'splatoon-2');
+    this.apiQueue = this.apiQueue.then(() =>
+      this.run(job, () => this.importSplatoon2(job, token)),
     );
     waitUntil(this.apiQueue);
     return job;
@@ -110,12 +124,13 @@ export class ImportsService implements OnModuleInit, OnModuleDestroy {
   private async create(
     userId: string,
     source: Import['source'],
+    game?: Game,
   ): Promise<Import> {
     await this.failStale(userId);
     try {
       const [job] = await this.db
         .insert(imports)
-        .values({ userId, source })
+        .values({ userId, source, game })
         .returning();
       this.active.add(job.id);
       return job;
@@ -179,19 +194,7 @@ export class ImportsService implements OnModuleInit, OnModuleDestroy {
     token: string,
   ): Promise<void> {
     const own = await this.statink.ownBattleIds(token);
-    // Battles come newest first, so once an import has finished, a page
-    // without anything new means that the rest is already here.
-    const [finished] = await this.db
-      .select({ id: imports.id })
-      .from(imports)
-      .where(
-        and(
-          eq(imports.userId, job.userId),
-          eq(imports.source, 'api'),
-          eq(imports.status, 'done'),
-        ),
-      )
-      .limit(1);
+    const finished = await this.hasFinished(job.userId, CURRENT_GAME);
     let previousPage = '';
     for (let page = 1; !this.stopping; page++) {
       const battles = await this.statink.battles(screenName, page);
@@ -215,10 +218,57 @@ export class ImportsService implements OnModuleInit, OnModuleDestroy {
     }
   }
 
+  private async importSplatoon2(job: Import, token: string): Promise<void> {
+    const finished = await this.hasFinished(job.userId, 'splatoon-2');
+    let oldest: number | undefined;
+    while (!this.stopping) {
+      const battles = await this.statink.splatoon2Battles(token, oldest);
+      const before = job.imported;
+      await this.saveBatch(job, battles);
+      const nothingNew = job.imported === before;
+      const last = (battles.at(-1) as { id?: unknown } | undefined)?.id;
+      if (
+        battles.length < SPLATOON_2_PAGE_SIZE ||
+        (finished && nothingNew) ||
+        typeof last !== 'number' ||
+        // Should stat.ink ever answer with the same page, this would never end.
+        (oldest !== undefined && last >= oldest)
+      ) {
+        return;
+      }
+      // One that was cut off left the newest battles: carry on after those.
+      const saved = nothingNew
+        ? await this.battles.oldestStatinkId(job.userId)
+        : null;
+      oldest = Math.min(last, saved ?? last);
+    }
+  }
+
+  /**
+   * Battles come newest first, so once an import has finished, a page without
+   * anything new means that the rest is already here.
+   */
+  private async hasFinished(userId: string, game: Game): Promise<boolean> {
+    const [finished] = await this.db
+      .select({ id: imports.id })
+      .from(imports)
+      .where(
+        and(
+          eq(imports.userId, userId),
+          eq(imports.source, 'api'),
+          // Imports from before there were several games don't say which.
+          eq(sql`coalesce(${imports.game}, ${CURRENT_GAME})`, game),
+          eq(imports.status, 'done'),
+        ),
+      )
+      .limit(1);
+    return finished !== undefined;
+  }
+
   private async saveBatch(job: Import, items: unknown[]): Promise<void> {
     const parsed: ParsedBattle[] = [];
     for (const item of items) {
-      const result = battleInputSchema.safeParse(withId(item));
+      const result = parseExportedBattle(withId(item));
       if (result.success) {
         parsed.push(result.data);
       }
@@ -294,6 +344,6 @@ const isIn = (ids: Set<string>) => (battle: unknown) =>
 
 /** So that importing twice finds the battles that have no `uuid` as well. */
 const withId = (battle: unknown) =>
-  typeof battle === 'object' && battle !== null
+  typeof battle === 'object' && battle !== null && battleId(battle)
     ? { ...battle, uuid: battleId(battle) }
     : battle;

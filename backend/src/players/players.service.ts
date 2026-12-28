@@ -7,7 +7,7 @@ import {
 } from '@nestjs/common';
 import { InjectDrizzle } from '@nestjs/drizzle';
 import { and, eq, ilike, inArray, isNotNull, or, sql } from 'drizzle-orm';
-import { catalogName } from '../catalog/catalog.js';
+import { catalogName, type Game } from '../catalog/catalog.js';
 import type { Database } from '../database/database.js';
 import {
   battles,
@@ -96,9 +96,10 @@ export class PlayersService {
           from ${battles} where ${battles.userId} = ${users.id}
         )`,
         mainWeapon: sql<string | null>`(
-          select ${battles.weapon} from ${battles}
+          select ${battles.game} || ' ' || ${battles.weapon} from ${battles}
           where ${battles.userId} = ${users.id} and ${battles.weapon} is not null
-          group by ${battles.weapon} order by count(*) desc, ${battles.weapon} limit 1
+          group by ${battles.game}, ${battles.weapon}
+          order by count(*) desc, ${battles.weapon} limit 1
         )`,
         isFollowing: isFollowed,
       })
@@ -120,13 +121,17 @@ export class PlayersService {
     return rows.map(({ id, ...row }) => ({
       ...row,
       isMe: id === viewerId,
-      mainWeapon: catalogName('weapons', row.mainWeapon),
+      mainWeapon: weaponName(row.mainWeapon),
     }));
   }
 
   async profile(player: User, viewer: User | null) {
-    const [battleCount, followers, following, isFollowing] = await Promise.all([
-      this.db.$count(battles, eq(battles.userId, player.id)),
+    const [perGame, followers, following, isFollowing] = await Promise.all([
+      this.db
+        .select({ game: battles.game, battles: sql<number>`count(*)::int` })
+        .from(battles)
+        .where(eq(battles.userId, player.id))
+        .groupBy(battles.game),
       this.db.$count(follows, eq(follows.followeeId, player.id)),
       this.db.$count(follows, eq(follows.followerId, player.id)),
       viewer
@@ -146,7 +151,11 @@ export class PlayersService {
       bio: player.bio,
       isPublic: player.isPublic,
       joinedAt: player.createdAt,
-      battles: battleCount,
+      battles: perGame.reduce((sum, { battles }) => sum + battles, 0),
+      /** Only the games they have battles of. */
+      battlesByGame: Object.fromEntries(
+        perGame.map(({ game, battles }) => [game, battles]),
+      ),
       followers,
       following,
       isFollowing: isFollowing > 0,
@@ -202,4 +211,10 @@ export class PlayersService {
         );
     }
   }
+}
+
+/** For a game and a weapon's key, such as "splatoon-2 sshooter". */
+function weaponName(found: string | null) {
+  const [game, weapon] = found?.split(' ') ?? [];
+  return weapon ? catalogName('weapons', weapon, game as Game) : null;
 }

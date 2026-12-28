@@ -80,9 +80,13 @@ describe('Importing from stat.ink (e2e)', () => {
       [
         'the Salmon Run export',
         gzipSync(line({ uuid: 'x', stage: { key: 'aramaki' }, waves: [] })),
-        /No Splatoon 3 battles found/,
+        /No Splatoon battles found/,
       ],
-      ['a picture', Buffer.from('\x89PNG\r\n not a battle'), /No Splatoon 3/],
+      [
+        'a picture',
+        Buffer.from('\x89PNG\r\n not a battle'),
+        /No Splatoon battles/,
+      ],
       [
         'half a download',
         gzipSync(line(exportedBattle())).subarray(0, 200),

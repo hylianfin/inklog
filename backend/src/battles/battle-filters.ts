@@ -1,6 +1,11 @@
 import { eq, gte, inArray, isNull, lt, or, type SQL } from 'drizzle-orm';
 import { z } from 'zod';
-import { findKey, type CatalogKind } from '../catalog/catalog.js';
+import {
+  type CatalogKind,
+  CURRENT_GAME,
+  findKey,
+  games,
+} from '../catalog/catalog.js';
 import { battleResults, battles } from '../database/schema.js';
 
 const date = z
@@ -11,32 +16,40 @@ const date = z
  * One or more keys, aliases or English names, separated by commas. `none` finds
  * battles where it wasn't recorded, such as the lobby of one logged by hand.
  */
-const listOf = (kind: CatalogKind) =>
-  z
-    .string()
-    .max(400)
-    .transform((value) =>
-      value.split(',').map((item) => findKey(kind, item) ?? item.trim()),
-    );
+const list = z
+  .string()
+  .max(400)
+  .transform((value) => value.split(',').map((item) => item.trim()));
 
 export const battleFiltersSchema = z.object({
-  lobby: listOf('lobbies').optional(),
-  rule: listOf('rules').optional(),
-  stage: listOf('stages').optional(),
-  weapon: listOf('weapons').optional(),
+  /** Without one, battles of every game. Names are then Splatoon 3's. */
+  game: z.enum(games).optional(),
+  lobby: list.optional(),
+  rule: list.optional(),
+  stage: list.optional(),
+  weapon: list.optional(),
   result: z.enum(battleResults).optional(),
   from: date.optional(),
   to: date.optional(),
 });
 export type BattleFilters = z.infer<typeof battleFiltersSchema>;
 
+/** Statistics are about one game: an average over several means nothing. */
+export const statsFiltersSchema = battleFiltersSchema.extend({
+  game: z.enum(games).default(CURRENT_GAME),
+});
+export type StatsFilters = z.infer<typeof statsFiltersSchema>;
+
 export function battleConditions(filters: BattleFilters): SQL[] {
-  const { lobby, rule, stage, weapon, result, from, to } = filters;
+  const { game, lobby, rule, stage, weapon, result, from, to } = filters;
+  const keysOf = (kind: CatalogKind, items: string[]) =>
+    items.map((item) => findKey(kind, item, game) ?? item);
   return [
-    lobby && isOneOf(battles.lobby, lobby),
-    rule && isOneOf(battles.rule, rule),
-    stage && isOneOf(battles.stage, stage),
-    weapon && isOneOf(battles.weapon, weapon),
+    game && eq(battles.game, game),
+    lobby && isOneOf(battles.lobby, keysOf('lobbies', lobby)),
+    rule && isOneOf(battles.rule, keysOf('rules', rule)),
+    stage && isOneOf(battles.stage, keysOf('stages', stage)),
+    weapon && isOneOf(battles.weapon, keysOf('weapons', weapon)),
     result && eq(battles.result, result),
     from && gte(battles.playedAt, from),
     to && lt(battles.playedAt, to),

@@ -14,6 +14,7 @@ import { CurrentUser } from '@nestjs/authentication';
 import { Throttle } from '@nestjs/throttler';
 import type { Request } from 'express';
 import { z } from 'zod';
+import { CURRENT_GAME } from '../catalog/catalog.js';
 import type { Import } from '../database/schema.js';
 import { AuditService } from '../audit/audit.service.js';
 import { readBody } from '../read-body.js';
@@ -22,17 +23,26 @@ import { ImportsService } from './imports.service.js';
 
 const TYPE = 'application/octet-stream';
 
-const apiImportSchema = z.object({
-  screenName: z
-    .string()
-    .trim()
-    .regex(/^@?\w{1,30}$/, 'not a stat.ink screen name')
-    .transform((name) => name.replace('@', '')),
-  token: z
-    .string()
-    .trim()
-    .regex(/^[\w-]{20,100}$/, 'not a stat.ink API token'),
-});
+const token = z
+  .string()
+  .trim()
+  .regex(/^[\w-]{20,100}$/, 'not a stat.ink API token');
+/**
+ * Not the first game: stat.ink's API can't prove whose battles of it are whose,
+ * and its file has all of them.
+ */
+const apiImportSchema = z.union([
+  z.object({ game: z.literal('splatoon-2'), token }),
+  z.object({
+    game: z.literal(CURRENT_GAME).default(CURRENT_GAME),
+    screenName: z
+      .string()
+      .trim()
+      .regex(/^@?\w{1,30}$/, 'not a stat.ink screen name')
+      .transform((name) => name.replace('@', '')),
+    token,
+  }),
+]);
 
 /** An import runs in the background: ask for it again to follow it. */
 @Controller('v1/imports')
@@ -67,10 +77,13 @@ export class ImportsController {
   async api(
     @CurrentUser('id') userId: string,
     @Body({ schema: apiImportSchema })
-    { screenName, token }: z.infer<typeof apiImportSchema>,
+    input: z.infer<typeof apiImportSchema>,
   ) {
     await this.site.refuseWhileUploadsPaused();
-    const job = await this.imports.startApi(userId, screenName, token);
+    const job =
+      input.game === 'splatoon-2'
+        ? await this.imports.startSplatoon2Api(userId, input.token)
+        : await this.imports.startApi(userId, input.screenName, input.token);
     await this.audit.record('import-started', userId, { from: 'stat.ink' });
     return toView(job);
   }

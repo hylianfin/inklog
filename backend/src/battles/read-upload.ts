@@ -41,7 +41,8 @@ const isTestRun = (body: unknown) =>
   typeof body === 'object' &&
   body !== null &&
   'test' in body &&
-  (body.test === 'yes' || body.test === true);
+  // stat.ink's older formats have the last two.
+  ['yes', true, 'validate', 'dry_run'].includes(body.test as string | boolean);
 
 /** Uploaders tell a new battle from a repeated one by `created_at`. */
 export const uploadedAt = (date: Date) => ({

@@ -12,32 +12,24 @@ import {
 } from '@nestjs/common';
 import { Authenticate, CurrentUser } from '@nestjs/authentication';
 import { z } from 'zod';
-import { findKey, type CatalogKind } from '../catalog/catalog.js';
+import { CURRENT_GAME, findKey, games } from '../catalog/catalog.js';
 import { SiteService } from '../site/site.service.js';
 import { battleListSchema, type BattleListQuery } from './battle-filters.js';
 import { extrasSchema } from './battle-input.js';
-import { BattlesService } from './battles.service.js';
+import { BattlesService, unknownName } from './battles.service.js';
 
 const { mood, tags, replay_code, party_size } = extrasSchema.shape;
 
 /** A key or an English name, as the pickers of the web app show it. */
-const catalogValue = (kind: CatalogKind) =>
-  z.string().transform((value, context) => {
-    const key = findKey(kind, value);
-    if (!key) {
-      context.addIssue(`InkLog doesn't know "${value.slice(0, 64)}"`);
-      return z.NEVER;
-    }
-    return key;
-  });
+const catalogValue = z.string().max(64);
 const result = z.enum(['win', 'lose', 'draw']);
 
 const updateBattleSchema = z
   .object({
     result,
-    rule: catalogValue('rules'),
-    stage: catalogValue('stages'),
-    weapon: catalogValue('weapons'),
+    rule: catalogValue,
+    stage: catalogValue,
+    weapon: catalogValue,
     note: z.string().trim().max(2000).nullable(),
     privateNote: z.string().trim().max(2000).nullable(),
     mood: mood.nullable(),
@@ -53,15 +45,23 @@ const count = z.number().int().min(0).max(99).optional();
 
 const mentionsSchema = battleListSchema.pick({ limit: true, cursor: true });
 
+const kinds = {
+  lobby: 'lobbies',
+  rule: 'rules',
+  stage: 'stages',
+  weapon: 'weapons',
+} as const;
+
 const logBattleSchema = z
   .object({
     /** Made up by the form, so that sending it twice logs one battle. */
     uuid: z.uuid().toLowerCase().optional(),
+    game: z.enum(games).default(CURRENT_GAME),
     result: result.optional(),
-    lobby: catalogValue('lobbies').optional(),
-    rule: catalogValue('rules').optional(),
-    stage: catalogValue('stages').optional(),
-    weapon: catalogValue('weapons').optional(),
+    lobby: catalogValue.optional(),
+    rule: catalogValue.optional(),
+    stage: catalogValue.optional(),
+    weapon: catalogValue.optional(),
     playedAt: z.iso
       .datetime({ offset: true })
       .transform((value) => new Date(value))
@@ -80,9 +80,40 @@ const logBattleSchema = z
     note: z.string().trim().max(2000).optional(),
     privateNote: z.string().trim().max(2000).optional(),
   })
+  .transform((battle, context) => {
+    const keyOf = (field: keyof typeof kinds) => {
+      const value = battle[field];
+      if (value === undefined) return undefined;
+      const key = findKey(kinds[field], value, battle.game);
+      if (!key) {
+        context.addIssue({
+          code: 'custom',
+          path: [field],
+          message: unknownName(value),
+        });
+      }
+      return key;
+    };
+    return {
+      ...battle,
+      lobby: keyOf('lobby'),
+      rule: keyOf('rule'),
+      stage: keyOf('stage'),
+      weapon: keyOf('weapon'),
+    };
+  })
   // A replay code is enough to find the battle again. Anything else can follow.
   .superRefine((battle, context) => {
-    if (battle.replayCode) return;
+    if (battle.replayCode) {
+      if (battle.game !== CURRENT_GAME) {
+        context.addIssue({
+          code: 'custom',
+          path: ['replayCode'],
+          message: 'only Splatoon 3 has them',
+        });
+      }
+      return;
+    }
     for (const field of ['result', 'rule', 'stage', 'weapon'] as const) {
       if (battle[field] === undefined) {
         context.addIssue({

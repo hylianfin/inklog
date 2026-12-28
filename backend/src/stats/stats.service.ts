@@ -3,13 +3,14 @@ import { InjectDrizzle } from '@nestjs/drizzle';
 import { and, desc, eq, gte, inArray, sql, type SQL } from 'drizzle-orm';
 import {
   battleConditions,
-  type BattleFilters,
+  type StatsFilters,
 } from '../battles/battle-filters.js';
 import {
   catalogName,
   findKey,
   weaponType,
   type CatalogKind,
+  type Game,
 } from '../catalog/catalog.js';
 import type { Database } from '../database/database.js';
 import { battles, users } from '../database/schema.js';
@@ -70,11 +71,11 @@ const compared = (mine: SQL, others: SQL) =>
 export class StatsService {
   constructor(@InjectDrizzle() private readonly db: Database) {}
 
-  private where(userId: string, filters: BattleFilters) {
+  private where(userId: string, filters: StatsFilters) {
     return and(eq(battles.userId, userId), ...battleConditions(filters))!;
   }
 
-  async summary(userId: string, filters: BattleFilters) {
+  async summary(userId: string, filters: StatsFilters) {
     const [row] = await this.db
       .select(metrics)
       .from(battles)
@@ -82,7 +83,7 @@ export class StatsService {
     return row;
   }
 
-  async breakdown(userId: string, by: Dimension, filters: BattleFilters) {
+  async breakdown(userId: string, by: Dimension, filters: StatsFilters) {
     const column = battles[by];
     const rows = await this.db
       .select({ key: column, ...metrics })
@@ -92,7 +93,7 @@ export class StatsService {
       .orderBy(desc(metrics.battles), column);
     return rows.map((row) => ({
       ...row,
-      name: catalogName(dimensionKind[by], row.key),
+      name: catalogName(dimensionKind[by], row.key, filters.game),
     }));
   }
 
@@ -100,7 +101,7 @@ export class StatsService {
     userId: string,
     interval: Interval,
     timeZone: string,
-    filters: BattleFilters,
+    filters: StatsFilters,
   ) {
     return this.db
       .select({
@@ -114,7 +115,7 @@ export class StatsService {
   }
 
   /** How the player does against each weapon on the other team. */
-  async matchups(userId: string, minBattles: number, filters: BattleFilters) {
+  async matchups(userId: string, minBattles: number, filters: StatsFilters) {
     const { rows } = await this.db.execute<{
       key: string;
       battles: number;
@@ -142,7 +143,7 @@ export class StatsService {
     `);
     return rows.map((row) => ({
       ...row,
-      name: catalogName('weapons', row.key),
+      name: catalogName('weapons', row.key, filters.game),
     }));
   }
 
@@ -150,7 +151,7 @@ export class StatsService {
    * Win rate by how far into a play session a battle was, to show when it's
    * time to stop. A break of over an hour starts a new session.
    */
-  async sessions(userId: string, filters: BattleFilters) {
+  async sessions(userId: string, filters: StatsFilters) {
     const { rows } = await this.db.execute<{
       fromBattle: number;
       battles: number;
@@ -189,7 +190,7 @@ export class StatsService {
    * is half a kill) and staying alive count double: on InkLog's battles they go
    * with winning about twice as much as specials and ink do.
    */
-  async details(userId: string, filters: BattleFilters) {
+  async details(userId: string, filters: StatsFilters) {
     const minutes = sql`extract(epoch from ended_at - played_at) / 60`;
     const perMinute = (column: string) => {
       const known = sql`filter (where ${sql.raw(column)} is not null
@@ -309,7 +310,7 @@ export class StatsService {
   }
 
   /** Win rate by the time of day, in blocks of six hours. */
-  async times(userId: string, timeZone: string, filters: BattleFilters) {
+  async times(userId: string, timeZone: string, filters: StatsFilters) {
     return this.db
       .select({
         fromHour: sql<number>`(extract(hour from ${battles.playedAt} at time zone ${timeZone})::int / 6 * 6)`,
@@ -322,7 +323,7 @@ export class StatsService {
   }
 
   /** Who the player was in a team with most. Only for their own eyes. */
-  async teammates(userId: string, filters: BattleFilters) {
+  async teammates(userId: string, filters: StatsFilters) {
     const tag = { name: sql`met.name`, number: sql`met.number` };
     const { rows } = await this.db.execute<{
       name: string;
@@ -361,7 +362,7 @@ export class StatsService {
   }
 
   /** The same totals for several players, best win rate first. */
-  leaderboard(userIds: string[], from: Date) {
+  leaderboard(userIds: string[], game: Game, from: Date) {
     return this.db
       .select({
         handle: users.handle,
@@ -371,7 +372,13 @@ export class StatsService {
       })
       .from(battles)
       .innerJoin(users, eq(users.id, battles.userId))
-      .where(and(inArray(battles.userId, userIds), gte(battles.playedAt, from)))
+      .where(
+        and(
+          inArray(battles.userId, userIds),
+          eq(battles.game, game),
+          gte(battles.playedAt, from),
+        ),
+      )
       .groupBy(users.id)
       .orderBy(sql`${metrics.winRate} desc nulls last`, desc(metrics.battles));
   }
@@ -382,7 +389,7 @@ export class StatsService {
    * A battle that several of its players uploaded counts once. Uploaders are
    * left out of their own battles: they'd weigh far more than anyone else.
    */
-  async meta(days: number, rule?: string, lobby?: string) {
+  async meta(game: Game, days: number, rule?: string, lobby?: string) {
     const { rows } = await this.db.execute<{
       key: string;
       uses: number;
@@ -394,12 +401,13 @@ export class StatsService {
         select distinct on (coalesce(${battles.clientUuid}, ${battles.id}))
           ${battles.id} as id, ${battles.result} as result
         from ${battles}
-        where ${battles.playedAt} >= now() - make_interval(days => ${days})
+        where ${battles.game} = ${game}
+          and ${battles.playedAt} >= now() - make_interval(days => ${days})
           and ${battles.result} in ('win', 'lose')
           and ${battles.lobby} is distinct from 'private'
           and ${battles.rule} is distinct from 'tricolor'
-          ${rule ? sql`and ${battles.rule} = ${findKey('rules', rule) ?? rule}` : sql``}
-          ${lobby ? sql`and ${battles.lobby} = ${findKey('lobbies', lobby) ?? lobby}` : sql``}
+          ${rule ? sql`and ${battles.rule} = ${findKey('rules', rule, game) ?? rule}` : sql``}
+          ${lobby ? sql`and ${battles.lobby} = ${findKey('lobbies', lobby, game) ?? lobby}` : sql``}
         order by coalesce(${battles.clientUuid}, ${battles.id}), ${battles.createdAt}
       ), used as (
         select p.weapon, (p.team = 'our') = (counted.result = 'win') as won
@@ -418,8 +426,8 @@ export class StatsService {
     `);
     return rows.map((row) => ({
       ...row,
-      name: catalogName('weapons', row.key),
-      type: weaponType(row.key),
+      name: catalogName('weapons', row.key, game),
+      type: weaponType(row.key, game),
     }));
   }
 }

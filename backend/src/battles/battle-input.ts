@@ -58,8 +58,8 @@ export const number = z.union([
 ]);
 export const integer = (min: number, max: number) =>
   number.pipe(z.number().int().min(min).max(max));
-const count = integer(0, 99);
-const points = integer(0, 1_000_000);
+export const count = integer(0, 99);
+export const points = integer(0, 1_000_000);
 
 export const flag = z
   .union([z.boolean(), z.enum(['yes', 'no', 'true', 'false'])])
@@ -68,16 +68,20 @@ export const flag = z
 export const text = (max: number) =>
   z.string().transform((s) => s.slice(0, max));
 
-const SPLATOON_3_DEMO = Date.UTC(2022, 7, 1);
 const DAY = 24 * 60 * 60 * 1000;
-export const time = z
-  .union([number, z.object({ time: number })])
-  .transform((value) => (typeof value === 'number' ? value : value.time) * 1000)
-  .refine(
-    (ms) => ms >= SPLATOON_3_DEMO && ms <= Date.now() + DAY,
-    'not a time when Splatoon 3 could be played',
-  )
-  .transform((ms) => new Date(ms));
+/** A time since `start`, when `game` could first be played. */
+export const timeSince = (start: number, game: string) =>
+  z
+    .union([number, z.object({ time: number })])
+    .transform(
+      (value) => (typeof value === 'number' ? value : value.time) * 1000,
+    )
+    .refine(
+      (ms) => ms >= start && ms <= Date.now() + DAY,
+      `not a time when ${game} could be played`,
+    )
+    .transform((ms) => new Date(ms));
+export const time = timeSince(Date.UTC(2022, 7, 1), 'Splatoon 3');
 
 /** For fields that are only displayed: one InkLog can't read is left out. */
 export const lenient = <T extends z.ZodType>(schema: T) =>
@@ -90,10 +94,10 @@ const eventId = z
   .union([z.string(), z.object({ id: z.string() })])
   .transform((value) => (typeof value === 'string' ? value : value.id))
   .pipe(z.string().max(128));
-const color = z.string().regex(/^[0-9a-f]{6}([0-9a-f]{2})?$/i);
-const power = number.pipe(z.number().min(0).max(9999.9));
-const percent = number.pipe(z.number().min(0).max(100));
-const amount = integer(-100_000_000, 100_000_000);
+export const color = z.string().regex(/^[0-9a-f]{6}([0-9a-f]{2})?$/i);
+export const power = number.pipe(z.number().min(0).max(9999.9));
+export const percent = number.pipe(z.number().min(0).max(100));
+export const amount = integer(-100_000_000, 100_000_000);
 
 const gear = z.preprocess(
   withoutBlanks,

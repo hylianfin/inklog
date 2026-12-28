@@ -3,7 +3,7 @@
     <source media="(prefers-color-scheme: dark)" srcset="frontend/public/inklog-logo-dark.svg">
     <img src="frontend/public/inklog-logo.svg" alt="Inklog" width="340">
   </picture>
-  <p><b>A battle log for Splatoon 3. Every battle you play, and what it says about how you play.</b></p>
+  <p><b>A battle log for Splatoon 1, 2 and 3. Every battle you play, and what it says about how you play.</b></p>
   <p>
     <a href="LICENSE"><img src="https://img.shields.io/github/license/hylianfin/inklog?color=6a1ee6" alt="License"></a>
     <a href="https://github.com/hylianfin/inklog/issues"><img src="https://img.shields.io/github/issues/hylianfin/inklog?color=6a1ee6" alt="Open issues"></a>

@@ -1,6 +1,6 @@
 # InkLog backend
 
-The API behind InkLog, a battle log for Splatoon 3. NestJS 12, Drizzle and Postgres on Supabase.
+The API behind InkLog, a battle log for Splatoon, Splatoon 2 and Splatoon 3. NestJS 12, Drizzle and Postgres on Supabase.
 
 ## Set up
 
@@ -21,7 +21,7 @@ Supabase is only the database here. InkLog has its own sign-in, and its tables l
 
 ## API
 
-Everything is under `/api`. The web app signs in with a cookie. An API key only works for `v3`.
+Everything is under `/api`. The web app signs in with a cookie. An API key only works for `v2` and `v3`.
 
 | Path                                                           | What it does                                                                                                                                              |
 | -------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -32,6 +32,7 @@ Everything is under `/api`. The web app signs in with a cookie. An API key only 
 | `GET auth/api-key`, `POST auth/api-key/reset`                  | A player's one key for uploaders: see it, or swap it for a new one                                                                                        |
 | `v1/account`                                                   | Change the email or password, delete the account. `sessions` lists the browsers that are logged in, `activity` what happened lately. Only for the website |
 | `POST v3/battle`, `GET v3/s3s/uuid-list`                       | The part of stat.ink's API that uploaders use                                                                                                             |
+| `POST v2/battle`, `GET v2/user-battle?only=splatnet_number`    | The same for Splatoon 2, which splatnet2statink uses                                                                                                      |
 | `POST v3/salmon`, `GET v3/salmon/uuid-list`                    | The same for Salmon Run shifts                                                                                                                            |
 | `GET v3/key`                                                   | Whether an uploader key works, and whose it is. 401 if it doesn't                                                                                         |
 | `v3/weapon`, `v3/stage`, `v3/salmon/weapon`                    | stat.ink's lists with names in every language, which s3si.ts needs. `npm run catalog:sync` refreshes them                                                 |
@@ -129,3 +130,14 @@ npm run lint
 The e2e tests run on an in-memory Postgres and never touch the database in `.env`.
 
 After changing `src/database/schema.ts`, run `npm run db:generate` and commit the new migration. After a game update, `npm run catalog:sync` refreshes the weapons and stages.
+
+## The older games
+
+Every battle has a `game`: `splatoon`, `splatoon-2` or `splatoon-3`. Lists of battles have all of them unless you ask for one with `?game=`. Statistics, `v1/meta` and `v1/catalog` are always about one game, Splatoon 3 if you don't say.
+
+| Game       | Import from stat.ink                                | Uploader         | By hand |
+| ---------- | --------------------------------------------------- | ---------------- | ------- |
+| Splatoon   | A file. Its API can't prove whose battles are whose | No               | Yes     |
+| Splatoon 2 | An API token. There's no file with everything       | splatnet2statink | Yes     |
+
+`src/battles/older-battle-input.ts` reads both formats. Salmon Run is only for Splatoon 3.

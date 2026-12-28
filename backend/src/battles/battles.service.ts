@@ -17,7 +17,13 @@ import {
   sql,
   type SQL,
 } from 'drizzle-orm';
-import { catalogName, weaponKit } from '../catalog/catalog.js';
+import {
+  catalogName,
+  CURRENT_GAME,
+  findKey,
+  type Game,
+  weaponKit,
+} from '../catalog/catalog.js';
 import type { Database } from '../database/database.js';
 import {
   battlePlayers,
@@ -310,7 +316,7 @@ export class BattlesService {
           ? {
               ...toBattleView(upload.battle, upload.owner, userId),
               ...mine,
-              weapon: named('weapons', weapon),
+              weapon: named('weapons', weapon, upload.battle.game),
               details: scoreSeenFrom(upload.battle.details, team),
               /** The same battle among the user's own, if they have it too. */
               ownId,
@@ -346,13 +352,16 @@ export class BattlesService {
     ]);
     const isOwner = row.owner.id === viewerId;
     const battle = toBattleView(row.battle, row.owner, viewerId);
+    // These would tell anyone which stat.ink account is theirs.
+    const { splatnetNumber: _, statinkId: __, ...details } = row.battle.details;
     return {
       ...battle,
-      weapon: withKit(row.battle.weapon),
-      details: row.battle.details,
+      weapon: withKit(row.battle.weapon, row.battle.game),
+      details,
       players: members.map((member) =>
         toPlayerView(
           member,
+          row.battle.game,
           isOwner,
           member.isMe ? battle.player : (accounts.get(member.id) ?? null),
         ),
@@ -363,7 +372,7 @@ export class BattlesService {
   async update(id: string, userId: string, changes: BattleChanges) {
     if (facts.some((fact) => changes[fact] !== undefined)) {
       const [battle] = await this.db
-        .select({ source: battles.source })
+        .select({ source: battles.source, game: battles.game })
         .from(battles)
         .where(and(eq(battles.id, id), eq(battles.userId, userId)));
       if (battle && battle.source !== 'manual') {
@@ -371,6 +380,7 @@ export class BattlesService {
           'The game recorded this battle, so its result can’t be changed',
         );
       }
+      changes = { ...changes, ...keysOf(changes, battle?.game) };
     }
     const updated = await this.db
       .update(battles)
@@ -393,17 +403,79 @@ export class BattlesService {
     }
   }
 
-  /** So that uploaders only send what is missing. */
+  /** So that uploaders for Splatoon 3 only send what is missing. */
   async recentClientUuids(userId: string, limit = 500): Promise<string[]> {
     const rows = await this.db
       .select({ clientUuid: battles.clientUuid })
       .from(battles)
-      .where(and(eq(battles.userId, userId), isNotNull(battles.clientUuid)))
+      .where(
+        and(
+          eq(battles.userId, userId),
+          eq(battles.game, CURRENT_GAME),
+          isNotNull(battles.clientUuid),
+        ),
+      )
       .orderBy(desc(battles.playedAt))
       .limit(limit);
     return rows.map(({ clientUuid }) => clientUuid!);
   }
+
+  /** The oldest Splatoon 2 battle from stat.ink, by its number there. */
+  async oldestStatinkId(userId: string): Promise<number | null> {
+    const [{ oldest }] = await this.db
+      .select({
+        oldest: sql<
+          number | null
+        >`min((${battles.details} ->> 'statinkId')::bigint)::float8`,
+      })
+      .from(battles)
+      .where(and(eq(battles.userId, userId), eq(battles.game, 'splatoon-2')));
+    return oldest;
+  }
+
+  /** What Splatoon 2's uploaders skip: they go by SplatNet 2's numbers. */
+  async recentSplatnetNumbers(userId: string, limit: number) {
+    const number = sql<number>`(${battles.details} ->> 'splatnetNumber')::int`;
+    const rows = await this.db
+      .select({ number })
+      .from(battles)
+      .where(
+        and(
+          eq(battles.userId, userId),
+          eq(battles.game, 'splatoon-2'),
+          isNotNull(number),
+        ),
+      )
+      .orderBy(desc(number))
+      .limit(limit);
+    return rows.map((row) => row.number);
+  }
 }
+
+/** The keys of what was picked by its key or its name in the web app. */
+function keysOf(
+  { rule, stage, weapon }: BattleChanges,
+  game: Game | undefined,
+): BattleChanges {
+  const keyOf = (
+    kind: Parameters<typeof findKey>[0],
+    value?: string | null,
+  ) => {
+    if (value == null) return undefined;
+    const key = findKey(kind, value, game);
+    if (!key) {
+      throw new BadRequestException(unknownName(value));
+    }
+    return key;
+  };
+  return {
+    rule: keyOf('rules', rule),
+    stage: keyOf('stages', stage),
+    weapon: keyOf('weapons', weapon),
+  };
+}
+export const unknownName = (value: string) =>
+  `InkLog doesn't know "${value.slice(0, 64)}"`;
 
 const ownerColumns = {
   id: users.id,
@@ -412,28 +484,33 @@ const ownerColumns = {
   avatarUrl: users.avatarUrl,
 };
 
-const named = (kind: Parameters<typeof catalogName>[0], key: string | null) =>
-  key === null ? null : { key, name: catalogName(kind, key) };
+const named = (
+  kind: Parameters<typeof catalogName>[0],
+  key: string | null,
+  game: Game,
+) => (key === null ? null : { key, name: catalogName(kind, key, game) });
 
-const withKit = (weapon: string | null) =>
+const withKit = (weapon: string | null, game: Game) =>
   weapon === null
     ? null
-    : { ...named('weapons', weapon)!, ...weaponKit(weapon) };
+    : { ...named('weapons', weapon, game)!, ...weaponKit(weapon, game) };
 
 /** The mood and the private note are only for the battle's owner. */
 function toBattleView(battle: Battle, owner: Owner, viewerId: string | null) {
   const isOwner = owner.id === viewerId;
+  const { game } = battle;
   return {
     id: battle.id,
+    game,
     player: {
       handle: owner.handle,
       displayName: owner.displayName,
       avatarUrl: owner.avatarUrl,
     },
-    lobby: named('lobbies', battle.lobby),
-    rule: named('rules', battle.rule),
-    stage: named('stages', battle.stage),
-    weapon: named('weapons', battle.weapon),
+    lobby: named('lobbies', battle.lobby, game),
+    rule: named('rules', battle.rule, game),
+    stage: named('stages', battle.stage, game),
+    weapon: named('weapons', battle.weapon, game),
     result: battle.result,
     knockout: battle.knockout,
     kill: battle.kill,
@@ -470,6 +547,7 @@ function toBattleView(battle: Battle, owner: Owner, viewerId: string | null) {
  */
 function toPlayerView(
   player: BattlePlayer,
+  game: Game,
   isOwner: boolean,
   account: Account | null,
 ) {
@@ -481,7 +559,7 @@ function toPlayerView(
     number: showName ? player.number : null,
     splashtagTitle: showName ? player.splashtagTitle : null,
     account,
-    weapon: withKit(player.weapon),
+    weapon: withKit(player.weapon, game),
     kill: player.kill,
     assist: player.assist,
     death: player.death,

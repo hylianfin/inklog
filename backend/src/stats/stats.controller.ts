@@ -7,15 +7,15 @@ import {
 } from '@nestjs/common';
 import { Authenticate, CurrentUser } from '@nestjs/authentication';
 import { z } from 'zod';
-import { battleFiltersSchema } from '../battles/battle-filters.js';
+import { statsFiltersSchema } from '../battles/battle-filters.js';
 import { PlayersService } from '../players/players.service.js';
 import type { User } from '../users/user.js';
 import { dimensions, intervals, StatsService } from './stats.service.js';
 
-const breakdownSchema = battleFiltersSchema.extend({
+const breakdownSchema = statsFiltersSchema.extend({
   by: z.enum(dimensions),
 });
-const timesSchema = battleFiltersSchema.extend({
+const timesSchema = statsFiltersSchema.extend({
   timeZone: z
     .string()
     .max(64)
@@ -25,7 +25,7 @@ const timesSchema = battleFiltersSchema.extend({
 const trendSchema = timesSchema.extend({
   interval: z.enum(intervals).default('week'),
 });
-const matchupsSchema = battleFiltersSchema.extend({
+const matchupsSchema = statsFiltersSchema.extend({
   minBattles: z.coerce.number().int().min(1).max(1000).default(5),
 });
 
@@ -51,8 +51,8 @@ export class StatsController {
   async summary(
     @Param('handle') handle: string,
     @CurrentUser() viewer: User | null,
-    @Query({ schema: battleFiltersSchema })
-    filters: z.infer<typeof battleFiltersSchema>,
+    @Query({ schema: statsFiltersSchema })
+    filters: z.infer<typeof statsFiltersSchema>,
   ) {
     const player = await this.players.resolve(handle, viewer);
     return this.stats.summary(player.id, filters);
@@ -95,8 +95,8 @@ export class StatsController {
   async details(
     @Param('handle') handle: string,
     @CurrentUser() viewer: User | null,
-    @Query({ schema: battleFiltersSchema })
-    filters: z.infer<typeof battleFiltersSchema>,
+    @Query({ schema: statsFiltersSchema })
+    filters: z.infer<typeof statsFiltersSchema>,
   ) {
     const player = await this.players.resolve(handle, viewer);
     return this.stats.details(player.id, filters);
@@ -118,8 +118,8 @@ export class StatsController {
   async teammates(
     @Param('handle') handle: string,
     @CurrentUser() viewer: User | null,
-    @Query({ schema: battleFiltersSchema })
-    filters: z.infer<typeof battleFiltersSchema>,
+    @Query({ schema: statsFiltersSchema })
+    filters: z.infer<typeof statsFiltersSchema>,
   ) {
     const player = await this.players.resolve(handle, viewer);
     if (player.id !== viewer?.id) {
@@ -132,8 +132,8 @@ export class StatsController {
   async sessions(
     @Param('handle') handle: string,
     @CurrentUser() viewer: User | null,
-    @Query({ schema: battleFiltersSchema })
-    filters: z.infer<typeof battleFiltersSchema>,
+    @Query({ schema: statsFiltersSchema })
+    filters: z.infer<typeof statsFiltersSchema>,
   ) {
     const player = await this.players.resolve(handle, viewer);
     return this.stats.sessions(player.id, filters);

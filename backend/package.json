@@ -23,6 +23,7 @@
     "db:generate": "drizzle-kit generate",
     "db:migrate": "drizzle-kit migrate",
     "catalog:sync": "node scripts/sync-catalog.mjs",
+    "catalog:sync-older": "node scripts/sync-older-games.mjs",
     "vercel:env": "node scripts/vercel-env.mjs",
     "admin:add": "node scripts/set-role.mjs admin",
     "admin:remove": "node scripts/set-role.mjs player"

@@ -1,0 +1,1045 @@
+{
+  "id": 4957492,
+  "splatnet_number": 731,
+  "url": "https://stat.ink/@someone/spl2/1",
+  "lobby": {
+    "key": "standard",
+    "name": {
+      "en_US": "Solo Queue",
+      "ja_JP": "通常(野良)マッチ"
+    }
+  },
+  "mode": {
+    "key": "regular",
+    "name": {
+      "en_US": "Regular Battle",
+      "ja_JP": "レギュラーバトル"
+    }
+  },
+  "rule": {
+    "key": "nawabari",
+    "name": {
+      "en_US": "Turf War",
+      "ja_JP": "ナワバリバトル"
+    }
+  },
+  "map": {
+    "key": "mozuku",
+    "splatnet": 10,
+    "name": {
+      "en_US": "Kelp Dome",
+      "ja_JP": "モズク農園"
+    },
+    "short_name": {
+      "en_US": "Dome",
+      "ja_JP": "モズク"
+    },
+    "area": 2315,
+    "release_at": {
+      "time": 1505527200,
+      "iso8601": "2017-09-16T02:00:00+00:00"
+    }
+  },
+  "weapon": {
+    "key": "kelvin525_becchu",
+    "splatnet": 5022,
+    "type": {
+      "key": "maneuver",
+      "name": {
+        "en_US": "Dualies",
+        "ja_JP": "マニューバー"
+      },
+      "category": {
+        "key": "shooter",
+        "name": {
+          "en_US": "Shooters",
+          "ja_JP": "シューター"
+        }
+      }
+    },
+    "name": {
+      "en_US": "Kensa Glooga Dualies",
+      "ja_JP": "ケルビン525ベッチュー"
+    },
+    "sub": {
+      "key": "tansanbomb",
+      "name": {
+        "en_US": "Fizzy Bomb",
+        "ja_JP": "タンサンボム"
+      }
+    },
+    "special": {
+      "key": "armor",
+      "name": {
+        "en_US": "Ink Armor",
+        "ja_JP": "インクアーマー"
+      }
+    },
+    "reskin_of": null,
+    "main_ref": "kelvin525",
+    "main_power_up": {
+      "key": "damage",
+      "name": {
+        "en_US": "Increase damage",
+        "ja_JP": "ダメージアップ"
+      }
+    }
+  },
+  "freshness": {
+    "freshness": 2,
+    "title": {
+      "en_US": "Dry",
+      "ja_JP": "チョーシあげていこう"
+    }
+  },
+  "rank": null,
+  "rank_exp": null,
+  "rank_after": null,
+  "rank_exp_after": null,
+  "x_power": null,
+  "x_power_after": null,
+  "estimate_x_power": null,
+  "level": 31,
+  "level_after": 31,
+  "star_rank": 0,
+  "result": "win",
+  "knock_out": null,
+  "rank_in_team": 2,
+  "kill": 3,
+  "death": 2,
+  "kill_or_assist": 6,
+  "special": 5,
+  "kill_ratio": 1.5,
+  "kill_rate": 0.6,
+  "max_kill_combo": null,
+  "max_kill_streak": null,
+  "death_reasons": [],
+  "my_point": 2051,
+  "estimate_gachi_power": null,
+  "league_point": null,
+  "my_team_estimate_league_point": null,
+  "his_team_estimate_league_point": null,
+  "my_team_point": null,
+  "his_team_point": null,
+  "my_team_percent": 56.4,
+  "his_team_percent": 35.6,
+  "my_team_count": null,
+  "his_team_count": null,
+  "my_team_id": null,
+  "his_team_id": null,
+  "species": {
+    "key": "octoling",
+    "name": {
+      "en_US": "Octoling",
+      "ja_JP": "オクトリング"
+    }
+  },
+  "gender": {
+    "key": "girl",
+    "iso5218": 2,
+    "name": {
+      "en_US": "Girl",
+      "ja_JP": "ガール"
+    }
+  },
+  "fest_title": null,
+  "fest_exp": null,
+  "fest_title_after": null,
+  "fest_exp_after": null,
+  "fest_power": null,
+  "my_team_estimate_fest_power": null,
+  "his_team_my_team_estimate_fest_power": null,
+  "my_team_fest_theme": null,
+  "his_team_fest_theme": null,
+  "my_team_nickname": null,
+  "his_team_nickname": null,
+  "clout": null,
+  "total_clout": null,
+  "total_clout_after": null,
+  "my_team_win_streak": null,
+  "his_team_win_streak": null,
+  "synergy_bonus": null,
+  "special_battle": null,
+  "gears": {
+    "headgear": {
+      "gear": {
+        "key": "matte_bike_helmet",
+        "type": {
+          "key": "headgear",
+          "name": {
+            "en_US": "Headgear",
+            "ja_JP": "アタマ"
+          }
+        },
+        "brand": {
+          "key": "zekko",
+          "name": {
+            "en_US": "Zekko",
+            "ja_JP": "エゾッコ"
+          },
+          "strength": {
+            "key": "special_saver",
+            "name": {
+              "en_US": "Special Saver",
+              "ja_JP": "スペシャル減少量ダウン"
+            }
+          },
+          "weakness": {
+            "key": "special_charge_up",
+            "name": {
+              "en_US": "Special Charge Up",
+              "ja_JP": "スペシャル増加量アップ"
+            }
+          }
+        },
+        "name": {
+          "en_US": "Matte Bike Helmet",
+          "ja_JP": "ツヤケシMTBメット"
+        },
+        "primary_ability": {
+          "key": "sub_power_up",
+          "name": {
+            "en_US": "Sub Power Up",
+            "ja_JP": "サブ性能アップ"
+          }
+        },
+        "splatnet": 7008
+      },
+      "primary_ability": {
+        "key": "sub_power_up",
+        "name": {
+          "en_US": "Sub Power Up",
+          "ja_JP": "サブ性能アップ"
+        }
+      },
+      "secondary_abilities": [
+        {
+          "key": "special_power_up",
+          "name": {
+            "en_US": "Special Power Up",
+            "ja_JP": "スペシャル性能アップ"
+          }
+        },
+        {
+          "key": "ink_saver_main",
+          "name": {
+            "en_US": "Ink Saver (Main)",
+            "ja_JP": "インク効率アップ（メイン）"
+          }
+        },
+        {
+          "key": "swim_speed_up",
+          "name": {
+            "en_US": "Swim Speed Up",
+            "ja_JP": "イカダッシュ速度アップ"
+          }
+        }
+      ]
+    },
+    "clothing": {
+      "gear": {
+        "key": "baseball_jersey",
+        "type": {
+          "key": "clothing",
+          "name": {
+            "en_US": "Clothing",
+            "ja_JP": "フク"
+          }
+        },
+        "brand": {
+          "key": "firefin",
+          "name": {
+            "en_US": "Firefin",
+            "ja_JP": "ホッコリー"
+          },
+          "strength": {
+            "key": "ink_saver_sub",
+            "name": {
+              "en_US": "Ink Saver (Sub)",
+              "ja_JP": "インク効率アップ（サブ）"
+            }
+          },
+          "weakness": {
+            "key": "ink_recovery_up",
+            "name": {
+              "en_US": "Ink Recovery Up",
+              "ja_JP": "インク回復力アップ"
+            }
+          }
+        },
+        "name": {
+          "en_US": "Baseball Jersey",
+          "ja_JP": "ミスターベースボール"
+        },
+        "primary_ability": {
+          "key": "special_charge_up",
+          "name": {
+            "en_US": "Special Charge Up",
+            "ja_JP": "スペシャル増加量アップ"
+          }
+        },
+        "splatnet": 8008
+      },
+      "primary_ability": {
+        "key": "special_charge_up",
+        "name": {
+          "en_US": "Special Charge Up",
+          "ja_JP": "スペシャル増加量アップ"
+        }
+      },
+      "secondary_abilities": [
+        {
+          "key": "quick_respawn",
+          "name": {
+            "en_US": "Quick Respawn",
+            "ja_JP": "復活時間短縮"
+          }
+        },
+        {
+          "key": "special_charge_up",
+          "name": {
+            "en_US": "Special Charge Up",
+            "ja_JP": "スペシャル増加量アップ"
+          }
+        },
+        {
+          "key": "ink_recovery_up",
+          "name": {
+            "en_US": "Ink Recovery Up",
+            "ja_JP": "インク回復力アップ"
+          }
+        }
+      ]
+    },
+    "shoes": {
+      "gear": {
+        "key": "red_and_black_squidkid_iv",
+        "type": {
+          "key": "shoes",
+          "name": {
+            "en_US": "Shoes",
+            "ja_JP": "クツ"
+          }
+        },
+        "brand": {
+          "key": "enperry",
+          "name": {
+            "en_US": "Enperry",
+            "ja_JP": "エンペリー"
+          },
+          "strength": {
+            "key": "sub_power_up",
+            "name": {
+              "en_US": "Sub Power Up",
+              "ja_JP": "サブ性能アップ"
+            }
+          },
+          "weakness": {
+            "key": "ink_resistance_up",
+            "name": {
+              "en_US": "Ink Resistance Up",
+              "ja_JP": "相手インク影響軽減"
+            }
+          }
+        },
+        "name": {
+          "en_US": "Red & Black Squidkid IV",
+          "ja_JP": "エギング4 アカクロ"
+        },
+        "primary_ability": {
+          "key": "special_charge_up",
+          "name": {
+            "en_US": "Special Charge Up",
+            "ja_JP": "スペシャル増加量アップ"
+          }
+        },
+        "splatnet": 2017
+      },
+      "primary_ability": {
+        "key": "special_charge_up",
+        "name": {
+          "en_US": "Special Charge Up",
+          "ja_JP": "スペシャル増加量アップ"
+        }
+      },
+      "secondary_abilities": [
+        {
+          "key": "ink_saver_main",
+          "name": {
+            "en_US": "Ink Saver (Main)",
+            "ja_JP": "インク効率アップ（メイン）"
+          }
+        },
+        {
+          "key": "quick_respawn",
+          "name": {
+            "en_US": "Quick Respawn",
+            "ja_JP": "復活時間短縮"
+          }
+        },
+        {
+          "key": "sub_power_up",
+          "name": {
+            "en_US": "Sub Power Up",
+            "ja_JP": "サブ性能アップ"
+          }
+        }
+      ]
+    }
+  },
+  "period": 249733,
+  "period_range": "2026-12-24T02:00:00+00:00/2026-12-24T04:00:00+00:00",
+  "players": [
+    {
+      "team": "my",
+      "is_me": false,
+      "weapon": {
+        "key": "prime",
+        "splatnet": 70,
+        "type": {
+          "key": "shooter",
+          "name": {
+            "en_US": "Shooters",
+            "ja_JP": "シューター"
+          },
+          "category": {
+            "key": "shooter",
+            "name": {
+              "en_US": "Shooters",
+              "ja_JP": "シューター"
+            }
+          }
+        },
+        "name": {
+          "en_US": "Splattershot Pro",
+          "ja_JP": "プライムシューター"
+        },
+        "sub": {
+          "key": "pointsensor",
+          "name": {
+            "en_US": "Point Sensor",
+            "ja_JP": "ポイントセンサー"
+          }
+        },
+        "special": {
+          "key": "amefurashi",
+          "name": {
+            "en_US": "Ink Storm",
+            "ja_JP": "アメフラシ"
+          }
+        },
+        "reskin_of": null,
+        "main_ref": "prime",
+        "main_power_up": {
+          "key": "damage",
+          "name": {
+            "en_US": "Increase damage",
+            "ja_JP": "ダメージアップ"
+          }
+        }
+      },
+      "level": 13,
+      "rank": null,
+      "star_rank": 0,
+      "rank_in_team": 1,
+      "kill": 9,
+      "death": 2,
+      "kill_or_assist": 11,
+      "special": 4,
+      "my_kill": null,
+      "point": 2055,
+      "name": "Player 1",
+      "species": {
+        "key": "octoling",
+        "name": {
+          "en_US": "Octoling",
+          "ja_JP": "オクトリング"
+        }
+      },
+      "gender": {
+        "key": "girl",
+        "iso5218": 2,
+        "name": {
+          "en_US": "Girl",
+          "ja_JP": "ガール"
+        }
+      },
+      "fest_title": null,
+      "splatnet_id": "0000000000000001",
+      "top_500": false
+    },
+    {
+      "team": "my",
+      "is_me": true,
+      "weapon": {
+        "key": "kelvin525_becchu",
+        "splatnet": 5022,
+        "type": {
+          "key": "maneuver",
+          "name": {
+            "en_US": "Dualies",
+            "ja_JP": "マニューバー"
+          },
+          "category": {
+            "key": "shooter",
+            "name": {
+              "en_US": "Shooters",
+              "ja_JP": "シューター"
+            }
+          }
+        },
+        "name": {
+          "en_US": "Kensa Glooga Dualies",
+          "ja_JP": "ケルビン525ベッチュー"
+        },
+        "sub": {
+          "key": "tansanbomb",
+          "name": {
+            "en_US": "Fizzy Bomb",
+            "ja_JP": "タンサンボム"
+          }
+        },
+        "special": {
+          "key": "armor",
+          "name": {
+            "en_US": "Ink Armor",
+            "ja_JP": "インクアーマー"
+          }
+        },
+        "reskin_of": null,
+        "main_ref": "kelvin525",
+        "main_power_up": {
+          "key": "damage",
+          "name": {
+            "en_US": "Increase damage",
+            "ja_JP": "ダメージアップ"
+          }
+        }
+      },
+      "level": 31,
+      "rank": null,
+      "star_rank": 0,
+      "rank_in_team": 2,
+      "kill": 3,
+      "death": 2,
+      "kill_or_assist": 6,
+      "special": 5,
+      "my_kill": null,
+      "point": 2051,
+      "name": "Player 2",
+      "species": {
+        "key": "octoling",
+        "name": {
+          "en_US": "Octoling",
+          "ja_JP": "オクトリング"
+        }
+      },
+      "gender": {
+        "key": "girl",
+        "iso5218": 2,
+        "name": {
+          "en_US": "Girl",
+          "ja_JP": "ガール"
+        }
+      },
+      "fest_title": null,
+      "splatnet_id": "0000000000000002",
+      "top_500": false
+    },
+    {
+      "team": "my",
+      "is_me": false,
+      "weapon": {
+        "key": "octoshooter_replica",
+        "splatnet": 46,
+        "type": {
+          "key": "shooter",
+          "name": {
+            "en_US": "Shooters",
+            "ja_JP": "シューター"
+          },
+          "category": {
+            "key": "shooter",
+            "name": {
+              "en_US": "Shooters",
+              "ja_JP": "シューター"
+            }
+          }
+        },
+        "name": {
+          "en_US": "Octo Shot Replica",
+          "ja_JP": "オクタシューター レプリカ"
+        },
+        "sub": {
+          "key": "splashbomb",
+          "name": {
+            "en_US": "Splat Bomb",
+            "ja_JP": "スプラッシュボム"
+          }
+        },
+        "special": {
+          "key": "jetpack",
+          "name": {
+            "en_US": "Inkjet",
+            "ja_JP": "ジェットパック"
+          }
+        },
+        "reskin_of": "sshooter_collabo",
+        "main_ref": "sshooter",
+        "main_power_up": {
+          "key": "shot_accuracy",
+          "name": {
+            "en_US": "Increase shot accuracy",
+            "ja_JP": "ジャンプ時のブレ軽減"
+          }
+        }
+      },
+      "level": 67,
+      "rank": null,
+      "star_rank": 0,
+      "rank_in_team": 3,
+      "kill": 4,
+      "death": 4,
+      "kill_or_assist": 5,
+      "special": 2,
+      "my_kill": null,
+      "point": 1741,
+      "name": "Player 3",
+      "species": {
+        "key": "octoling",
+        "name": {
+          "en_US": "Octoling",
+          "ja_JP": "オクトリング"
+        }
+      },
+      "gender": {
+        "key": "girl",
+        "iso5218": 2,
+        "name": {
+          "en_US": "Girl",
+          "ja_JP": "ガール"
+        }
+      },
+      "fest_title": null,
+      "splatnet_id": "0000000000000003",
+      "top_500": false
+    },
+    {
+      "team": "my",
+      "is_me": false,
+      "weapon": {
+        "key": "rapid_deco",
+        "splatnet": 241,
+        "type": {
+          "key": "blaster",
+          "name": {
+            "en_US": "Blasters",
+            "ja_JP": "ブラスター"
+          },
+          "category": {
+            "key": "shooter",
+            "name": {
+              "en_US": "Shooters",
+              "ja_JP": "シューター"
+            }
+          }
+        },
+        "name": {
+          "en_US": "Rapid Blaster Deco",
+          "ja_JP": "ラピッドブラスターデコ"
+        },
+        "sub": {
+          "key": "kyubanbomb",
+          "name": {
+            "en_US": "Suction Bomb",
+            "ja_JP": "キューバンボム"
+          }
+        },
+        "special": {
+          "key": "jetpack",
+          "name": {
+            "en_US": "Inkjet",
+            "ja_JP": "ジェットパック"
+          }
+        },
+        "reskin_of": null,
+        "main_ref": "rapid",
+        "main_power_up": {
+          "key": "shot_accuracy",
+          "name": {
+            "en_US": "Increase shot accuracy",
+            "ja_JP": "ジャンプ時のブレ軽減"
+          }
+        }
+      },
+      "level": 29,
+      "rank": null,
+      "star_rank": 0,
+      "rank_in_team": 4,
+      "kill": 4,
+      "death": 1,
+      "kill_or_assist": 6,
+      "special": 2,
+      "my_kill": null,
+      "point": 1696,
+      "name": "Player 4",
+      "species": {
+        "key": "inkling",
+        "name": {
+          "en_US": "Inkling",
+          "ja_JP": "インクリング"
+        }
+      },
+      "gender": {
+        "key": "girl",
+        "iso5218": 2,
+        "name": {
+          "en_US": "Girl",
+          "ja_JP": "ガール"
+        }
+      },
+      "fest_title": null,
+      "splatnet_id": "0000000000000004",
+      "top_500": false
+    },
+    {
+      "team": "his",
+      "is_me": false,
+      "weapon": {
+        "key": "momiji",
+        "splatnet": 11,
+        "type": {
+          "key": "shooter",
+          "name": {
+            "en_US": "Shooters",
+            "ja_JP": "シューター"
+          },
+          "category": {
+            "key": "shooter",
+            "name": {
+              "en_US": "Shooters",
+              "ja_JP": "シューター"
+            }
+          }
+        },
+        "name": {
+          "en_US": "Custom Splattershot Jr.",
+          "ja_JP": "もみじシューター"
+        },
+        "sub": {
+          "key": "robotbomb",
+          "name": {
+            "en_US": "Autobomb",
+            "ja_JP": "ロボットボム"
+          }
+        },
+        "special": {
+          "key": "amefurashi",
+          "name": {
+            "en_US": "Ink Storm",
+            "ja_JP": "アメフラシ"
+          }
+        },
+        "reskin_of": null,
+        "main_ref": "wakaba",
+        "main_power_up": {
+          "key": "ink_coverage",
+          "name": {
+            "en_US": "Increase ink coverage",
+            "ja_JP": "塗り性能アップ"
+          }
+        }
+      },
+      "level": 46,
+      "rank": null,
+      "star_rank": 1,
+      "rank_in_team": 1,
+      "kill": 0,
+      "death": 3,
+      "kill_or_assist": 1,
+      "special": 3,
+      "my_kill": null,
+      "point": 1109,
+      "name": "Player 5",
+      "species": {
+        "key": "inkling",
+        "name": {
+          "en_US": "Inkling",
+          "ja_JP": "インクリング"
+        }
+      },
+      "gender": {
+        "key": "girl",
+        "iso5218": 2,
+        "name": {
+          "en_US": "Girl",
+          "ja_JP": "ガール"
+        }
+      },
+      "fest_title": null,
+      "splatnet_id": "0000000000000005",
+      "top_500": false
+    },
+    {
+      "team": "his",
+      "is_me": false,
+      "weapon": {
+        "key": "sharp_neo",
+        "splatnet": 21,
+        "type": {
+          "key": "shooter",
+          "name": {
+            "en_US": "Shooters",
+            "ja_JP": "シューター"
+          },
+          "category": {
+            "key": "shooter",
+            "name": {
+              "en_US": "Shooters",
+              "ja_JP": "シューター"
+            }
+          }
+        },
+        "name": {
+          "en_US": "Neo Splash-o-matic",
+          "ja_JP": "シャープマーカーネオ"
+        },
+        "sub": {
+          "key": "quickbomb",
+          "name": {
+            "en_US": "Burst Bomb",
+            "ja_JP": "クイックボム"
+          }
+        },
+        "special": {
+          "key": "kyubanbomb_pitcher",
+          "name": {
+            "en_US": "Suction-Bomb Launcher",
+            "ja_JP": "キューバンボムピッチャー"
+          }
+        },
+        "reskin_of": null,
+        "main_ref": "sharp",
+        "main_power_up": {
+          "key": "damage",
+          "name": {
+            "en_US": "Increase damage",
+            "ja_JP": "ダメージアップ"
+          }
+        }
+      },
+      "level": 3,
+      "rank": null,
+      "star_rank": 1,
+      "rank_in_team": 2,
+      "kill": 2,
+      "death": 3,
+      "kill_or_assist": 2,
+      "special": 2,
+      "my_kill": null,
+      "point": 911,
+      "name": "Player 6",
+      "species": {
+        "key": "inkling",
+        "name": {
+          "en_US": "Inkling",
+          "ja_JP": "インクリング"
+        }
+      },
+      "gender": {
+        "key": "girl",
+        "iso5218": 2,
+        "name": {
+          "en_US": "Girl",
+          "ja_JP": "ガール"
+        }
+      },
+      "fest_title": null,
+      "splatnet_id": "0000000000000006",
+      "top_500": false
+    },
+    {
+      "team": "his",
+      "is_me": false,
+      "weapon": {
+        "key": "momiji",
+        "splatnet": 11,
+        "type": {
+          "key": "shooter",
+          "name": {
+            "en_US": "Shooters",
+            "ja_JP": "シューター"
+          },
+          "category": {
+            "key": "shooter",
+            "name": {
+              "en_US": "Shooters",
+              "ja_JP": "シューター"
+            }
+          }
+        },
+        "name": {
+          "en_US": "Custom Splattershot Jr.",
+          "ja_JP": "もみじシューター"
+        },
+        "sub": {
+          "key": "robotbomb",
+          "name": {
+            "en_US": "Autobomb",
+            "ja_JP": "ロボットボム"
+          }
+        },
+        "special": {
+          "key": "amefurashi",
+          "name": {
+            "en_US": "Ink Storm",
+            "ja_JP": "アメフラシ"
+          }
+        },
+        "reskin_of": null,
+        "main_ref": "wakaba",
+        "main_power_up": {
+          "key": "ink_coverage",
+          "name": {
+            "en_US": "Increase ink coverage",
+            "ja_JP": "塗り性能アップ"
+          }
+        }
+      },
+      "level": 4,
+      "rank": null,
+      "star_rank": 0,
+      "rank_in_team": 3,
+      "kill": 3,
+      "death": 5,
+      "kill_or_assist": 3,
+      "special": 2,
+      "my_kill": null,
+      "point": 778,
+      "name": "Player 7",
+      "species": {
+        "key": "inkling",
+        "name": {
+          "en_US": "Inkling",
+          "ja_JP": "インクリング"
+        }
+      },
+      "gender": {
+        "key": "girl",
+        "iso5218": 2,
+        "name": {
+          "en_US": "Girl",
+          "ja_JP": "ガール"
+        }
+      },
+      "fest_title": null,
+      "splatnet_id": "0000000000000007",
+      "top_500": false
+    },
+    {
+      "team": "his",
+      "is_me": false,
+      "weapon": {
+        "key": "barrelspinner_remix",
+        "splatnet": 4012,
+        "type": {
+          "key": "splatling",
+          "name": {
+            "en_US": "Splatlings",
+            "ja_JP": "スピナー"
+          },
+          "category": {
+            "key": "splatling",
+            "name": {
+              "en_US": "Splatlings",
+              "ja_JP": "スピナー"
+            }
+          }
+        },
+        "name": {
+          "en_US": "Heavy Splatling Remix",
+          "ja_JP": "バレルスピナーリミックス"
+        },
+        "sub": {
+          "key": "pointsensor",
+          "name": {
+            "en_US": "Point Sensor",
+            "ja_JP": "ポイントセンサー"
+          }
+        },
+        "special": {
+          "key": "nicedama",
+          "name": {
+            "en_US": "Booyah Bomb",
+            "ja_JP": "ナイスダマ"
+          }
+        },
+        "reskin_of": null,
+        "main_ref": "barrelspinner",
+        "main_power_up": {
+          "key": "duration_of_firing",
+          "name": {
+            "en_US": "Increase duration of firing",
+            "ja_JP": "射撃継続時間アップ"
+          }
+        }
+      },
+      "level": 82,
+      "rank": null,
+      "star_rank": 0,
+      "rank_in_team": 4,
+      "kill": 4,
+      "death": 9,
+      "kill_or_assist": 4,
+      "special": 0,
+      "my_kill": null,
+      "point": 480,
+      "name": "Player 8",
+      "species": {
+        "key": "inkling",
+        "name": {
+          "en_US": "Inkling",
+          "ja_JP": "インクリング"
+        }
+      },
+      "gender": {
+        "key": "boy",
+        "iso5218": 1,
+        "name": {
+          "en_US": "Boy",
+          "ja_JP": "ボーイ"
+        }
+      },
+      "fest_title": null,
+      "splatnet_id": "0000000000000008",
+      "top_500": false
+    }
+  ],
+  "agent": {
+    "name": "splatnet2statink",
+    "version": "1.8.6",
+    "game_version": null,
+    "game_version_date": null,
+    "custom": null,
+    "variables": {
+      "upload_mode": "Monitoring"
+    }
+  },
+  "automated": true,
+  "link_url": null,
+  "note": null,
+  "game_version": "5.5.2",
+  "nawabari_bonus": 1000,
+  "start_at": {
+    "time": 1798082201,
+    "iso8601": "2026-12-24T03:16:41+00:00"
+  },
+  "end_at": {
+    "time": 1798082381,
+    "iso8601": "2026-12-24T03:19:41+00:00"
+  },
+  "register_at": {
+    "time": 1798082559,
+    "iso8601": "2026-12-24T03:22:39+00:00"
+  }
+}

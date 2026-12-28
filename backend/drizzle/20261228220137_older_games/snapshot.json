@@ -1,0 +1,81 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "c2a495aa-aad8-42c0-81ce-52e095a85e7e",
+  "prevIds": [
+    "4dff1036-de5f-494a-b6a1-f83effadece0"
+  ],
+  "footprints": [
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "inklog",
+        "battles",
+        "game"
+      ],
+      "writes": [
+        "s|col|inklog.battles.game",
+        "n|col|inklog.battles.game",
+        "e|col|inklog.battles.game"
+      ],
+      "reads": [
+        "n|tbl|inklog.battles",
+        "n|sch|inklog"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "inklog",
+        "imports",
+        "game"
+      ],
+      "writes": [
+        "s|col|inklog.imports.game",
+        "n|col|inklog.imports.game",
+        "e|col|inklog.imports.game"
+      ],
+      "reads": [
+        "n|tbl|inklog.imports",
+        "n|sch|inklog"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "inklog",
+        "table": "battles",
+        "name": "game",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "'splatoon-3'",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "inklog",
+        "table": "imports",
+        "name": "game",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    }
+  ]
+}

@@ -14,6 +14,7 @@ import {
   uniqueIndex,
   uuid,
 } from 'drizzle-orm/pg-core';
+import { CURRENT_GAME, games } from '../catalog/catalog.js';
 
 /**
  * InkLog's tables live in their own schema. Supabase publishes the `public`
@@ -270,6 +271,14 @@ export interface BattleDetails {
   eventPower?: number;
   cashBefore?: number;
   cashAfter?: number;
+  // Only in Splatoon 2.
+  leaguePower?: number;
+  /** The game's estimate of how strong everyone in a Ranked Battle was. */
+  rankedPower?: number;
+  /** The battle's number in SplatNet 2, which uploaders skip known ones by. */
+  splatnetNumber?: number;
+  /** The battle's number on stat.ink, which imports carry on from. */
+  statinkId?: number;
 }
 
 export const battles = inklog.table(
@@ -282,6 +291,7 @@ export const battles = inklog.table(
      * everyone who was in the battle.
      */
     clientUuid: uuid('client_uuid'),
+    game: text('game', { enum: games }).notNull().default(CURRENT_GAME),
     source: text('source', { enum: battleSources }).notNull(),
     lobby: text('lobby'),
     rule: text('rule'),
@@ -391,6 +401,8 @@ export const imports = inklog.table(
     id: uuid('id').primaryKey().defaultRandom(),
     userId: userId(),
     source: text('source', { enum: ['file', 'api'] }).notNull(),
+    /** Only for the API: a file says it in each battle. */
+    game: text('game', { enum: games }),
     status: text('status', { enum: ['queued', 'running', 'done', 'failed'] })
       .notNull()
       .default('queued'),

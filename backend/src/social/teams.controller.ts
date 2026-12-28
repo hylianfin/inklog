@@ -17,12 +17,14 @@ import {
   type BattleListQuery,
 } from '../battles/battle-filters.js';
 import { BattlesService } from '../battles/battles.service.js';
+import { CURRENT_GAME, games } from '../catalog/catalog.js';
 import { StatsService } from '../stats/stats.service.js';
 import { TeamsService } from './teams.service.js';
 
 const createTeamSchema = z.object({ name: z.string().trim().min(1).max(40) });
 const joinTeamSchema = z.object({ inviteCode: z.string().max(64) });
 const leaderboardSchema = z.object({
+  game: z.enum(games).default(CURRENT_GAME),
   days: z.coerce.number().int().min(1).max(365).default(30),
 });
 
@@ -82,11 +84,11 @@ export class TeamsController {
     @Param('id', ParseUUIDPipe) id: string,
     @CurrentUser('id') userId: string,
     @Query({ schema: leaderboardSchema })
-    { days }: z.infer<typeof leaderboardSchema>,
+    { game, days }: z.infer<typeof leaderboardSchema>,
   ) {
     const members = await this.teams.memberIds(id, userId);
     const from = new Date(Date.now() - days * 24 * 60 * 60 * 1000);
-    return this.stats.leaderboard(members, from);
+    return this.stats.leaderboard(members, game, from);
   }
 
   @Post(':id/invite')

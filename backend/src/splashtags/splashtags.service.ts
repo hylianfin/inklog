@@ -2,7 +2,11 @@ import { Injectable, NotFoundException } from '@nestjs/common';
 import { InjectDrizzle } from '@nestjs/drizzle';
 import { sql, type SQL } from 'drizzle-orm';
 import { scoreSeenFrom } from '../battles/battle-score.js';
-import { catalogName, type CatalogKind } from '../catalog/catalog.js';
+import {
+  catalogName,
+  type CatalogKind,
+  CURRENT_GAME,
+} from '../catalog/catalog.js';
 import type { Database } from '../database/database.js';
 import type { BattleDetails, BattlePlayer } from '../database/schema.js';
 
@@ -276,6 +280,8 @@ export class SplashtagsService {
     // Without the battle's id: whose battle it was stays between its players.
     return rows.map(({ team, details, ...row }) => ({
       ...row,
+      // The only game with Splashtags.
+      game: CURRENT_GAME,
       details: scoreSeenFrom(details, team),
       lobby: named('lobbies', row.lobby),
       rule: named('rules', row.rule),

@@ -1,0 +1,679 @@
+{
+  "id": 3000545,
+  "url": "https://stat.ink/@someone/spl1/1",
+  "lobby": {
+    "key": "standard",
+    "name": {
+      "en_US": "Solo Queue",
+      "ja_JP": "通常(野良)マッチ"
+    }
+  },
+  "rule": {
+    "key": "area",
+    "mode": {
+      "key": "gachi",
+      "name": {
+        "en_US": "Ranked Battle",
+        "ja_JP": "ガチマッチ"
+      }
+    },
+    "name": {
+      "en_US": "Splat Zones",
+      "ja_JP": "ガチエリア"
+    }
+  },
+  "map": {
+    "key": "shottsuru",
+    "name": {
+      "en_US": "Piranha Pit",
+      "ja_JP": "ショッツル鉱山"
+    },
+    "area": 3127,
+    "release_at": {
+      "time": 1451354400,
+      "iso8601": "2015-12-29T02:00:00+00:00"
+    }
+  },
+  "weapon": {
+    "key": "sshooter_collabo",
+    "type": {
+      "key": "shooter",
+      "name": {
+        "en_US": "Shooters",
+        "ja_JP": "シューター"
+      }
+    },
+    "name": {
+      "en_US": "Tentatek Splattershot",
+      "ja_JP": "スプラシューターコラボ"
+    },
+    "sub": {
+      "key": "kyubanbomb",
+      "name": {
+        "en_US": "Suction Bomb",
+        "ja_JP": "キューバンボム"
+      }
+    },
+    "special": {
+      "key": "supershot",
+      "name": {
+        "en_US": "Inkzooka",
+        "ja_JP": "スーパーショット"
+      }
+    }
+  },
+  "rank": {
+    "key": "s",
+    "zone": {
+      "key": "s",
+      "name": {
+        "en_US": "S zone",
+        "ja_JP": "S帯"
+      }
+    },
+    "name": {
+      "en_US": "S",
+      "ja_JP": "S"
+    }
+  },
+  "rank_exp": 54,
+  "rank_after": {
+    "key": "s",
+    "zone": {
+      "key": "s",
+      "name": {
+        "en_US": "S zone",
+        "ja_JP": "S帯"
+      }
+    },
+    "name": {
+      "en_US": "S",
+      "ja_JP": "S"
+    }
+  },
+  "rank_exp_after": 58,
+  "level": 49,
+  "level_after": null,
+  "cash": null,
+  "cash_after": 186608,
+  "result": "win",
+  "rank_in_team": 2,
+  "kill": 4,
+  "death": 0,
+  "kill_ratio": 99.99,
+  "max_kill_combo": 2,
+  "max_kill_streak": 4,
+  "death_reasons": [],
+  "gender": null,
+  "fest_title": null,
+  "fest_exp": null,
+  "fest_title_after": null,
+  "fest_exp_after": null,
+  "fest_power": null,
+  "my_team_power": null,
+  "his_team_power": null,
+  "my_point": null,
+  "my_team_final_point": null,
+  "his_team_final_point": null,
+  "my_team_final_percent": null,
+  "his_team_final_percent": null,
+  "knock_out": true,
+  "my_team_count": null,
+  "his_team_count": null,
+  "my_team_color": {
+    "hue": 260,
+    "rgb": "3d1691"
+  },
+  "his_team_color": {
+    "hue": 34,
+    "rgb": "d37b09"
+  },
+  "gears": {
+    "headgear": {
+      "gear": null,
+      "primary_ability": {
+        "key": "quick_respawn",
+        "name": {
+          "en_US": "Quick Respawn",
+          "ja_JP": "復活時間短縮"
+        }
+      },
+      "secondary_abilities": [
+        {
+          "key": "quick_respawn",
+          "name": {
+            "en_US": "Quick Respawn",
+            "ja_JP": "復活時間短縮"
+          }
+        },
+        {
+          "key": "quick_respawn",
+          "name": {
+            "en_US": "Quick Respawn",
+            "ja_JP": "復活時間短縮"
+          }
+        },
+        {
+          "key": "defense_up",
+          "name": {
+            "en_US": "Defense Up",
+            "ja_JP": "防御力アップ"
+          }
+        }
+      ]
+    },
+    "clothing": {
+      "gear": null,
+      "primary_ability": {
+        "key": "quick_respawn",
+        "name": {
+          "en_US": "Quick Respawn",
+          "ja_JP": "復活時間短縮"
+        }
+      },
+      "secondary_abilities": [
+        {
+          "key": "quick_respawn",
+          "name": {
+            "en_US": "Quick Respawn",
+            "ja_JP": "復活時間短縮"
+          }
+        },
+        {
+          "key": "quick_respawn",
+          "name": {
+            "en_US": "Quick Respawn",
+            "ja_JP": "復活時間短縮"
+          }
+        },
+        {
+          "key": "quick_respawn",
+          "name": {
+            "en_US": "Quick Respawn",
+            "ja_JP": "復活時間短縮"
+          }
+        }
+      ]
+    },
+    "shoes": {
+      "gear": null,
+      "primary_ability": {
+        "key": "stealth_jump",
+        "name": {
+          "en_US": "Stealth Jump",
+          "ja_JP": "ステルスジャンプ"
+        }
+      },
+      "secondary_abilities": [
+        {
+          "key": "quick_respawn",
+          "name": {
+            "en_US": "Quick Respawn",
+            "ja_JP": "復活時間短縮"
+          }
+        },
+        {
+          "key": "quick_respawn",
+          "name": {
+            "en_US": "Quick Respawn",
+            "ja_JP": "復活時間短縮"
+          }
+        },
+        {
+          "key": "quick_respawn",
+          "name": {
+            "en_US": "Quick Respawn",
+            "ja_JP": "復活時間短縮"
+          }
+        }
+      ]
+    }
+  },
+  "period": 124849,
+  "players": [
+    {
+      "team": "my",
+      "is_me": false,
+      "weapon": {
+        "key": "bucketslosher",
+        "type": {
+          "key": "slosher",
+          "name": {
+            "en_US": "Sloshers",
+            "ja_JP": "スロッシャー"
+          }
+        },
+        "name": {
+          "en_US": "Slosher",
+          "ja_JP": "バケットスロッシャー"
+        },
+        "sub": {
+          "key": "quickbomb",
+          "name": {
+            "en_US": "Burst Bomb",
+            "ja_JP": "クイックボム"
+          }
+        },
+        "special": {
+          "key": "tornado",
+          "name": {
+            "en_US": "Inkstrike",
+            "ja_JP": "トルネード"
+          }
+        }
+      },
+      "rank": {
+        "key": "s+",
+        "zone": {
+          "key": "s",
+          "name": {
+            "en_US": "S zone",
+            "ja_JP": "S帯"
+          }
+        },
+        "name": {
+          "en_US": "S+",
+          "ja_JP": "S+"
+        }
+      },
+      "level": 28,
+      "rank_in_team": 1,
+      "kill": 4,
+      "death": 0,
+      "my_kill": null,
+      "point": null
+    },
+    {
+      "team": "my",
+      "is_me": true,
+      "weapon": {
+        "key": "sshooter_collabo",
+        "type": {
+          "key": "shooter",
+          "name": {
+            "en_US": "Shooters",
+            "ja_JP": "シューター"
+          }
+        },
+        "name": {
+          "en_US": "Tentatek Splattershot",
+          "ja_JP": "スプラシューターコラボ"
+        },
+        "sub": {
+          "key": "kyubanbomb",
+          "name": {
+            "en_US": "Suction Bomb",
+            "ja_JP": "キューバンボム"
+          }
+        },
+        "special": {
+          "key": "supershot",
+          "name": {
+            "en_US": "Inkzooka",
+            "ja_JP": "スーパーショット"
+          }
+        }
+      },
+      "rank": {
+        "key": "s",
+        "zone": {
+          "key": "s",
+          "name": {
+            "en_US": "S zone",
+            "ja_JP": "S帯"
+          }
+        },
+        "name": {
+          "en_US": "S",
+          "ja_JP": "S"
+        }
+      },
+      "level": 49,
+      "rank_in_team": 2,
+      "kill": 4,
+      "death": 0,
+      "my_kill": null,
+      "point": null
+    },
+    {
+      "team": "my",
+      "is_me": false,
+      "weapon": {
+        "key": "bucketslosher",
+        "type": {
+          "key": "slosher",
+          "name": {
+            "en_US": "Sloshers",
+            "ja_JP": "スロッシャー"
+          }
+        },
+        "name": {
+          "en_US": "Slosher",
+          "ja_JP": "バケットスロッシャー"
+        },
+        "sub": {
+          "key": "quickbomb",
+          "name": {
+            "en_US": "Burst Bomb",
+            "ja_JP": "クイックボム"
+          }
+        },
+        "special": {
+          "key": "tornado",
+          "name": {
+            "en_US": "Inkstrike",
+            "ja_JP": "トルネード"
+          }
+        }
+      },
+      "rank": {
+        "key": "s",
+        "zone": {
+          "key": "s",
+          "name": {
+            "en_US": "S zone",
+            "ja_JP": "S帯"
+          }
+        },
+        "name": {
+          "en_US": "S",
+          "ja_JP": "S"
+        }
+      },
+      "level": 50,
+      "rank_in_team": 3,
+      "kill": 5,
+      "death": 2,
+      "my_kill": null,
+      "point": null
+    },
+    {
+      "team": "my",
+      "is_me": false,
+      "weapon": {
+        "key": "longblaster_necro",
+        "type": {
+          "key": "shooter",
+          "name": {
+            "en_US": "Shooters",
+            "ja_JP": "シューター"
+          }
+        },
+        "name": {
+          "en_US": "Grim Range Blaster",
+          "ja_JP": "ロングブラスターネクロ"
+        },
+        "sub": {
+          "key": "quickbomb",
+          "name": {
+            "en_US": "Burst Bomb",
+            "ja_JP": "クイックボム"
+          }
+        },
+        "special": {
+          "key": "megaphone",
+          "name": {
+            "en_US": "Killer Wail",
+            "ja_JP": "メガホンレーザー"
+          }
+        }
+      },
+      "rank": {
+        "key": "b",
+        "zone": {
+          "key": "b",
+          "name": {
+            "en_US": "B zone",
+            "ja_JP": "B帯"
+          }
+        },
+        "name": {
+          "en_US": "B",
+          "ja_JP": "B"
+        }
+      },
+      "level": 28,
+      "rank_in_team": 4,
+      "kill": 0,
+      "death": 1,
+      "my_kill": null,
+      "point": null
+    },
+    {
+      "team": "his",
+      "is_me": false,
+      "weapon": {
+        "key": "dynamo_tesla",
+        "type": {
+          "key": "roller",
+          "name": {
+            "en_US": "Rollers",
+            "ja_JP": "ローラー"
+          }
+        },
+        "name": {
+          "en_US": "Gold Dynamo Roller",
+          "ja_JP": "ダイナモローラーテスラ"
+        },
+        "sub": {
+          "key": "splashbomb",
+          "name": {
+            "en_US": "Splat Bomb",
+            "ja_JP": "スプラッシュボム"
+          }
+        },
+        "special": {
+          "key": "tornado",
+          "name": {
+            "en_US": "Inkstrike",
+            "ja_JP": "トルネード"
+          }
+        }
+      },
+      "rank": {
+        "key": "b",
+        "zone": {
+          "key": "b",
+          "name": {
+            "en_US": "B zone",
+            "ja_JP": "B帯"
+          }
+        },
+        "name": {
+          "en_US": "B",
+          "ja_JP": "B"
+        }
+      },
+      "level": 30,
+      "rank_in_team": 1,
+      "kill": 1,
+      "death": 4,
+      "my_kill": null,
+      "point": null
+    },
+    {
+      "team": "his",
+      "is_me": false,
+      "weapon": {
+        "key": "splatspinner_collabo",
+        "type": {
+          "key": "splatling",
+          "name": {
+            "en_US": "Splatlings",
+            "ja_JP": "スピナー"
+          }
+        },
+        "name": {
+          "en_US": "Zink Mini Splatling",
+          "ja_JP": "スプラスピナーコラボ"
+        },
+        "sub": {
+          "key": "poison",
+          "name": {
+            "en_US": "Disruptor",
+            "ja_JP": "ポイズンボール"
+          }
+        },
+        "special": {
+          "key": "barrier",
+          "name": {
+            "en_US": "Bubbler",
+            "ja_JP": "バリア"
+          }
+        }
+      },
+      "rank": {
+        "key": "a+",
+        "zone": {
+          "key": "a",
+          "name": {
+            "en_US": "A zone",
+            "ja_JP": "A帯"
+          }
+        },
+        "name": {
+          "en_US": "A+",
+          "ja_JP": "A+"
+        }
+      },
+      "level": 50,
+      "rank_in_team": 2,
+      "kill": 0,
+      "death": 4,
+      "my_kill": null,
+      "point": null
+    },
+    {
+      "team": "his",
+      "is_me": false,
+      "weapon": {
+        "key": "longblaster_custom",
+        "type": {
+          "key": "shooter",
+          "name": {
+            "en_US": "Shooters",
+            "ja_JP": "シューター"
+          }
+        },
+        "name": {
+          "en_US": "Custom Range Blaster",
+          "ja_JP": "ロングブラスターカスタム"
+        },
+        "sub": {
+          "key": "splashbomb",
+          "name": {
+            "en_US": "Splat Bomb",
+            "ja_JP": "スプラッシュボム"
+          }
+        },
+        "special": {
+          "key": "daioika",
+          "name": {
+            "en_US": "Kraken",
+            "ja_JP": "ダイオウイカ"
+          }
+        }
+      },
+      "rank": {
+        "key": "s",
+        "zone": {
+          "key": "s",
+          "name": {
+            "en_US": "S zone",
+            "ja_JP": "S帯"
+          }
+        },
+        "name": {
+          "en_US": "S",
+          "ja_JP": "S"
+        }
+      },
+      "level": 37,
+      "rank_in_team": 3,
+      "kill": 0,
+      "death": 1,
+      "my_kill": null,
+      "point": null
+    },
+    {
+      "team": "his",
+      "is_me": false,
+      "weapon": {
+        "key": "bucketslosher",
+        "type": {
+          "key": "slosher",
+          "name": {
+            "en_US": "Sloshers",
+            "ja_JP": "スロッシャー"
+          }
+        },
+        "name": {
+          "en_US": "Slosher",
+          "ja_JP": "バケットスロッシャー"
+        },
+        "sub": {
+          "key": "quickbomb",
+          "name": {
+            "en_US": "Burst Bomb",
+            "ja_JP": "クイックボム"
+          }
+        },
+        "special": {
+          "key": "tornado",
+          "name": {
+            "en_US": "Inkstrike",
+            "ja_JP": "トルネード"
+          }
+        }
+      },
+      "rank": {
+        "key": "a+",
+        "zone": {
+          "key": "a",
+          "name": {
+            "en_US": "A zone",
+            "ja_JP": "A帯"
+          }
+        },
+        "name": {
+          "en_US": "A+",
+          "ja_JP": "A+"
+        }
+      },
+      "level": 36,
+      "rank_in_team": 4,
+      "kill": 2,
+      "death": 5,
+      "my_kill": null,
+      "point": null
+    }
+  ],
+  "agent": {
+    "name": "IkaLog",
+    "version": "76f7726_20170202_004535_WinIkaLog",
+    "game_version": "2.8.0",
+    "game_version_date": "2016-06-08_04",
+    "custom": null,
+    "variables": {
+      "input_class": "Capture",
+      "primary_language": "en_NA"
+    }
+  },
+  "automated": true,
+  "link_url": null,
+  "note": null,
+  "game_version": "2.12.0",
+  "nawabari_bonus": null,
+  "start_at": {
+    "time": 1797838823,
+    "iso8601": "2026-12-21T07:40:23+00:00"
+  },
+  "end_at": {
+    "time": 1797838916,
+    "iso8601": "2026-12-21T07:41:56+00:00"
+  },
+  "register_at": {
+    "time": 1797838949,
+    "iso8601": "2026-12-21T07:42:29+00:00"
+  }
+}
