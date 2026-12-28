@@ -1,3 +1,5 @@
+import { RULES, WEAPONS } from "./icons.js";
+
 const { invoke } = window.__TAURI__.core;
 const { listen } = window.__TAURI__.event;
 
@@ -5,10 +7,13 @@ const $ = (id) => document.getElementById(id);
 
 let status;
 let games = [];
+/** "battles", "salmon", "settings", or while setting up "connect" or "inklog". */
+let view = "battles";
 let filter = "all";
-let selected;
-/** "games", "connect" or "inklog". */
-let view = "games";
+/** The games people picked. Without one, the newest is the big one. */
+const picked = { battle: null, salmon: null };
+let teamsOpen = false;
+let replacingKey = false;
 let rehearsal = null;
 let syncing = false;
 let progress = null;
@@ -18,6 +23,7 @@ let problem = null;
 function el(tag, attributes = {}, ...children) {
   const node = document.createElement(tag);
   for (const [name, value] of Object.entries(attributes)) {
+    if (value == null) continue;
     if (name.startsWith("on")) node.addEventListener(name.slice(2), value);
     else node.setAttribute(name, value);
   }
@@ -30,6 +36,13 @@ function svg(tag, attributes, ...children) {
   for (const [name, value] of Object.entries(attributes)) node.setAttribute(name, value);
   node.append(...children);
   return node;
+}
+
+// Swaps what's inside, and keeps the keyboard where it was.
+function fill(place, ...children) {
+  const focused = place.contains(document.activeElement) ? document.activeElement.id : null;
+  place.replaceChildren(...children.filter((child) => child != null));
+  if (focused) $(focused)?.focus({ preventScroll: true });
 }
 
 function count(amount, one, many = `${one}s`) {
@@ -49,12 +62,15 @@ function dayName(date) {
   return date.toLocaleDateString([], { weekday: "short", day: "numeric", month: "short", ...year });
 }
 
+function when(game) {
+  const played = new Date(game.playedAt);
+  return `${dayName(played)} at ${time(played)}`;
+}
+
 function say(place, text) {
   place.textContent = text ?? "";
   place.hidden = !text;
 }
-
-/* Ink */
 
 // Black or white, whichever reads better. One of them always has a contrast
 // of at least 4.5 to 1.
@@ -66,323 +82,262 @@ function textOn(ink) {
   return 0.2126 * r + 0.7152 * g + 0.0722 * b > 0.179 ? "#000000" : "#ffffff";
 }
 
-const EGGS = { golden: "#f0a81e", power: "#d6401f" };
-
-function inks(game) {
-  return game.kind === "battle" ? [game.teams[0].ink, game.teams.at(-1).ink] : [EGGS.golden, EGGS.power];
-}
-
-function inkBar(teams) {
-  const [width, height] = [240, 7];
-  const bar = svg("svg", { height, viewBox: `0 0 ${width} ${height}`, preserveAspectRatio: "none", "aria-hidden": "true" });
-  let start = 0;
-  for (const { ink, share } of teams) {
-    bar.append(svg("rect", { x: start * width, width: share * width, height, fill: ink }));
-    start += share;
-  }
-  return bar;
-}
-
-// Pools of ink that meet in a wet edge. `share` sets how wide each one is, but
-// never so narrow that its number doesn't fit.
-function hero(pools) {
-  return el(
-    "div",
-    { class: "hero" },
-    ...pools.map(({ ink, share, figure, label }, index) => {
-      const pool = el("div", { class: "pool" }, el("strong", {}, figure ?? ""), el("span", {}, label));
-      pool.style.background = ink;
-      pool.style.color = textOn(ink);
-      pool.style.flexGrow = share;
-      pool.style.zIndex = pools.length - index;
-      if (index < pools.length - 1) {
-        const edge = "M0 0H16C26 7 30 17 21 27S7 43 13 54 33 68 27 79 12 91 17 100H0Z";
-        pool.append(svg("svg", { viewBox: "0 0 34 100", preserveAspectRatio: "none", "aria-hidden": "true" }, svg("path", { d: edge, fill: ink })));
-      }
-      return pool;
-    }),
-  );
+// SplatNet can know a weapon before this app has a picture of it.
+function picture(kind, name) {
+  const file = { weapons: WEAPONS, modes: RULES }[kind][name];
+  return file ? el("img", { src: `icons/${kind}/${file}.png`, alt: "" }) : null;
 }
 
 /* Sidebar */
 
-function connectWith(method) {
-  view = "connect";
-  document.querySelector(`[name=method][value=${method}]`).checked = true;
-  say($("connect-problem"));
-  show();
+const ICONS = {
+  battles: ["M12 3c4 5 6 7.600 6 11a6 6 0 0 1-12 0c0-3.400 2-6 6-11Z"],
+  salmon: ["M3 12c3.500-5 9-6 13-2.500L21 6v12l-5-3.500C12 18 6.500 17 3 12Z", "M8 11.500h.01"],
+  settings: ["M4 7h9M17 7h3M4 17h3M11 17h9", "M17 7a2 2 0 1 1-4 0 2 2 0 0 1 4 0Z", "M11 17a2 2 0 1 1-4 0 2 2 0 0 1 4 0Z"],
+};
+
+function icon(name) {
+  const line = { fill: "none", stroke: "currentColor", "stroke-width": 2.2, "stroke-linecap": "round", "stroke-linejoin": "round" };
+  return svg("svg", { width: 22, height: 22, viewBox: "0 0 24 24", "aria-hidden": "true", ...line }, ...ICONS[name].map((d) => svg("path", { d })));
 }
 
-async function disconnect() {
-  try {
-    status = await invoke("disconnect");
-    problem = null;
-  } catch (error) {
-    problem = error;
-  }
-  show();
+const ofKind = (kind) => games.filter((game) => game.kind === kind);
+
+function pages() {
+  const all = [
+    ["battles", "Battles", ofKind("battle").length],
+    ["salmon", "Salmon Run", ofKind("salmon").length],
+    ["settings", "Settings", null],
+  ];
+  return all.map(([name, label, amount]) =>
+    el(
+      "button",
+      { id: `page-${name}`, "aria-current": view === name ? "page" : null, onclick: () => open(name) },
+      icon(name),
+      el("span", {}, label),
+      amount ? el("span", { class: "count" }, amount.toLocaleString()) : null,
+    ),
+  );
 }
 
 function who() {
-  const { account } = status;
-  if (!status.unlocked) {
-    return [
-      el(
-        "div",
-        { class: "nobody" },
-        el("h2", {}, "Opening your account"),
-        navigator.userAgent.includes("Mac")
-          ? el("p", {}, "Your Mac may ask whether Inklog can use the keychain. That's where your sign-in is saved.")
-          : null,
-      ),
-    ];
-  }
-  if (!account) {
-    return [
-      el(
-        "div",
-        { class: "nobody" },
-        el("h2", {}, "Not connected"),
-        el("p", {}, "Connect your account to bring in new battles."),
-        el("button", { onclick: () => connectWith("nintendo") }, "Sign in with Nintendo"),
-        el("button", { onclick: () => connectWith("tokens") }, "Paste tokens"),
-      ),
-    ];
-  }
-
-  const { player, method, expires } = account;
-  const splash = svg(
-    "svg",
-    { viewBox: "0 0 60 104", "aria-hidden": "true" },
-    svg("path", { d: "M22 0C10 9 27 19 18 31S4 47 13 58 32 70 25 82 14 95 20 104H60V0Z" }),
-  );
-  const tag = el(
-    "div",
-    { class: "tag" },
-    splash,
-    el("p", {}, player.title ?? ""),
-    el("p", { class: "name" }, player.name ?? "Your account"),
-    el("p", { class: "number" }, player.number ? `#${player.number}` : ""),
-  );
-  const facts = [
-    ["Level", player.level],
-    ["Rank", player.rank],
-    ["Wins", player.wins?.toLocaleString()],
-  ].filter(([, fact]) => fact != null);
-
-  const ranOut = expires != null && expires * 1000 < Date.now();
-  let link = "Signed in with Nintendo.";
-  if (method === "tokens") {
-    const at = expires == null ? null : time(new Date(expires * 1000));
-    link = at == null ? "Using pasted tokens." : ranOut ? `Your tokens ran out at ${at}.` : `Using pasted tokens, good until ${at}.`;
-  }
+  const player = status.account?.player;
+  if (!player) return [];
+  const facts = [player.level != null && `Level ${player.level}`, player.rank && `rank ${player.rank}`].filter(Boolean);
+  const line = facts.join(", ");
   return [
-    tag,
-    facts.length ? el("dl", { class: "facts" }, ...facts.map(([name, fact]) => el("div", {}, el("dt", {}, name), el("dd", {}, String(fact))))) : null,
-    el(
-      "div",
-      { class: "link" },
-      el("p", {}, link),
-      method === "tokens"
-        ? el("button", { class: ranOut ? "" : "plain", onclick: () => connectWith("tokens") }, ranOut ? "Paste new tokens" : "Replace tokens")
-        : null,
-      el("button", { class: "plain", onclick: disconnect }, method === "tokens" ? "Forget tokens" : "Sign out"),
-    ),
-  ].filter(Boolean);
+    el("p", { class: "name" }, player.name ?? "Your account"),
+    line ? el("p", {}, line[0].toUpperCase() + line.slice(1)) : null,
+  ];
 }
 
-const FILTERS = [
-  ["all", "All games"],
-  ["regular", "Turf War"],
-  ["anarchy", "Anarchy Battle"],
-  ["x", "X Battle"],
-  ["challenge", "Challenges"],
-  ["splatfest", "Splatfest"],
-  ["private", "Private Battle"],
-  ["salmon", "Salmon Run"],
-];
-
-const groupOf = (game) => (game.kind === "salmon" ? "salmon" : game.group);
-const shown = () => games.filter((game) => filter === "all" || groupOf(game) === filter);
-
-function filters() {
-  return FILTERS.map(([group, name]) => {
-    const amount = group === "all" ? games.length : games.filter((game) => groupOf(game) === group).length;
-    if (!amount) return null;
-    const pick = () => {
-      filter = group;
-      view = "games";
-      selected = shown()[0]?.key;
-      show();
-      $("list").scrollTop = 0;
-    };
-    const current = group === filter && view === "games" ? { "aria-current": "true" } : {};
-    return el("button", { ...current, onclick: pick }, el("span", {}, name), el("span", {}, String(amount)));
-  }).filter(Boolean);
+function howLong(seconds) {
+  if (seconds < 100) return `${seconds} sec`;
+  if (seconds < 100 * 60) return `${Math.round(seconds / 60)} min`;
+  if (seconds < 48 * 3600) return `${Math.round(seconds / 3600)} h`;
+  return `${Math.round(seconds / 86400)} days`;
 }
 
-function ago(seconds) {
-  const minutes = Math.round((Date.now() / 1000 - seconds) / 60);
-  if (minutes < 1) return "just now";
-  if (minutes < 60) return `${minutes} min ago`;
-  if (minutes < 24 * 60) return `${Math.round(minutes / 60)} h ago`;
-  return new Date(seconds * 1000).toLocaleDateString([], { day: "numeric", month: "long" });
-}
+const ranOut = () => status.account?.expires != null && status.account.expires * 1000 < Date.now();
 
-function syncState() {
+/** How full the bottle is, and what it says under it. */
+function tank() {
+  const now = Math.floor(Date.now() / 1000);
   if (progress) {
-    const doing = { save: "Saving", check: "Checking", send: "Uploading" }[progress.step];
-    return `${doing} game ${progress.done + 1} of ${progress.total}`;
+    const { step, done, total } = progress;
+    const doing = { save: "Saving", check: "Checking", send: "Sending" }[step];
+    return { level: 8 + (80 * done) / Math.max(total, 1), title: doing, more: `Game ${done + 1} of ${total}` };
   }
-  if (syncing) return "Checking SplatNet 3";
-  if (status.sample) return "These are made-up games.";
-  return status.lastSync ? `Synced ${ago(status.lastSync)}.` : "Not synced yet.";
+  if (syncing) return { level: 5, title: "Checking", more: "Looking for new games" };
+  if (!status.unlocked) return { level: 5, title: "Opening", more: "Waiting for your saved sign-in" };
+  if (!status.account) return { level: 5, title: "Not connected", more: "" };
+  if (ranOut() || status.stopped) return { level: 5, title: "Stopped", more: "New battles aren't coming in" };
+
+  const last = status.lastSync ? `Synced ${howLong(Math.max(0, now - status.lastSync))} ago` : "Not synced yet";
+  let next = "Automatic checks are off";
+  if (status.sample) next = "These are made-up games";
+  else if (status.nextSync) next = status.nextSync > now ? `Next in ${(status.nextSync - now).toLocaleString()} sec` : "Checking again soon";
+  const more = `${last}\n${next}`;
+  if (!status.uploads) return { level: 5, title: status.saved ? "Saved here only" : "No games yet", more };
+  if (status.uploadProblem || status.waiting) return { level: 45, title: status.waiting ? `${status.waiting.toLocaleString()} waiting` : "Not sent", more };
+  return { level: 88, title: "All sent", more: status.refused ? `${more}\n${count(status.refused, "game")} refused` : more };
+}
+
+function showTank() {
+  const { level, title, more } = tank();
+  // Setting up fills the bottle a step at a time instead.
+  const step = view === "connect" ? 8 : needsKey() ? 36 : 62;
+  $("ink").style.height = `${isSetup() ? (progress?.step === "send" ? level : step) : level}%`;
+  if ($("state").textContent !== title) $("state").textContent = title;
+  $("state-more").textContent = more;
 }
 
 function showSidebar() {
-  $("who").replaceChildren(...who(), ...[status.unlocked ? inklogLink() : null].filter(Boolean));
-  $("filters").replaceChildren(...filters());
-  $("state").textContent = syncState();
-  $("auto").checked = status.autoSync;
+  fill($("who"), ...who());
+  fill($("pages"), ...pages());
   $("sync").disabled = syncing || status.sample || !status.account;
-  say($("problem"), problem ?? (status.stopped && `Automatic sync stopped. ${status.stopped}`));
+  $("sync").textContent = syncing ? "Syncing" : "Sync now";
+  const steps = [...$("steps").children];
+  const at = view === "connect" ? 0 : needsKey() ? 1 : 2;
+  steps.forEach((step, index) => {
+    step.classList.toggle("done", index < at);
+    if (index === at) step.setAttribute("aria-current", "step");
+    else step.removeAttribute("aria-current");
+  });
+  showTank();
 }
 
-/* List */
+/* What needs doing, above everything else: a title, some text, and buttons. */
 
-const OUTCOMES = { win: "Win", loss: "Loss", draw: "Draw", void: "Void" };
-
-function record(played) {
-  const tally = (outcome) => played.filter((game) => game.outcome === outcome).length;
-  const [wins, losses] = [tally("win"), tally("loss")];
-  if (wins || losses) {
-    return [wins && count(wins, "win"), losses && count(losses, "loss", "losses")].filter(Boolean).join(", ");
+function notice() {
+  const connect = () => connectWith(status.account?.method === "tokens" || !status.canSignIn ? "tokens" : "nintendo");
+  const fixes = [...(status.account ? [["Try again", sync]] : []), ["Open settings", () => open("settings")]];
+  if (problem) return ["That didn't work", String(problem), ...fixes];
+  if (!status.unlocked) return null;
+  if (!status.account) return ["You're not connected", "Connect your account to bring in new battles.", ["Connect", connect]];
+  if (ranOut()) {
+    const at = time(new Date(status.account.expires * 1000));
+    return [`Your tokens ran out at ${at}`, "New battles stay on SplatNet 3 until you connect again. It only keeps your last 50 of each kind.", ["Connect again", connect]];
   }
-  return count(played.length, played[0].kind === "salmon" ? "shift" : "game");
+  if (status.stopped) return ["Automatic checks stopped", status.stopped, ...fixes];
+  if (status.keyRefused) return ["Inklog needs your new key", status.uploadProblem, ["Enter the new key", () => openInklog(true)]];
+  if (status.uploadProblem) return ["Your games weren't sent", status.uploadProblem];
+  if (!status.inklog && status.saved) return ["Your battles aren't sent to Inklog yet", "Add your API key to send them.", ["Add API key", () => openInklog()]];
+  if (status.inklog && !status.uploads) return ["Nothing is uploaded yet", "Check your games first, then send them.", ["Check and upload", () => openInklog()]];
+  return null;
 }
 
-function row(game) {
-  const battle = game.kind === "battle";
-  const played = new Date(game.playedAt);
-  const won = battle ? game.outcome === "win" : game.cleared;
-  const scores = battle ? game.teams.map((team) => team.score).filter((score) => score != null) : [];
-  return el(
-    "button",
-    {
-      class: won ? "row win" : "row",
-      "data-key": game.key,
-      ...(game.key === selected ? { "aria-current": "true" } : {}),
-      onclick: () => select(game.key),
-    },
-    el("span", { class: "outcome" }, battle ? OUTCOMES[game.outcome] : game.cleared == null ? "Left" : game.cleared ? "Clear" : "Fail"),
-    el(
-      "span",
-      { class: "line" },
-      el("strong", {}, battle ? game.rule : game.shift),
-      el("span", { class: "score" }, battle ? scores.join(" – ") : count(game.goldenEggs, "egg")),
-    ),
-    el(
-      "span",
-      { class: "line faint" },
-      el("span", {}, game.stage),
-      el("time", { datetime: game.playedAt }, time(played)),
-    ),
-    battle ? inkBar(game.teams) : null,
+function showNotice() {
+  const words = isSetup() ? null : notice();
+  $("notice").hidden = !words;
+  if (!words) return $("notice").replaceChildren();
+  const [title, text, ...buttons] = words;
+  fill(
+    $("notice"),
+    el("div", {}, el("h2", {}, title), text ? el("p", {}, text) : null),
+    ...buttons.map(([label, action], index) => el("button", { id: `notice-${index}`, onclick: action }, label)),
   );
 }
 
-function showList() {
-  const list = $("list");
-  const focused = list.contains(document.activeElement);
-  const days = Map.groupBy(shown(), (game) => new Date(game.playedAt).toDateString());
-  const sections = [...days.values()].map((played) =>
-    el(
-      "section",
-      {},
-      el("div", { class: "day" }, el("h2", {}, dayName(new Date(played[0].playedAt))), el("p", {}, record(played))),
-      ...played.map(row),
-    ),
-  );
-  if (!sections.length && status.unlocked) {
-    sections.push(el("p", { class: "empty" }, "No games yet. Press Sync now to bring in your last 50 battles of each kind."));
-  }
-  list.replaceChildren(...sections);
-  if (focused) list.querySelector("[aria-current]")?.focus({ preventScroll: true });
+/* Battles */
+
+const OUTCOMES = { win: "Win", loss: "Loss", draw: "Draw", void: "Loss" };
+const HEADLINES = { win: "Victory", loss: "Defeat", draw: "Draw", void: "Defeat" };
+const mood = (outcome) => (outcome === "win" ? "won" : outcome === "draw" ? "even" : "");
+
+const FILTERS = [
+  ["all", "All"],
+  ["regular", "Turf War"],
+  ["anarchy", "Anarchy"],
+  ["x", "X Battle"],
+  ["challenge", "Challenges"],
+  ["splatfest", "Splatfest"],
+  ["private", "Private"],
+];
+
+const shownBattles = () => ofKind("battle").filter((game) => filter === "all" || game.group === filter);
+const listOf = (kind) => (kind === "battle" ? shownBattles() : ofKind("salmon"));
+
+function bigOne(kind) {
+  const list = listOf(kind);
+  return list.find((game) => game.key === picked[kind]) ?? list[0];
 }
 
-function select(key) {
-  selected = key;
-  for (const button of $("list").querySelectorAll(".row")) {
-    if (button.dataset.key === key) button.setAttribute("aria-current", "true");
-    else button.removeAttribute("aria-current");
+function pick(kind, key) {
+  picked[kind] = key;
+  const list = $(kind === "battle" ? "battle-list" : "shift-list");
+  for (const row of list.querySelectorAll(".row")) {
+    if (row.dataset.key === key) row.setAttribute("aria-current", "true");
+    else row.removeAttribute("aria-current");
   }
-  showDetail();
-  $("detail").scrollTop = 0;
+  showBig(kind);
 }
 
-$("list").addEventListener("keydown", (event) => {
-  const step = { ArrowDown: 1, ArrowUp: -1 }[event.key];
-  if (!step) return;
-  event.preventDefault();
-  const rows = [...$("list").querySelectorAll(".row")];
-  const next = rows[rows.findIndex((button) => button.dataset.key === selected) + step];
-  if (!next) return;
-  select(next.dataset.key);
-  next.focus();
-});
+function pickFromList(kind, key) {
+  pick(kind, key);
+  const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  document.querySelector("main").scrollTo({ top: 0, behavior: still ? "auto" : "smooth" });
+}
 
-/* Selected game */
-
-function facts(pairs) {
+function stats(pairs) {
   return el(
     "dl",
-    { class: "mine" },
-    ...pairs.filter(([, fact]) => fact != null).map(([name, fact]) => el("div", {}, el("dt", {}, name), el("dd", {}, String(fact)))),
+    {},
+    ...pairs.filter(([, fact]) => fact != null).map(([name, fact]) => el("div", {}, el("dt", {}, name), el("dd", {}, fact.toLocaleString()))),
   );
-}
-
-function when(game) {
-  const played = new Date(game.playedAt);
-  return `${dayName(played)} at ${time(played)}.`;
 }
 
 function sent(game) {
-  if (!status.uploads) return "";
-  const states = { waiting: "Waiting to be sent to Inklog.", sent: "Sent to Inklog." };
-  return ` ${states[game.upload] ?? `Inklog refused it: ${game.refusal}`}`;
+  if (game.upload === "refused") return `Inklog refused it: ${game.refusal}`;
+  if (!status.uploads) return "Saved on this computer.";
+  return game.upload === "sent" ? "Sent to Inklog." : "Waiting to be sent to Inklog.";
 }
 
-const teamName = (team, index) => team.name ?? (index === 0 ? "Your team" : "Opponents");
+/** The buttons under the big game: its own ones, then to the ones around it. */
+function actions(kind, game, ...own) {
+  const list = listOf(kind);
+  const at = list.indexOf(game);
+  const step = (label, to) =>
+    el("button", { id: `${kind}-${label}`, class: "plain-button", onclick: () => pick(kind, to.key), ...(to ? {} : { disabled: "" }) }, label);
+  return el("div", { class: "actions" }, ...own, step("Newer", list[at - 1]), step("Older", list[at + 1]), el("p", {}, sent(game)));
+}
+
+function head(title, where, ...lines) {
+  return el("div", { class: "big-head" }, el("h1", {}, title), el("div", { class: "where" }, el("p", {}, where), ...lines.map((line) => el("p", {}, line))));
+}
+
+const teamName = (team, index) => team.name ?? (index === 0 ? "Your team" : "Other team");
 
 function battle(game) {
   const length = `${Math.floor(game.seconds / 60)}:${String(game.seconds % 60).padStart(2, "0")}`;
-  const verb = { win: "Won", loss: "Lost", void: "Lost", draw: "Drew" }[game.outcome];
   const cutShort = game.teams.every((team) => team.score == null);
   const ending = cutShort ? "It ended early, so there's no score." : game.knockout ? `Knockout after ${length}.` : `Lasted ${length}.`;
   const uncounted = game.outcome === "void" ? " This loss didn't count." : "";
   const me = game.teams[0].players.find((player) => player.me);
   return [
-    hero(game.teams.map((team, index) => ({ ink: team.ink, share: team.share, figure: team.score, label: teamName(team, index) }))),
+    head(HEADLINES[game.outcome], `${game.rule} at ${game.stage}`, `${game.mode}. ${when(game)}.`, ending + uncounted),
     el(
       "div",
-      { class: "story" },
-      el("h1", {}, `${verb} ${game.rule} at ${game.stage}`),
-      el("p", {}, `${game.mode}. ${when(game)} ${ending}${uncounted}${sent(game)}`),
-      me &&
-        facts([
-          ["Weapon", me.weapon],
-          ["Kills", me.tally?.kills],
-          ["Assists", me.tally?.assists],
-          ["Deaths", me.tally?.deaths],
-          ["Specials", me.tally?.specials],
-        ]),
-      ...game.teams.map(scoreboard),
+      { class: "pools" },
+      ...game.teams.map((team, index) => {
+        const pool = el("div", { class: "pool" }, el("strong", {}, team.score ?? ""), el("span", {}, teamName(team, index)));
+        pool.style.background = team.ink;
+        pool.style.color = textOn(team.ink);
+        pool.style.flexGrow = team.share;
+        return pool;
+      }),
     ),
+    me
+      ? el(
+          "div",
+          { class: "mine" },
+          el("div", { class: "weapon" }, picture("weapons", me.weapon), el("span", {}, el("strong", {}, me.weapon), el("span", {}, `${me.paint.toLocaleString()}p inked`))),
+          me.tally ? stats([["Kills", me.tally.kills], ["Assists", me.tally.assists], ["Deaths", me.tally.deaths], ["Specials", me.tally.specials]]) : null,
+        )
+      : null,
+    actions(
+      "battle",
+      game,
+      el(
+        "button",
+        {
+          id: "flip-teams",
+          class: "plain-button",
+          "aria-expanded": String(teamsOpen),
+          onclick: () => {
+            teamsOpen = !teamsOpen;
+            showBig("battle");
+          },
+        },
+        teamsOpen ? "Hide teams" : "Show teams",
+      ),
+    ),
+    teamsOpen ? el("div", { class: "teams" }, ...game.teams.map(scoreboard)) : null,
   ];
 }
 
 function scoreboard(team, index) {
-  const dot = svg("svg", { width: 11, height: 11, "aria-hidden": "true" }, svg("circle", { cx: 5.5, cy: 5.5, r: 5.5, fill: team.ink }));
+  const dot = svg("svg", { width: 12, height: 12, "aria-hidden": "true" }, svg("circle", { cx: 6, cy: 6, r: 6, fill: team.ink }));
   const cell = (value) => el("td", {}, String(value));
   return el(
     "table",
@@ -405,47 +360,223 @@ function scoreboard(team, index) {
   );
 }
 
+/* Salmon Run */
+
+const shiftMood = (game) => (game.cleared ? "won" : game.cleared == null ? "even" : "");
+const shiftResult = (game) => (game.cleared == null ? "Left early" : game.cleared ? "Cleared" : "Failed");
+
 function shift(game) {
-  const title =
-    game.cleared == null
-      ? `Left ${game.shift} at ${game.stage}`
-      : game.cleared
-        ? `Cleared all ${game.waves} waves at ${game.stage}`
-        : `Failed on wave ${game.wavesCleared + 1} at ${game.stage}`;
+  const waves = Array.from({ length: game.waves }, (_, index) => {
+    const state = index < game.wavesCleared ? "cleared" : index === game.wavesCleared && game.cleared === false ? "failed" : "";
+    const words = { cleared: "Cleared", failed: "Failed", "": game.cleared == null ? "Not known" : "Not reached" }[state];
+    return el("div", { class: `pool ${state}` }, el("strong", {}, `Wave ${index + 1}`), el("span", {}, words));
+  });
   return [
-    hero([
-      { ink: EGGS.golden, share: 0.5, figure: game.goldenEggs.toLocaleString(), label: "Golden Eggs you delivered" },
-      { ink: EGGS.power, share: 0.5, figure: game.powerEggs.toLocaleString(), label: "Power Eggs" },
-    ]),
+    head(shiftResult(game), `${game.shift} at ${game.stage}`, `${when(game)}.`, `Hazard ${game.hazardPercent}%.`),
+    el("div", { class: "pools waves" }, ...waves),
     el(
       "div",
-      { class: "story" },
-      el("h1", {}, title),
-      el("p", {}, `${game.shift}. ${when(game)}${sent(game)}`),
-      facts([
-        ["Hazard", `${game.hazardPercent}%`],
-        ["Rescues", game.rescues],
-        ["Rescued", game.rescued],
-        ["Rank", game.grade],
-      ]),
-      facts([["Weapons", game.weapons.join(", ") || null]]),
+      { class: "mine" },
+      stats([["Golden Eggs", game.goldenEggs], ["Power Eggs", game.powerEggs], ["Rescues", game.rescues], ["Rescued", game.rescued], ["Rank", game.grade]]),
     ),
+    game.weapons.length ? el("ul", { class: "rentals" }, ...game.weapons.map((name) => el("li", {}, picture("weapons", name), name))) : null,
+    actions("salmon", game),
   ];
 }
 
-function showDetail() {
-  const game = games.find((game) => game.key === selected);
-  if (game) {
-    const [ours, theirs] = inks(game);
-    const root = document.documentElement.style;
-    root.setProperty("--ours", ours);
-    root.setProperty("--ours-text", textOn(ours));
-    root.setProperty("--theirs", theirs);
-  }
-  $("detail").replaceChildren(...(game ? (game.kind === "battle" ? battle(game) : shift(game)) : []));
+/* The big one, and the list under it */
+
+let drawn = {};
+
+function showBig(kind) {
+  const place = $(kind === "battle" ? "big-battle" : "big-shift");
+  const game = bigOne(kind);
+  // Every sync ends up here. Redrawing the same thing would read it out again.
+  const around = game && listOf(kind).indexOf(game);
+  const now = JSON.stringify([game, teamsOpen, status.uploads, around, listOf(kind).length, new Date().toDateString()]);
+  if (drawn[kind] === now) return;
+  drawn[kind] = now;
+  place.className = `big ${game ? (kind === "battle" ? mood(game.outcome) : shiftMood(game)) : ""}`;
+  fill(place, ...(game ? (kind === "battle" ? battle(game) : shift(game)) : []));
 }
 
+function row(game) {
+  const isBattle = game.kind === "battle";
+  const scores = isBattle ? game.teams.map((team) => team.score).filter((score) => score != null) : [];
+  const waves = isBattle ? null : el("span", { class: "bars", "aria-hidden": "true" }, ...Array.from({ length: game.waves }, (_, index) => el("i", { class: index < game.wavesCleared ? "cleared" : "" })));
+  return el(
+    "button",
+    {
+      id: `row-${game.key}`,
+      class: `row ${isBattle ? mood(game.outcome) : shiftMood(game)}`,
+      "data-key": game.key,
+      "aria-current": bigOne(game.kind) === game ? "true" : null,
+      onclick: () => pickFromList(game.kind, game.key),
+    },
+    isBattle ? picture("modes", game.rule) : waves,
+    el("span", { class: "what" }, el("strong", {}, isBattle ? game.rule : game.stage), el("span", {}, `${isBattle ? game.stage : `Hazard ${game.hazardPercent}%`}, ${time(new Date(game.playedAt))}`)),
+    el(
+      "span",
+      { class: "result" },
+      el("strong", {}, isBattle ? OUTCOMES[game.outcome] : shiftResult(game)),
+      el("span", {}, isBattle ? scores.join(" to ") || "No score" : count(game.goldenEggs, "Golden Egg")),
+    ),
+  );
+}
+
+function record(played) {
+  if (played[0].kind === "salmon") return count(played.length, "shift");
+  const tally = (outcome) => played.filter((game) => game.outcome === outcome).length;
+  const [wins, losses] = [tally("win"), tally("loss")];
+  if (!wins && !losses) return count(played.length, "battle");
+  return [wins && count(wins, "win"), losses && count(losses, "loss", "losses")].filter(Boolean).join(", ");
+}
+
+function showList(kind) {
+  const place = $(kind === "battle" ? "battle-list" : "shift-list");
+  const days = Map.groupBy(listOf(kind), (game) => new Date(game.playedAt).toDateString());
+  const sections = [...days.values()].flatMap((played) => [
+    el("div", { class: "day" }, el("h3", {}, dayName(new Date(played[0].playedAt))), el("p", {}, record(played))),
+    el("div", { class: "rows" }, ...played.map(row)),
+  ]);
+  if (!sections.length) {
+    const none = kind === "battle" ? "No battles yet. Press Sync now to bring in your last 50 of each kind." : "No shifts yet. Press Sync now to bring in your last 50.";
+    sections.push(el("p", { class: "empty" }, none));
+  }
+  fill(place, ...sections);
+}
+
+function showFilters() {
+  const battles = ofKind("battle");
+  const used = FILTERS.filter(([group]) => group === "all" || battles.some((game) => game.group === group));
+  $("filters").hidden = used.length < 3;
+  fill(
+    $("filters"),
+    ...used.map(([group, name]) =>
+      el(
+        "button",
+        {
+          id: `filter-${group}`,
+          "aria-pressed": String(group === filter),
+          onclick: () => {
+            filter = group;
+            picked.battle = null;
+            show();
+          },
+        },
+        name,
+      ),
+    ),
+  );
+}
+
+/* Settings */
+
+const button = (id, label, onclick) => el("button", { id, class: "plain-button", onclick }, label);
+
+function setting(title, text, ...buttons) {
+  return el("div", { class: "setting" }, el("span", {}, el("strong", {}, title), text ? el("span", {}, text) : null), buttons.length ? el("span", { class: "buttons" }, ...buttons) : null);
+}
+
+function nintendoSettings() {
+  const { account } = status;
+  if (!status.unlocked) return [setting("Opening your saved sign-in", "Your computer may ask you first.")];
+  if (!account) {
+    return [
+      setting("Not connected", "Sign in once and the app stays connected.", button("sign-in", "Sign in", () => connectWith("nintendo"))),
+      setting("Use tokens instead", "For people who take their tokens out of the Switch app themselves.", button("paste", "Paste tokens", () => connectWith("tokens"))),
+    ];
+  }
+  const name = account.player.name ?? "your account";
+  if (account.method === "tokens") {
+    const at = account.expires == null ? null : time(new Date(account.expires * 1000));
+    const text = at == null ? "They last about six hours." : ranOut() ? `They ran out at ${at}.` : `They're good until ${at}.`;
+    return [
+      setting(`Using pasted tokens for ${name}`, text, button("paste", "Replace tokens", () => connectWith("tokens")), button("sign-out", "Forget tokens", disconnect)),
+      setting("Sign in instead", "Then the app stays connected.", button("sign-in", "Sign in", () => connectWith("nintendo"))),
+    ];
+  }
+  return [
+    setting(`Signed in as ${name}`, "The app stays connected until you sign out.", button("sign-out", "Sign out", disconnect)),
+    setting("Use tokens instead", "For people who take their tokens out of the Switch app themselves.", button("paste", "Paste tokens", () => connectWith("tokens"))),
+  ];
+}
+
+function inklogSettings() {
+  const { inklog, uploads, keyRefused, waiting, refused, inklogAddress } = status;
+  const address = setting("Inklog's address", inklogAddress, button("change-address", "Change", () => openInklog(true)));
+  if (!inklog) return [setting("Not sending to Inklog", "Add your API key to send your battles.", button("add-key", "Add API key", () => openInklog())), address];
+  const text = keyRefused
+    ? status.uploadProblem
+    : !uploads
+      ? "Nothing is uploaded yet."
+      : waiting
+        ? `${count(waiting, "game")} waiting to be sent.`
+        : refused
+          ? `Everything is sent, except ${count(refused, "game")} it refused.`
+          : "Everything is sent.";
+  return [
+    setting(
+      uploads ? `Sending to @${inklog.handle}` : `Connected as @${inklog.handle}`,
+      text,
+      ...[uploads ? null : button("check-games", "Check and upload", () => openInklog())].filter(Boolean),
+      button("replace-key", keyRefused ? "Enter the new key" : "Replace key", () => openInklog(true)),
+      button("remove-key", "Remove key", forgetKey),
+    ),
+    address,
+  ];
+}
+
+function showSettings() {
+  $("auto").checked = status.autoSync;
+  $("every").hidden = !status.autoSync;
+  if (document.activeElement !== $("seconds")) $("seconds").value = status.syncSeconds;
+  $("less").disabled = status.syncSeconds <= 60;
+  $("more").disabled = status.syncSeconds >= 3600;
+  fill($("nintendo-settings"), ...nintendoSettings());
+  fill($("inklog-settings"), ...inklogSettings());
+}
+
+async function change(command, details) {
+  try {
+    status = await invoke(command, details);
+    problem = null;
+  } catch (error) {
+    problem = error;
+  }
+  show();
+}
+
+function setSeconds(value) {
+  const seconds = Math.round(Number(value));
+  // Not a number: leave the setting, and put it back in the box.
+  if (!String(value).trim() || !Number.isFinite(seconds)) {
+    $("seconds").value = status.syncSeconds;
+    return;
+  }
+  const allowed = Math.min(3600, Math.max(60, seconds));
+  $("seconds").value = allowed;
+  if (allowed !== status.syncSeconds) {
+    status.syncSeconds = allowed;
+    change("set_sync_seconds", { seconds: allowed });
+  }
+}
+
+$("auto").addEventListener("change", () => change("set_auto_sync", { on: $("auto").checked }));
+$("less").addEventListener("click", () => setSeconds(status.syncSeconds - 30));
+$("more").addEventListener("click", () => setSeconds(status.syncSeconds + 30));
+$("seconds").addEventListener("change", () => setSeconds($("seconds").value));
+
+const disconnect = () => change("disconnect");
+const forgetKey = () => change("forget_inklog_key");
+
 /* Connecting */
+
+function connectWith(method) {
+  document.querySelector(`[name=method][value=${method}]`).checked = true;
+  say($("connect-problem"));
+  open("connect");
+}
 
 function showConnect() {
   const method = document.querySelector("[name=method]:checked").value;
@@ -464,28 +595,25 @@ for (const input of document.querySelectorAll("[name=method]")) {
   });
 }
 $("agree").addEventListener("change", showConnect);
-$("back").addEventListener("click", () => {
-  view = "games";
-  show();
-});
+$("back").addEventListener("click", () => open("battles"));
 
 // Runs one step of connecting, with its button off until it's done.
-async function attempt(button, step, place = $("connect-problem")) {
+async function attempt(pressed, step, place = $("connect-problem")) {
   say(place);
-  button.disabled = true;
+  pressed.disabled = true;
   try {
     await step();
   } catch (error) {
     say(place, String(error));
   }
-  button.disabled = false;
+  pressed.disabled = false;
 }
 
 // Next stop after signing in is Inklog, while the first sync runs.
 async function connected() {
-  view = status.inklog ? "games" : "inklog";
   problem = null;
-  show();
+  replacingKey = false;
+  open(status.inklog ? "battles" : "inklog");
   if (!status.sample) await sync();
 }
 
@@ -517,71 +645,53 @@ $("by-tokens").addEventListener("submit", (event) => {
 
 /* Inklog */
 
-function openInklog() {
-  view = "inklog";
+const needsKey = () => !status.inklog || status.keyRefused || replacingKey;
+
+function openInklog(replace = false) {
+  replacingKey = replace;
   rehearsal = null;
   say($("inklog-problem"));
-  show();
+  open("inklog");
 }
 
 function showInklog() {
-  const needsKey = !status.inklog || status.keyRefused;
-  $("key-form").hidden = !needsKey;
-  $("inklog-back").textContent = status.inklog && !status.uploads ? "Not now" : "Back to your games";
+  $("key-form").hidden = !needsKey();
+  $("inklog-back").textContent = status.uploads || replacingKey ? "Back to your battles" : "Not now";
   if (document.activeElement !== $("address")) $("address").value = status.inklogAddress;
   $("find-key").href = `${status.inklogAddress.replace(/\/$/, "")}/settings#keys`;
-  $("rehearsal").replaceChildren(...(needsKey ? [] : rehearsalView()));
+  fill($("rehearsal"), ...(needsKey() ? [] : rehearsalView()));
 }
 
 function rehearsalView() {
-  const name = status.inklog.displayName || status.inklog.handle;
-  const intro = el("p", {}, `This key belongs to ${name} (@${status.inklog.handle}).`);
-  if (progress?.step === "send") {
-    return [intro, el("p", {}, `Uploading game ${progress.done + 1} of ${progress.total}.`), el("progress", { max: progress.total, value: progress.done })];
-  }
-  if (progress?.step === "check") {
-    return [
-      intro,
-      el("p", {}, `Inklog is checking game ${progress.done + 1} of ${progress.total}. Nothing is saved yet.`),
-      el("progress", { max: progress.total, value: progress.done }),
-    ];
-  }
+  const words = (title, ...lines) => [el("h1", {}, title), ...lines.map((line) => el("p", { class: "lead" }, line))];
+  const owner = `This key belongs to ${status.inklog.displayName || status.inklog.handle} (@${status.inklog.handle}).`;
+  if (progress?.step === "send") return words("Sending your games", `Game ${progress.done + 1} of ${progress.total}. You can keep playing.`);
+  if (progress?.step === "check") return words("Checking your games", `Game ${progress.done + 1} of ${progress.total}. Nothing is saved on Inklog yet.`);
   if (!rehearsal) {
-    return [
-      intro,
-      el("p", {}, "Before anything is uploaded, Inklog can check all your games without saving them."),
-      el("button", { id: "rehearse", onclick: rehearse }, syncing ? "Waiting for the sync to finish" : "Check my games"),
-    ].map((node) => {
-      if (node.id === "rehearse") node.disabled = syncing;
-      return node;
-    });
+    const go = el("button", { id: "rehearse", class: "main-button", onclick: rehearse }, syncing ? "Waiting for the sync to finish" : "Check my games");
+    go.disabled = syncing;
+    return [...words("Check your games first", owner, "Before anything is uploaded, Inklog can check all your games without saving them."), go];
   }
 
   const { games: total, listed, there, ready, refused } = rehearsal;
-  const nodes = [intro];
-  if (there) nodes.push(el("p", {}, `${there} of your ${count(total, "game")} are already on Inklog and won't be sent again.`));
-  if (ready) nodes.push(el("p", {}, `${count(ready, "new game")} passed Inklog's check.`));
   const reasons = Object.entries(refused);
-  if (reasons.length) {
-    nodes.push(
-      el("p", {}, "Inklog won't take these. They stay on this computer:"),
-      el("ul", {}, ...reasons.map(([reason, amount]) => el("li", {}, `${count(amount, "game")}: ${reason}`))),
-    );
-  }
-  if (listed && !there && total) {
-    nodes.push(
-      el(
-        "p",
-        { class: "notice" },
-        "Inklog already has games on your account, but none of them match these. If you uploaded these games before, stop here, or they will show up twice.",
-      ),
-    );
-  }
-  nodes.push(
-    el("p", { class: "hint" }, "Inklog can't change a game once it's saved. After this, new games are sent every time the app syncs."),
-    el("button", { onclick: upload }, ready ? `Upload ${count(ready, "game")}` : "Send new games from now on"),
-  );
-  return nodes;
+  const line = (label, amount) => el("div", {}, el("dt", {}, label), el("dd", {}, amount.toLocaleString()));
+  return [
+    ...words("Ready for the first upload", `Inklog checked your ${count(total, "game")} without saving them. This is what will happen.`),
+    el(
+      "dl",
+      { class: "counts" },
+      line("New games, ready to send", ready),
+      line("Already on Inklog, won't be sent again", there),
+      line("Refused by Inklog, stay on this computer", reasons.reduce((sum, [, amount]) => sum + amount, 0)),
+    ),
+    reasons.length ? el("ul", {}, ...reasons.map(([reason, amount]) => el("li", {}, `${count(amount, "game")}: ${reason}`))) : null,
+    listed && !there && total
+      ? el("p", { class: "box" }, "Inklog already has games on your account, but none of them match these. If you uploaded these games before, stop here, or they will show up twice.")
+      : null,
+    el("p", {}, "Inklog can't change a game once it's saved. After this, new games are sent every time the app syncs."),
+    el("button", { id: "upload", class: "main-button", onclick: upload }, ready ? `Upload ${count(ready, "game")}` : "Send new games from now on"),
+  ];
 }
 
 async function rehearse() {
@@ -605,21 +715,12 @@ async function upload() {
   try {
     status = await invoke("start_uploads");
     say($("inklog-problem"), status.uploadProblem);
-    if (!status.uploadProblem) view = "games";
+    if (!status.uploadProblem && view === "inklog") view = "battles";
   } catch (error) {
     say($("inklog-problem"), String(error));
   }
   rehearsal = null;
   await finished();
-}
-
-async function forgetKey() {
-  try {
-    status = await invoke("forget_inklog_key");
-  } catch (error) {
-    problem = error;
-  }
-  show();
 }
 
 $("key-form").addEventListener("submit", (event) => {
@@ -630,63 +731,52 @@ $("key-form").addEventListener("submit", (event) => {
       status = await invoke("use_inklog_key", { key: $("key").value, address: $("address").value });
       $("key").value = "";
       rehearsal = null;
+      replacingKey = false;
       // After a reset, uploading picks up where it stopped.
-      if (status.uploads) view = "games";
+      if (status.uploads) view = "battles";
       show();
       if (status.uploads && !syncing) sync();
     },
     $("inklog-problem"),
   );
 });
-$("inklog-back").addEventListener("click", () => {
-  view = "games";
-  show();
-});
-
-// The sidebar's part about Inklog.
-function inklogLink() {
-  const { inklog, uploads, uploadProblem, keyRefused, waiting, refused, saved } = status;
-  if (!inklog) {
-    if (!status.account && !saved) return null;
-    return el("div", { class: "link" }, el("p", {}, "Your battles aren't sent to Inklog yet."), view === "inklog" ? null : el("button", { onclick: openInklog }, "Add Inklog API key"));
-  }
-  const open = `@${inklog.handle}`;
-  let text = `Connected to Inklog as ${open}.`;
-  if (uploadProblem) text = uploadProblem;
-  else if (!uploads) text = `Connected to Inklog as ${open}. Nothing is uploaded yet.`;
-  else if (waiting) text = `${count(waiting, "game")} waiting to go to Inklog as ${open}.`;
-  else if (refused) text = `Sent to Inklog as ${open}, except ${count(refused, "game")} it refused.`;
-  else text = `Everything is on Inklog as ${open}.`;
-  return el(
-    "div",
-    { class: "link" },
-    el("p", {}, text),
-    view === "inklog" || (uploads && !keyRefused)
-      ? null
-      : el("button", { onclick: openInklog }, keyRefused ? "Enter the new key" : "Check and upload"),
-    el("button", { class: "plain", onclick: forgetKey }, "Remove key"),
-  );
-}
+$("inklog-back").addEventListener("click", () => open("battles"));
 
 /* Everything */
 
+const isSetup = () => view === "connect" || view === "inklog";
+
+function open(name) {
+  view = name;
+  show();
+  document.querySelector("main").scrollTop = 0;
+}
+
 function show() {
-  if (view === "games" && status.unlocked && !status.account && !games.length) view = "connect";
-  for (const name of ["games", "connect", "inklog"]) $(name).hidden = view !== name;
+  if (view !== "connect" && status.unlocked && !status.account && !games.length && view !== "settings") view = "connect";
+  for (const name of ["battles", "salmon", "settings", "connect", "inklog"]) $(name).hidden = view !== name;
+  document.body.classList.toggle("setup", isSetup());
+  $("steps").hidden = !isSetup();
   showSidebar();
+  showNotice();
+  if (view === "battles") {
+    showFilters();
+    showBig("battle");
+    showList("battle");
+  }
+  if (view === "salmon") {
+    showBig("salmon");
+    showList("salmon");
+  }
+  if (view === "settings") showSettings();
   if (view === "connect") showConnect();
   if (view === "inklog") showInklog();
-  if (view === "games") {
-    showList();
-    showDetail();
-  }
 }
 
 async function refresh() {
   [status, games] = await Promise.all([invoke("status"), invoke("games")]);
   syncing = status.syncing;
-  if (!shown().length) filter = "all";
-  if (!shown().some((game) => game.key === selected)) selected = shown()[0]?.key;
+  if (!shownBattles().length) filter = "all";
   // Redrawing the form would throw away what's being typed.
   if (view === "connect") showSidebar();
   else show();
@@ -697,10 +787,11 @@ async function sync() {
   syncing = true;
   problem = null;
   showSidebar();
+  showNotice();
   try {
     await invoke("sync_now");
   } catch (error) {
-    problem = String(error);
+    problem = error;
   }
   await finished();
 }
@@ -711,15 +802,12 @@ async function finished() {
 }
 
 $("sync").addEventListener("click", sync);
-$("auto").addEventListener("change", async () => {
-  status = await invoke("set_auto_sync", { on: $("auto").checked });
-  showSidebar();
-});
 
 await listen("syncing", () => {
   syncing = true;
   problem = null;
   showSidebar();
+  showNotice();
   if (view === "inklog") showInklog();
 });
 await listen("progress", ({ payload }) => {
@@ -727,7 +815,7 @@ await listen("progress", ({ payload }) => {
   if (view === "inklog") showInklog();
   // Show new games as they come in, a few at a time.
   if (progress.step === "save" && progress.done % 10 === 9) refresh();
-  else $("state").textContent = syncState();
+  else showTank();
 });
 await listen("synced", finished);
 
@@ -735,4 +823,4 @@ document.documentElement.classList.toggle("mac", navigator.userAgent.includes("M
 status = await invoke("status");
 document.querySelector(`[name=method][value=${status.canSignIn ? "nintendo" : "tokens"}]`).checked = true;
 await refresh();
-setInterval(showSidebar, 60_000);
+setInterval(showTank, 1000);

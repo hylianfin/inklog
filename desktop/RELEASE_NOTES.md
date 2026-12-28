@@ -1,6 +1,11 @@
 Inklog saves your Splatoon 3 battles and Salmon Run shifts from SplatNet 3 and sends them to
 [Inklog](https://inklog-app.vercel.app).
 
+## What's new
+
+- A new look: your battles in a big panel, with filters, both teams and Salmon Run.
+- Choose how many seconds Inklog waits between checks for new battles, from 60 to 3600.
+
 ## Download
 
 | Computer | File |

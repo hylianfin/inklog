@@ -3,7 +3,7 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width" />
-    <meta name="color-scheme" content="light dark" />
+    <meta name="color-scheme" content="dark" />
     <title>Inklog</title>
     <link rel="stylesheet" href="app.css" />
     <script type="module" src="app.js"></script>
@@ -12,33 +12,107 @@
     <div id="drag" data-tauri-drag-region></div>
 
     <aside>
+      <img class="logo" src="logo.svg" alt="Inklog" />
+
       <section id="who" aria-label="Your account"></section>
-      <nav id="filters" aria-label="Games"></nav>
-      <footer>
-        <p id="problem" role="alert" hidden></p>
-        <p id="state" role="status"></p>
-        <button id="sync">Sync now</button>
-        <label class="check"><input type="checkbox" id="auto" /> Sync every 5 minutes</label>
-      </footer>
+      <nav id="pages" aria-label="Pages"></nav>
+
+      <div id="tank">
+        <div class="bottle" aria-hidden="true">
+          <div class="cap"></div>
+          <div class="glass">
+            <div id="ink">
+              <svg viewBox="0 0 100 14" preserveAspectRatio="none"><path d="M0 14V7C12 0 24 0 38 6S66 13 78 7 94 2 100 5V14Z" /></svg>
+            </div>
+            <i></i><i></i><i></i>
+          </div>
+        </div>
+        <div id="sent">
+          <p id="state" role="status"></p>
+          <p id="state-more"></p>
+        </div>
+        <button id="sync" class="main-button">Sync now</button>
+      </div>
+
+      <ol id="steps" hidden>
+        <li>Connect Nintendo</li>
+        <li>Add your API key</li>
+        <li>First upload</li>
+      </ol>
     </aside>
 
-    <main id="games">
-      <section id="list" aria-label="Battle list"></section>
-      <section id="detail" aria-label="Selected game" aria-live="polite"></section>
-    </main>
+    <main>
+      <section id="notice" role="alert" hidden></section>
 
-    <main id="connect" hidden>
-      <div>
+      <div id="battles" hidden>
+        <section id="big-battle" class="big" aria-label="Selected battle" aria-live="polite"></section>
+        <section aria-labelledby="battles-title">
+          <header class="list-head">
+            <h2 id="battles-title">Battles</h2>
+            <div id="filters" class="switch" role="group" aria-label="Show"></div>
+          </header>
+          <div id="battle-list"></div>
+        </section>
+      </div>
+
+      <div id="salmon" hidden>
+        <section id="big-shift" class="big" aria-label="Selected shift" aria-live="polite"></section>
+        <section aria-labelledby="shifts-title">
+          <header class="list-head"><h2 id="shifts-title">Shifts</h2></header>
+          <div id="shift-list"></div>
+        </section>
+      </div>
+
+      <div id="settings" hidden>
+        <h1>Settings</h1>
+        <div class="cards">
+          <section class="card wide">
+            <h2>Syncing</h2>
+            <label class="setting">
+              <span>
+                <strong>Check for new battles automatically</strong>
+                <span>The app looks for new games while it's open. Once uploading is on, it sends them to Inklog too.</span>
+              </span>
+              <input type="checkbox" id="auto" role="switch" />
+            </label>
+            <div class="setting" id="every">
+              <span>
+                <label for="seconds"><strong>Seconds between checks</strong></label>
+                <span id="seconds-hint">Choose from 60 to 3600. 300 is 5 minutes.</span>
+              </span>
+              <span class="stepper">
+                <button id="less" class="plain-button" aria-label="30 seconds less">−</button>
+                <input id="seconds" inputmode="numeric" autocomplete="off" aria-describedby="seconds-hint" />
+                <button id="more" class="plain-button" aria-label="30 seconds more">+</button>
+              </span>
+            </div>
+          </section>
+          <section class="card">
+            <h2>Nintendo</h2>
+            <div id="nintendo-settings"></div>
+          </section>
+          <section class="card">
+            <h2>Inklog</h2>
+            <div id="inklog-settings"></div>
+          </section>
+        </div>
+        <p class="credit">
+          Pixel icons by hacceuee, under CC BY-NC 4.0. Figtree by The Figtree Project Authors, under the SIL Open Font
+          License 1.1.
+        </p>
+      </div>
+
+      <div id="connect" class="form" hidden>
         <h1>Connect your account</h1>
-        <p>Inklog reads your battles from SplatNet 3, so it needs a way in. Pick whichever suits you.</p>
+        <p class="lead">Inklog reads your battles from SplatNet 3, so it needs a way in.</p>
 
-        <div class="switch" role="radiogroup" aria-label="How to connect">
+        <div class="switch even" role="radiogroup" aria-label="How to connect">
           <label><input type="radio" name="method" value="nintendo" /> Sign in with Nintendo</label>
           <label><input type="radio" name="method" value="tokens" /> Paste tokens</label>
         </div>
 
         <section id="by-nintendo">
-          <p id="not-set-up" class="notice" hidden>
+          <p id="not-set-up" class="box" hidden>
             Nintendo sign-in is off in this build until <code>src-tauri/nxapi.json</code> is filled in. You can paste
             tokens instead.
           </p>
@@ -52,14 +126,14 @@
           <ol>
             <li>
               <p>Sign in on Nintendo's page and stop at the “Select this account” button.</p>
-              <button id="open-nintendo" disabled>Open Nintendo sign-in</button>
+              <button id="open-nintendo" class="main-button" disabled>Open Nintendo sign-in</button>
             </li>
             <li>
               <form id="finish">
                 <label for="link">Right-click that button, copy the link, and paste it here.</label>
                 <div class="field">
                   <input id="link" autocomplete="off" spellcheck="false" disabled />
-                  <button id="finish-button" disabled>Finish sign-in</button>
+                  <button id="finish-button" class="plain-button" disabled>Finish sign-in</button>
                 </div>
               </form>
             </li>
@@ -77,35 +151,32 @@
           <label for="bullet">bulletToken</label>
           <input id="bullet" type="password" autocomplete="off" spellcheck="false" aria-describedby="bullet-hint" />
           <p id="bullet-hint" class="hint">You can leave this empty. The app gets one with your gtoken.</p>
-          <button id="use-tokens">Check and connect</button>
+          <button id="use-tokens" class="main-button">Check and connect</button>
         </form>
 
-        <p id="connect-problem" class="notice" role="alert" hidden></p>
-        <button id="back" class="quiet">Back to your games</button>
+        <p id="connect-problem" class="box" role="alert" hidden></p>
+        <button id="back" class="quiet">Back to your battles</button>
       </div>
-    </main>
 
-    <main id="inklog" hidden>
-      <div>
-        <h1>Send your battles to Inklog</h1>
-
+      <div id="inklog" class="form" hidden>
         <form id="key-form">
-          <p>
-            Copy your API key from Inklog's settings and paste it here.
-            <a id="find-key" target="_blank">Open Inklog's settings</a>
-          </p>
+          <h1>Add your API key</h1>
+          <p class="lead">The key lets this app send games to your Inklog account.</p>
           <label for="key">API key</label>
-          <input id="key" type="password" autocomplete="off" spellcheck="false" />
+          <input id="key" type="password" autocomplete="off" spellcheck="false" aria-describedby="key-hint" />
+          <p id="key-hint" class="hint">
+            Copy it from Inklog's settings. <a id="find-key" target="_blank">Open Inklog's settings</a>
+          </p>
           <label for="address">Inklog's address</label>
           <input id="address" autocomplete="off" spellcheck="false" aria-describedby="address-hint" />
           <p id="address-hint" class="hint">Keep this unless your Inklog runs somewhere else.</p>
-          <button id="use-key">Check key</button>
+          <button id="use-key" class="main-button">Check key</button>
         </form>
 
         <section id="rehearsal" aria-live="polite"></section>
 
-        <p id="inklog-problem" class="notice" role="alert" hidden></p>
-        <button id="inklog-back" class="quiet">Back to your games</button>
+        <p id="inklog-problem" class="box" role="alert" hidden></p>
+        <button id="inklog-back" class="quiet">Back to your battles</button>
       </div>
     </main>
   </body>

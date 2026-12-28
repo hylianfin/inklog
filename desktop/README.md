@@ -103,6 +103,16 @@ GitHub then tests the app on both systems, builds one `.dmg` for all Macs and on
 puts them in a draft on the releases page. Try them, then publish the draft. `.github/workflows/desktop.yml` does this. The builds aren't signed with a paid certificate, so macOS and
 Windows both warn people the first time they open the app. `RELEASE_NOTES.md` tells them what to do.
 
+While the app is open it syncs every 300 seconds. People can change that in Settings, from 60 to 3600 seconds, or turn it
+off. `INKLOG_SAMPLE` never syncs.
+
+## The window
+
+The page is in `ui`: `index.html`, `app.css` and `app.js`. `icons.js` says which picture goes with a weapon or a rule, by the
+English names SplatNet uses. After new weapons come out, copy the new pictures from `frontend/public/icons` and add their
+names there. A weapon without a picture shows just its name. `cargo run --example cards` prints what the page gets for the
+made-up games.
+
 ## When it stops working
 
 Nintendo changes SplatNet a few times a year. "This app needs an update" usually means the query hashes at the top of
@@ -110,6 +120,11 @@ Nintendo changes SplatNet a few times a year. "This app needs an update" usually
 to find the new ones.
 
 ## Credit
+
+The pixel icons in `ui/icons` are by [hacceuee](https://github.com/hacceuee/s3-pixel-icons), under
+[CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/): free to use with credit, and only without making money. The
+font in `ui/fonts` is [Figtree](https://github.com/erikdkennedy/figtree), under the
+[SIL Open Font License 1.1](https://openfontlicense.org).
 
 The SplatNet 3 protocol was worked out by the people behind [s3s](https://github.com/frozenpandaman/s3s),
 [s3si.ts](https://github.com/spacemeowx2/s3si.ts) and [nxapi](https://github.com/samuelthomas2774/nxapi). This app was
