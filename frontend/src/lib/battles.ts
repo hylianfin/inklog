@@ -20,13 +20,13 @@ export const placeName = (battle: Pick<Battle, "stage" | "replayCode">) =>
   battle.stage?.name ??
   (battle.replayCode ? `Replay ${battle.replayCode}` : "Unknown stage")
 
-export function resultName(battle: Battle) {
+export function resultName(battle: Pick<Battle, "result">) {
   if (battle.result === "win") return "Victory"
   if (isLoss(battle)) return "Defeat"
   return battle.result ? "Draw" : "No result"
 }
 
-export const isLoss = (battle: Battle) =>
+export const isLoss = (battle: Pick<Battle, "result">) =>
   battle.result === "lose" || battle.result === "exempted_lose"
 
 export function count(n: number, one: string, many: string) {

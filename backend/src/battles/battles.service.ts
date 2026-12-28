@@ -35,6 +35,7 @@ import {
 import type { User } from '../users/user.js';
 import { battleConditions, type BattleListQuery } from './battle-filters.js';
 import type { ParsedBattle } from './battle-input.js';
+import { scoreSeenFrom } from './battle-score.js';
 import { gearsWithNames, playerKey } from './fill-in.js';
 
 type Owner = Pick<User, 'id' | 'handle' | 'displayName' | 'avatarUrl'>;
@@ -269,9 +270,11 @@ export class BattlesService {
           | 'death'
           | 'special'
           | 'inked'
-        > & { ownId: string | null }
+        > &
+          Pick<BattlePlayer, 'team'> & { ownId: string | null }
       >(sql`
-        select found.id, found.weapon, found.result, found.kill, found.assist,
+        select found.id, found.team, found.weapon, found.result, found.kill,
+          found.assist,
           found.death, found.special, found.inked,
           (select own.id from inklog.battles own
             where own.user_id = ${userId}
@@ -301,13 +304,14 @@ export class BattlesService {
     return {
       names,
       total: total[0].total,
-      battles: page.flatMap(({ id, weapon, ownId, ...mine }) => {
+      battles: page.flatMap(({ id, team, weapon, ownId, ...mine }) => {
         const upload = byId.get(id);
         return upload
           ? {
               ...toBattleView(upload.battle, upload.owner, userId),
               ...mine,
               weapon: named('weapons', weapon),
+              details: scoreSeenFrom(upload.battle.details, team),
               /** The same battle among the user's own, if they have it too. */
               ownId,
             }
@@ -448,6 +452,7 @@ function toBattleView(battle: Battle, owner: Owner, viewerId: string | null) {
     linkUrl: battle.linkUrl,
     playedAt: battle.playedAt,
     endedAt: battle.endedAt,
+    details: scoreSeenFrom(battle.details),
     ...(isOwner && {
       mood: battle.mood,
       privateNote: battle.privateNote,

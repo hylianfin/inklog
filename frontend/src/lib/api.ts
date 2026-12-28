@@ -29,7 +29,7 @@ export async function request<T = void>(
             : "application/json",
         }
       : undefined,
-    body: isFile || !body ? body as Blob | undefined : JSON.stringify(body),
+    body: isFile || !body ? (body as Blob | undefined) : JSON.stringify(body),
   }).catch(() => null)
 
   const answer = await response?.json().catch(() => null)
@@ -96,6 +96,22 @@ export type Battle = {
   playedAt: string
   /** Left out for battles found through someone's Splashtag. */
   replayCode?: string | null
+  details?: TeamScores
+}
+
+/** How each team did. A battle that was cut short doesn't say. */
+export type TeamScores = {
+  /** The share of the stage it inked, in Turf War. */
+  ourTeamPercent?: number
+  theirTeamPercent?: number
+  thirdTeamPercent?: number
+  /** How far it got in the other modes, up to 100. */
+  ourTeamCount?: number
+  theirTeamCount?: number
+  /** The ink's colour, such as "343bc4ff". */
+  ourTeamColor?: string
+  theirTeamColor?: string
+  thirdTeamColor?: string
 }
 
 /** Who a player is on Inklog. */
@@ -133,7 +149,7 @@ export type BattlePlayer = {
 }
 
 /** Everything about one battle. Which details it has depends on the mode. */
-export type FullBattle = Omit<PublicBattle, "weapon"> & {
+export type FullBattle = Omit<PublicBattle, "weapon" | "details"> & {
   weapon: WeaponKit | null
   special: number | null
   medals: string[]
@@ -151,19 +167,10 @@ export type FullBattle = Omit<PublicBattle, "weapon"> & {
   privateNote?: string | null
   /** How it got here. "manual" is a battle logged by hand. */
   source?: "upload" | "manual" | "statink_file" | "statink_api"
-  details: {
+  details: TeamScores & {
     ourTeamInked?: number
     theirTeamInked?: number
     thirdTeamInked?: number
-    ourTeamPercent?: number
-    theirTeamPercent?: number
-    thirdTeamPercent?: number
-    ourTeamCount?: number
-    theirTeamCount?: number
-    /** The ink's colour, such as "343bc4ff". */
-    ourTeamColor?: string
-    theirTeamColor?: string
-    thirdTeamColor?: string
     rankBefore?: string
     rankBeforeSPlus?: number
     rankAfterSPlus?: number
@@ -394,8 +401,7 @@ export const updateEmail = (input: { email: string; password?: string }) =>
 export const updatePassword = (input: { current?: string; next: string }) =>
   request("PUT", "v1/account/password", input)
 
-export const resetApiKey = () =>
-  request<ApiKey>("POST", "auth/api-key/reset")
+export const resetApiKey = () => request<ApiKey>("POST", "auth/api-key/reset")
 
 export const deleteAccount = (input: { password?: string }) =>
   request("DELETE", "v1/account", input)
@@ -575,11 +581,7 @@ export type Announcement = {
 }
 
 export type ReportReason =
-  | "illegal"
-  | "rules"
-  | "copyright"
-  | "remove-me"
-  | "other"
+  "illegal" | "rules" | "copyright" | "remove-me" | "other"
 
 export const sendReport = (report: {
   reason: ReportReason

@@ -1,8 +1,10 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { InjectDrizzle } from '@nestjs/drizzle';
 import { sql, type SQL } from 'drizzle-orm';
+import { scoreSeenFrom } from '../battles/battle-score.js';
 import { catalogName, type CatalogKind } from '../catalog/catalog.js';
 import type { Database } from '../database/database.js';
+import type { BattleDetails, BattlePlayer } from '../database/schema.js';
 
 /**
  * How the game names a player. The number tells apart players who picked the
@@ -210,8 +212,8 @@ export class SplashtagsService {
   private seen(tag: { name: SQL; number: SQL }) {
     return sql`
       select distinct on (coalesce(b.client_uuid, b.id))
-        b.played_at, b.lobby, b.rule, b.stage, b.knockout,
-        p.weapon, p.kill, p.assist, p.death, p.special, p.inked,
+        b.played_at, b.lobby, b.rule, b.stage, b.knockout, b.details,
+        p.team, p.weapon, p.kill, p.assist, p.death, p.special, p.inked,
         p.splashtag_title as title,
         case
           when p.team = 'our' or b.result = 'draw' then b.result
@@ -259,19 +261,22 @@ export class SplashtagsService {
       death: number | null;
       special: number | null;
       inked: number | null;
+      details: BattleDetails;
+      team: BattlePlayer['team'];
       playedAt: string;
     }>(sql`
       with seen as (${this.seen(tag)})
       select lobby, rule, stage, weapon, result, knockout,
-        kill, assist, death, special, inked,
+        kill, assist, death, special, inked, details, team,
         ${iso(sql`played_at`)} as "playedAt"
       from seen
       order by played_at desc
       limit ${LATEST}
     `);
     // Without the battle's id: whose battle it was stays between its players.
-    return rows.map((row) => ({
+    return rows.map(({ team, details, ...row }) => ({
       ...row,
+      details: scoreSeenFrom(details, team),
       lobby: named('lobbies', row.lobby),
       rule: named('rules', row.rule),
       stage: named('stages', row.stage),

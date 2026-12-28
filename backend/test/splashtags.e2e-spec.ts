@@ -40,6 +40,11 @@ describe('Players seen in battles (e2e)', () => {
     await upload('marina', {
       uuid: shared,
       result: 'win',
+      knockout: 'no',
+      our_team_count: 88,
+      their_team_count: 64,
+      our_team_color: 'a0c937ff',
+      their_team_color: 'ba30b0ff',
       our_team_players: [me('DJ_Hyper', '1111')],
       their_team_players: [kelp, { ...me('MC.Princess', '2222'), me: 'no' }],
     });
@@ -79,6 +84,9 @@ describe('Players seen in battles (e2e)', () => {
       await upload('marina', {
         rule: 'tricolor',
         result,
+        our_team_percent: 41.5,
+        their_team_percent: 30.2,
+        third_team_percent: 20.1,
         our_team_players: [me('DJ_Hyper', '1111')],
         their_team_players: [{ ...kelp, name: 'Trio', number: '8888' }],
         third_team_players: [{ ...kelp, name: 'Trio', number: '9999' }],
@@ -187,11 +195,33 @@ describe('Players seen in battles (e2e)', () => {
       'win',
     ]);
     expect(body.latest[0]).not.toHaveProperty('id');
+    // Marina's team reached 88 against Kelp's.
+    const scores = body.latest.map((battle: any) => battle.details);
+    expect(scores).toContainEqual({
+      ourTeamCount: 64,
+      theirTeamCount: 88,
+      ourTeamColor: 'ba30b0ff',
+      theirTeamColor: 'a0c937ff',
+    });
+    expect(body.latest[0]).not.toHaveProperty('team');
   });
 
   it('leaves results of the other teams open in a battle of three', async () => {
     for (const number of ['8888', '9999']) {
       const { body } = await profile('Trio', number).expect(200);
+      expect(body.latest[0].details).toEqual(
+        number === '8888'
+          ? {
+              ourTeamPercent: 30.2,
+              theirTeamPercent: 41.5,
+              thirdTeamPercent: 20.1,
+            }
+          : {
+              ourTeamPercent: 20.1,
+              theirTeamPercent: 30.2,
+              thirdTeamPercent: 41.5,
+            },
+      );
       expect(body.total).toMatchObject({
         battles: 2,
         wins: 0,
@@ -270,6 +300,10 @@ describe('Players seen in battles (e2e)', () => {
         player: expect.objectContaining({ handle: 'marina' }),
         result: 'lose',
         weapon: { key: '52gal', name: '.52 Gal' },
+        details: expect.objectContaining({
+          ourTeamCount: 64,
+          theirTeamCount: 88,
+        }),
         // Pearl uploaded this one herself too.
         ownId: expect.any(String),
       }),

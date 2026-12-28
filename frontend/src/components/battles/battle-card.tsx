@@ -1,8 +1,8 @@
 import Link from "next/link"
 import { cn } from "cn"
 
-import { InkSplat } from "@/components/ink"
-import { PlayerAvatar } from "@/components/player-avatar"
+import { BattlePicture } from "@/components/battle-picture"
+import { GameIcon } from "@/components/game-icon"
 import type { Battle, PublicBattle } from "@/lib/api"
 import { isLoss, placeName, resultName } from "@/lib/battles"
 
@@ -15,7 +15,10 @@ export function BattleGrid({ children }: { children: React.ReactNode }) {
   )
 }
 
-/** A battle as a small scoreboard. Give it a player when it isn't your own. */
+/**
+ * A battle as one picture, with how it was decided in the middle. Give it a
+ * player when it isn't your own.
+ */
 export function BattleCard({
   battle,
   player,
@@ -31,147 +34,78 @@ export function BattleCard({
   time: string
   note?: string
 }) {
+  const { rule, lobby, weapon } = battle
+
   return (
     <li
       id={battle.id}
-      className="relative flex flex-col overflow-hidden rounded-xl bg-card"
+      className="relative isolate flex aspect-5/6 flex-col justify-between gap-32 rounded-xl px-4 py-3.5 text-white"
     >
-      <Scoreboard battle={battle} time={time} />
+      <BattlePicture battle={battle} />
 
-      <div className="flex flex-1 items-start gap-3 p-4">
-        {player && (
-          <PlayerAvatar
-            name={player.displayName}
-            src={player.avatarUrl ?? undefined}
-          />
-        )}
-        <div className="min-w-0 flex-1">
-          <p className="truncate font-bold">
-            {href ? (
-              // Stretched over the whole card.
-              <Link
-                href={href}
-                className="underline-offset-4 after:absolute after:inset-0 hover:underline"
-              >
-                {placeName(battle)}
-              </Link>
-            ) : (
-              placeName(battle)
+      <div className="flex items-start justify-between gap-2.5">
+        <div className="min-w-0">
+          <p className="flex items-center gap-1.5 font-bold">
+            {rule && (
+              <GameIcon kind="modes" name={rule.key} className="size-5.5" />
             )}
+            <span className="truncate">{rule?.name ?? "No mode logged"}</span>
           </p>
-          <p className="flex justify-between gap-3 text-sm text-muted-foreground">
-            <span className="truncate">
-              {battle.weapon?.name ?? "No weapon logged"}
-            </span>
-            {battle.inked !== null && (
-              <span className="flex-none tabular-nums">
-                {battle.inked.toLocaleString("en-US")}p
-              </span>
-            )}
-          </p>
-          {player && (
-            <Link
-              href={`/players/${player.handle}`}
-              className="relative z-10 mt-0.5 block w-fit max-w-full truncate font-semibold text-primary underline-offset-4 hover:underline"
-            >
-              {player.displayName}
-            </Link>
+          {lobby && <p className="truncate text-xs">{lobby.name}</p>}
+        </div>
+        <time
+          dateTime={battle.playedAt}
+          className="flex-none text-xs leading-5.5 tabular-nums"
+        >
+          {time}
+        </time>
+      </div>
+
+      <div>
+        <p
+          className={cn(
+            "text-3xl leading-[1.1] font-extrabold tracking-[-0.03em]",
+            battle.result === "win" && "text-win",
+            isLoss(battle) && "text-loss"
           )}
-          {note && (
-            <p className="mt-0.5 text-sm text-muted-foreground">{note}</p>
+        >
+          {resultName(battle)}
+        </p>
+        <div className="mt-1 flex items-end justify-between gap-3">
+          <div className="min-w-0">
+            <p className="truncate font-bold">
+              {href ? (
+                // Stretched over the whole card.
+                <Link
+                  href={href}
+                  className="underline-offset-4 after:absolute after:inset-0 after:rounded-xl hover:underline focus-visible:outline-none focus-visible:after:outline-3 focus-visible:after:outline-offset-2 focus-visible:after:outline-ring"
+                >
+                  {placeName(battle)}
+                </Link>
+              ) : (
+                placeName(battle)
+              )}
+            </p>
+            {player && (
+              <Link
+                href={`/players/${player.handle}`}
+                className="relative z-10 block w-fit max-w-full truncate text-sm font-semibold underline-offset-4 hover:underline focus-visible:outline-win"
+              >
+                {player.displayName}
+              </Link>
+            )}
+            {note && <p className="text-sm">{note}</p>}
+          </div>
+          {weapon && (
+            <GameIcon
+              kind="weapons"
+              name={weapon.key}
+              label={weapon.name}
+              className="size-9"
+            />
           )}
         </div>
       </div>
     </li>
   )
 }
-
-function Scoreboard({ battle, time }: { battle: Battle; time: string }) {
-  const won = battle.result === "win"
-  const lost = isLoss(battle)
-
-  return (
-    <div className="relative isolate flex h-40 flex-col justify-between overflow-hidden bg-foreground p-4 text-white">
-      <InkSplat
-        turn={turnFor(battle.id)}
-        className={cn(
-          "absolute -top-8 -right-8 -z-10 size-33",
-          won ? "text-win" : lost ? "text-primary" : "text-white/15"
-        )}
-      />
-
-      <div>
-        <div className="flex items-center justify-between gap-3">
-          <p className="truncate font-bold">
-            {battle.rule?.name ?? "No mode logged"}
-          </p>
-          <time
-            dateTime={battle.playedAt}
-            className="flex-none rounded-md bg-foreground/85 px-2 py-0.5 text-xs font-semibold tabular-nums"
-          >
-            {time}
-          </time>
-        </div>
-        {battle.lobby && (
-          <p className="truncate text-sm text-white/75">{battle.lobby.name}</p>
-        )}
-      </div>
-
-      <div>
-        <p
-          className={cn(
-            "flex items-baseline gap-2 text-3xl font-extrabold tracking-[-0.03em]",
-            won ? "text-win" : lost ? "text-loss" : "text-white"
-          )}
-        >
-          {resultName(battle)}
-          {battle.knockout && (
-            <span className="rounded-md bg-foreground/85 px-2 py-0.5 text-xs font-bold tracking-normal text-white">
-              Knockout
-            </span>
-          )}
-        </p>
-        <KillsAndDeaths kills={battle.kill} deaths={battle.death} />
-      </div>
-    </div>
-  )
-}
-
-/** Two halves that share the bar by size, like the score bar in the game. */
-function KillsAndDeaths({
-  kills,
-  deaths,
-}: {
-  kills: number | null
-  deaths: number | null
-}) {
-  if (kills === null || deaths === null) {
-    return (
-      <p className="mt-2 flex h-7 items-center text-sm text-white/75">
-        No kills or deaths logged
-      </p>
-    )
-  }
-
-  // Both sides keep room for their label, however lopsided the battle was.
-  return (
-    <p className="mt-2 flex h-7 gap-[3px] text-sm font-bold whitespace-nowrap tabular-nums">
-      <span
-        className="flex min-w-19 items-center rounded-l-[7px] rounded-r-[2px] bg-win px-2.5 text-win-foreground"
-        style={{ flex: `${kills || 1} 1 0` }}
-      >
-        {kills} {kills === 1 ? "kill" : "kills"}
-      </span>
-      <span
-        className="flex min-w-21 items-center justify-end rounded-l-[2px] rounded-r-[7px] bg-primary px-2.5 text-primary-foreground"
-        style={{ flex: `${deaths || 1} 1 0` }}
-      >
-        {deaths} {deaths === 1 ? "death" : "deaths"}
-      </span>
-    </p>
-  )
-}
-
-/** The same battle always gets the same turn, so its splat never jumps. */
-const turnFor = (id: string) =>
-  [...id].reduce((sum, letter) => sum + letter.charCodeAt(0), 0) % 360

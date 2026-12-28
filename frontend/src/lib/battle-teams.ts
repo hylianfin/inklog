@@ -5,13 +5,11 @@ export type Team = {
   name: string
   players: BattlePlayer[]
   color?: string
-  /** The share of the stage it inked, or the points it scored. */
-  score?: number
   inked?: number
 }
 
 /** Turns the game's "343bc4ff" into a colour for CSS. */
-const cssColor = (color?: string) =>
+export const cssColor = (color?: string) =>
   color ? `#${color.slice(0, 6)}` : undefined
 
 /** The teams of a battle, the one of whoever uploaded it first. */
@@ -25,7 +23,6 @@ export function teamsOf(battle: FullBattle): Team[] {
     name: `${battle.player.displayName}’s team`,
     players: of("our"),
     color: cssColor(details.ourTeamColor),
-    score: details.ourTeamPercent ?? details.ourTeamCount,
     inked: details.ourTeamInked,
   }
   const their: Team = {
@@ -33,7 +30,6 @@ export function teamsOf(battle: FullBattle): Team[] {
     name: "Other team",
     players: of("their"),
     color: cssColor(details.theirTeamColor),
-    score: details.theirTeamPercent ?? details.theirTeamCount,
     inked: details.theirTeamInked,
   }
   const third: Team = {
@@ -41,21 +37,40 @@ export function teamsOf(battle: FullBattle): Team[] {
     name: "Third team",
     players: of("third"),
     color: cssColor(details.thirdTeamColor),
-    score: details.thirdTeamPercent,
     inked: details.thirdTeamInked,
   }
 
   return third.players.length > 0 ? [our, their, third] : [our, their]
 }
 
-/** Black or white, whichever is easier to read on a colour like "#343bc4". */
-export function textOn(color: string) {
-  const [r, g, b] = [1, 3, 5].map((start) => {
-    const part = parseInt(color.slice(start, start + 2), 16) / 255
+/** The red, green and blue of a colour like "#343bc4". */
+const channels = (color: string) =>
+  [1, 3, 5].map((start) => parseInt(color.slice(start, start + 2), 16))
+
+function luminance(color: string) {
+  const [r, g, b] = channels(color).map((channel) => {
+    const part = channel / 255
     return part <= 0.04045 ? part / 12.92 : ((part + 0.055) / 1.055) ** 2.4
   })
-  const luminance = 0.2126 * r + 0.7152 * g + 0.0722 * b
-  return luminance > 0.179 ? "#000000" : "#ffffff"
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b
+}
+
+/** Black or white, whichever is easier to read on a colour like "#343bc4". */
+export const textOn = (color: string) =>
+  luminance(color) > 0.179 ? "#000000" : "#ffffff"
+
+/** The same ink, but deep enough to read white words on. */
+export function deepen(ink: string) {
+  let deep = ink
+  for (let share = 0.98; luminance(deep) > 0.13; share -= 0.02) {
+    const parts = channels(ink).map((channel) =>
+      Math.round(channel * share)
+        .toString(16)
+        .padStart(2, "0")
+    )
+    deep = `#${parts.join("")}`
+  }
+  return deep
 }
 
 /** Adds up what a team's players did. Null if none of them have it. */
@@ -79,6 +94,8 @@ export function battleSeconds({
   endedAt,
 }: Pick<FullBattle, "playedAt" | "endedAt">) {
   if (!endedAt) return null
-  const seconds = Math.round((Date.parse(endedAt) - Date.parse(playedAt)) / 1000)
+  const seconds = Math.round(
+    (Date.parse(endedAt) - Date.parse(playedAt)) / 1000
+  )
   return seconds > 0 ? seconds : null
 }

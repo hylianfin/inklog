@@ -266,6 +266,31 @@ describe('Battles (e2e)', () => {
     expect(await latest()).toEqual([]);
   });
 
+  it('lists each battle with how the teams did, and no more of its details', async () => {
+    const turf = await app.signUp('turf');
+    await app
+      .upload(
+        await app.apiKey(turf),
+        uploadedBattle({
+          lobby: 'regular',
+          rule: 'nawabari',
+          our_team_percent: 57.3,
+          their_team_percent: 35.7,
+          our_team_color: '6e04b6ff',
+          their_team_color: 'cd510aff',
+          rank_before: 'a-',
+        }),
+      )
+      .expect(201);
+    const { body } = await get('players/turf/battles').expect(200);
+    expect(body.battles[0].details).toEqual({
+      ourTeamPercent: 57.3,
+      theirTeamPercent: 35.7,
+      ourTeamColor: '6e04b6ff',
+      theirTeamColor: 'cd510aff',
+    });
+  });
+
   it('closes a private profile to strangers', async () => {
     const hidden = await app.signUp('hidden');
     const { body } = await app
