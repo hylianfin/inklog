@@ -1,11 +1,5 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "framework": "nestjs",
-  "regions": ["dub1"],
-  "functions": {
-    "src/main.ts": {
-      "maxDuration": 300,
-      "includeFiles": "supabase-ca.crt"
-    }
-  }
+  "regions": ["dub1"]
 }

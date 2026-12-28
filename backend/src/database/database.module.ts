@@ -18,7 +18,11 @@ import type { Env } from '../config/env.js';
             // Vercel runs several servers at once, and they share the database's
             // connections.
             max: process.env.VERCEL ? 3 : 10,
-            ...(ca && { ssl: { ca: readFileSync(ca, 'utf8') } }),
+            ...(ca && {
+              ssl: {
+                ca: ca.startsWith('-----') ? ca : readFileSync(ca, 'utf8'),
+              },
+            }),
           },
         };
       },

@@ -20,7 +20,10 @@ export const envSchema = z
     DATABASE_URL: z
       .string()
       .min(1, 'set it to your Supabase connection string'),
-    /** Path to Supabase's CA certificate, to verify the database's identity. */
+    /**
+     * Supabase's CA certificate, to verify the database's identity: the path to
+     * it, or its text where there's no file, as on Vercel.
+     */
     DATABASE_CA_CERT: z.preprocess(blankToUndefined, z.string().optional()),
     /** Signs the access tokens of apps: `openssl rand -base64 48` makes one. */
     JWT_SECRET: z.preprocess(blankToUndefined, z.string().min(32).optional()),
