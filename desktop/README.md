@@ -99,7 +99,7 @@ developer certificate counts as a new app each time. Games are in `games.sqlite`
 2. Push a tag with the same number: `git tag desktop-v0.2.0 && git push origin desktop-v0.2.0`
 
 GitHub then tests the app on both systems, builds one `.dmg` for all Macs and one `.exe` installer for Windows, and
-publishes them. `.github/workflows/desktop.yml` does this. The builds aren't signed with a paid certificate, so macOS and
+puts them in a draft on the releases page. Try them, then publish the draft. `.github/workflows/desktop.yml` does this. The builds aren't signed with a paid certificate, so macOS and
 Windows both warn people the first time they open the app. `RELEASE_NOTES.md` tells them what to do.
 
 ## When it stops working
