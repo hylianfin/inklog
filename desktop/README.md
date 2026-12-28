@@ -95,7 +95,8 @@ developer certificate counts as a new app each time. Games are in `games.sqlite`
 
 ## Making a release
 
-1. Raise `version` in both `src-tauri/tauri.conf.json` and `src-tauri/Cargo.toml`, and merge that.
+1. Raise `version` in both `src-tauri/tauri.conf.json` and `src-tauri/Cargo.toml`, run `cargo test` so `Cargo.lock`
+   follows, and merge all three.
 2. Push a tag with the same number: `git tag desktop-v0.2.0 && git push origin desktop-v0.2.0`
 
 GitHub then tests the app on both systems, builds one `.dmg` for all Macs and one `.exe` installer for Windows, and

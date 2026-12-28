@@ -82,13 +82,23 @@ fn write(name: &str, text: &str) -> Result<()> {
     if PART == usize::MAX { Ok(()) } else { erase(name, parts.len()) }
 }
 
-/// Deletes the entries from this one on.
+/// Deletes the entries from this one on, last one first. If that's interrupted,
+/// the rest are still in a row and the next try finds them.
 fn erase(name: &str, first: usize) -> Result<()> {
-    for part in first.. {
+    let mut end = first + 1;
+    if PART != usize::MAX {
+        end = first;
+        loop {
+            match entry(name, end)?.get_password() {
+                Ok(_) => end += 1,
+                Err(NoEntry) => break,
+                Err(error) => return Err(error.into()),
+            }
+        }
+    }
+    for part in (first..end).rev() {
         match entry(name, part)?.delete_credential() {
-            Ok(()) if PART == usize::MAX => break,
-            Ok(()) => {}
-            Err(NoEntry) => break,
+            Ok(()) | Err(NoEntry) => {}
             Err(error) => return Err(error.into()),
         }
     }
