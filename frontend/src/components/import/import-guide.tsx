@@ -22,6 +22,7 @@ import { FieldGroup } from "@/components/ui/field"
 import { get, useRefresh } from "@/hooks/use-api"
 import { useForm } from "@/hooks/use-form"
 import { isLoggedOut } from "@/lib/api"
+import { CURRENT_GAME, gameOptions, type GameSlug } from "@/lib/games"
 import { check, required } from "@/lib/validation"
 
 type Method = "file" | "token"
@@ -61,6 +62,57 @@ const openProfile: Slide = {
     src: "/import-guide/profile-menu.png",
     alt: "The menu under your name on stat.ink, open at Profile and Settings",
     spots: [{ left: 19.4, top: 32.5, width: 16, height: 5.8 }],
+  },
+}
+
+const pasteToken =
+  "Inklog uses the token once, to check that the battles are yours, and doesn’t keep it."
+
+/** The older games each have one way: see their slides. */
+const olderSlides: Record<
+  Exclude<GameSlug, "splatoon-3">,
+  { method: Method; steps: Slide[] }
+> = {
+  splatoon: {
+    method: "file",
+    steps: [
+      openProfile,
+      {
+        title: "Download your battles",
+        text: (
+          <>
+            Under <strong>Export (Splatoon 1)</strong>, choose{" "}
+            <strong>JSON (stat.ink format, gzipped)</strong>.
+          </>
+        ),
+      },
+      {
+        title: "Add the file here",
+        text: "Pick the file you just downloaded. You don’t need to unzip it.",
+      },
+    ],
+  },
+  "splatoon-2": {
+    method: "token",
+    steps: [
+      openProfile,
+      {
+        title: "Copy your token",
+        text: (
+          <>
+            Choose <strong>Show your API Token</strong> and copy it. stat.ink has
+            no file with everything from Splatoon 2, so this is the way to get
+            it all.
+          </>
+        ),
+        image: {
+          src: "/import-guide/api-token.png",
+          alt: "The API Token row of the stat.ink profile",
+          spots: [{ left: 17.6, top: 50.8, width: 23.2, height: 8.4 }],
+        },
+      },
+      { title: "Paste it here", text: pasteToken },
+    ],
   },
 }
 
@@ -107,7 +159,7 @@ const slides: Record<Method, Slide[]> = {
     },
     {
       title: "Paste them here",
-      text: "Inklog uses the token once, to check that the battles are yours, and doesn’t keep it.",
+      text: pasteToken,
     },
   ],
 }
@@ -115,8 +167,12 @@ const slides: Record<Method, Slide[]> = {
 /** A button that opens the guide. Everything happens in the pop-up. */
 export function ImportGuide({
   children = "Import from stat.ink",
+  game = CURRENT_GAME,
   ...props
-}: React.ComponentProps<typeof Button>) {
+}: React.ComponentProps<typeof Button> & {
+  /** The game that's picked when it opens. */
+  game?: GameSlug
+}) {
   const { refresh } = useRefresh()
 
   return (
@@ -139,15 +195,16 @@ export function ImportGuide({
               <span className="sr-only">Close</span>
             </Dialog.Close>
           </div>
-          <Guide />
+          <Guide openedFor={game} />
         </Dialog.Popup>
       </Dialog.Portal>
     </Dialog.Root>
   )
 }
 
-function Guide() {
-  const [method, setMethod] = React.useState<Method>("file")
+function Guide({ openedFor }: { openedFor: GameSlug }) {
+  const [game, setGame] = React.useState(openedFor)
+  const [chosenMethod, setMethod] = React.useState<Method>("file")
   const [index, setIndex] = React.useState(0)
   const [job, setJob] = React.useState<ImportJob>()
   const heading = React.useRef<HTMLHeadingElement>(null)
@@ -167,6 +224,11 @@ function Guide() {
     }
   }, [])
 
+  const { method, steps } =
+    game === CURRENT_GAME
+      ? { method: chosenMethod, steps: slides[chosenMethod] }
+      : olderSlides[game]
+
   function show(next: number) {
     setIndex(next)
     // The button that was pressed may be gone, so move focus to the new slide.
@@ -180,32 +242,42 @@ function Guide() {
         job={job}
         onRetry={() => {
           setJob(undefined)
-          show(slides[method].length - 1)
+          show(steps.length - 1)
         }}
       />
     )
   }
 
-  const steps = slides[method]
   const slide = steps[index]
   const isLast = index === steps.length - 1
 
   return (
     <>
-      <div className="mt-3">
+      <div className="mt-3 flex flex-wrap gap-2">
         <FilterTabs
-          label="How to import"
-          options={methods}
-          value={method}
+          label="Game"
+          options={gameOptions}
+          value={game}
           onChange={(value) => {
-            setMethod(value as Method)
+            setGame(value as GameSlug)
             setIndex(0)
           }}
         />
+        {game === CURRENT_GAME && (
+          <FilterTabs
+            label="How to import"
+            options={methods}
+            value={method}
+            onChange={(value) => {
+              setMethod(value as Method)
+              setIndex(0)
+            }}
+          />
+        )}
       </div>
 
       <div
-        key={`${method}-${index}`}
+        key={`${game}-${method}-${index}`}
         className="mt-5 motion-safe:animate-in motion-safe:duration-200 motion-safe:fade-in-0 motion-safe:slide-in-from-right-3"
       >
         {slide.image && <Screenshot {...slide.image} />}
@@ -224,7 +296,7 @@ function Guide() {
           (method === "file" ? (
             <FileForm onStart={setJob} />
           ) : (
-            <TokenForm onStart={setJob} />
+            <TokenForm key={game} game={game} onStart={setJob} />
           ))}
       </div>
 
@@ -348,39 +420,63 @@ function FileForm({ onStart }: { onStart: (job: ImportJob) => void }) {
   )
 }
 
-function TokenForm({ onStart }: { onStart: (job: ImportJob) => void }) {
+function TokenForm({
+  game,
+  onStart,
+}: {
+  game: GameSlug
+  onStart: (job: ImportJob) => void
+}) {
+  // For Splatoon 2, stat.ink knows whose battles to send by the token.
+  const needsName = game !== "splatoon-2"
   const { start, logIn } = useStart(onStart)
   const { errors, failure, pending, formProps } = useForm<
     "screenName" | "token"
   >({
     validate: (values) =>
       check(values, {
-        screenName: required("Enter your stat.ink screen name."),
+        ...(needsName && {
+          screenName: required("Enter your stat.ink screen name."),
+        }),
         token: required("Paste your stat.ink API token."),
       }),
     submit: ({ screenName, token }) =>
       start(
-        startTokenImport({ screenName: screenName.trim(), token: token.trim() })
+        startTokenImport(
+          needsName
+            ? {
+                game: "splatoon-3",
+                screenName: screenName.trim(),
+                token: token.trim(),
+              }
+            : { game: "splatoon-2", token: token.trim() }
+        )
       ),
   })
 
   return (
     <Form {...formProps} className="mt-4">
       <FieldGroup>
-        <TextField
-          name="screenName"
-          label="stat.ink screen name"
-          autoComplete="off"
-          autoCapitalize="none"
-          spellCheck={false}
-          error={errors.screenName}
-        />
+        {needsName && (
+          <TextField
+            name="screenName"
+            label="stat.ink screen name"
+            autoComplete="off"
+            autoCapitalize="none"
+            spellCheck={false}
+            error={errors.screenName}
+          />
+        )}
         <TextField
           name="token"
           label="stat.ink API token"
           type="password"
           autoComplete="off"
-          hint="This can take a few minutes. A file is faster if you have thousands of battles."
+          hint={
+            needsName
+              ? "This can take a few minutes. A file is faster if you have thousands of battles."
+              : "This can take a few minutes if you have thousands of battles."
+          }
           error={errors.token}
         />
         <FormFailure>{failure}</FormFailure>

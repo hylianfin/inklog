@@ -7,6 +7,7 @@ import { EmptyCard } from "@/components/empty-card"
 import { ImportGuide } from "@/components/import/import-guide"
 import { Button, buttonVariants } from "@/components/ui/button"
 import { errorMessage } from "@/lib/api"
+import { CURRENT_GAME, findGame, type GameSlug } from "@/lib/games"
 
 /** Grey boxes in the place of cards that are still loading. */
 export function Loading({ className = "h-90" }: { className?: string }) {
@@ -56,15 +57,19 @@ export function FailedCard({
   )
 }
 
-/** For a player who has just signed up. */
-export function NoBattlesCard() {
+/** For a player who has just signed up, or has no battles of one game. */
+export function NoBattlesCard({ game = CURRENT_GAME }: { game?: GameSlug }) {
   return (
     <EmptyCard
-      title="No battles yet"
+      title={
+        game === CURRENT_GAME
+          ? "No battles yet"
+          : `No ${findGame(game)?.name} battles yet`
+      }
       description="Bring your history from stat.ink, or log your first battle by hand."
     >
       <div className="flex flex-wrap gap-3">
-        <ImportGuide />
+        <ImportGuide game={game} />
         <Link
           href="/battles/new"
           className={cn(buttonVariants({ variant: "outline" }))}

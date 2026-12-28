@@ -23,6 +23,11 @@ const routes = [
   ["GET /api/v3/weapon", "Weapons, with their names in every language"],
   ["GET /api/v3/stage", "Stages"],
   ["GET /api/v3/salmon/weapon", "Weapons in Salmon Run"],
+  ["POST /api/v2/battle", "Send a battle of Splatoon 2"],
+  [
+    "GET /api/v2/user-battle?only=splatnet_number",
+    "The Splatoon 2 battles you sent last",
+  ],
 ];
 
 function Section({
@@ -105,6 +110,22 @@ export default function UploadersPage() {
           </p>
           <Code>python3 s3s.py -M</Code>
         </Section>
+        <Section title="Splatoon 2">
+          <p>
+            Inklog also takes battles from{" "}
+            <a href="https://github.com/frozenpandaman/splatnet2statink#readme">
+              splatnet2statink
+            </a>
+            , made by the same people as s3s. Get it like s3s, change its
+            address from <code>https://stat.ink</code> to{" "}
+            Inklog’s, and give it your Inklog key. Salmon Run
+            shifts of Splatoon 2 aren’t kept yet.
+          </p>
+          <p>
+            Battles of both older games that are already on stat.ink can be
+            imported from your <Link href="/settings">settings</Link>.
+          </p>
+        </Section>
         <Section title="Make your own uploader">
           <p>
             First check the key. Inklog answers with your handle, or with a 401 if it doesn’t work:
@@ -116,6 +137,10 @@ export default function UploadersPage() {
             Inklog takes{" "}
             <a href="https://github.com/fetus-hina/stat.ink/wiki">
               stat.ink’s Splatoon 3 format
+            </a>
+            , and{" "}
+            <a href="https://github.com/fetus-hina/stat.ink/blob/master/doc/api-2/post-battle.md">
+              the one for Splatoon 2
             </a>
             , as JSON or MessagePack. Send your key with every request to add something:
           </p>

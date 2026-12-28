@@ -9,6 +9,7 @@ import type { FullBattle, Totals } from "@/lib/api"
 import { killRatio } from "@/lib/battle-teams"
 import { count, isLoss, percent, placeName, resultName } from "@/lib/battles"
 import { dateAndTime } from "@/lib/dates"
+import { CURRENT_GAME, findGame } from "@/lib/games"
 
 /** Where it was, how it ended and what the player did in it. */
 export function BattleHeader({ battle }: { battle: FullBattle }) {
@@ -35,7 +36,11 @@ export function BattleHeader({ battle }: { battle: FullBattle }) {
         </h1>
         <p className="mt-1 flex items-center gap-2 font-semibold md:mt-2.5">
           {rule && <GameIcon kind="modes" name={rule.key} className="size-6" />}
-          {[rule?.name, lobby?.name].filter(Boolean).join(", ") ||
+          {[
+            battle.game !== CURRENT_GAME && findGame(battle.game)?.name,
+            rule?.name,
+            lobby?.name,
+          ].filter(Boolean).join(", ") ||
             "No mode logged"}
         </p>
         {event && <p className="mt-0.5 font-bold text-win">{event}</p>}
@@ -54,7 +59,7 @@ export function BattleHeader({ battle }: { battle: FullBattle }) {
           {resultName(battle)}
         </p>
         <div className="mt-5 flex flex-wrap items-center gap-x-9 gap-y-5">
-          <Player player={battle.player} />
+          <Player player={battle.player} game={battle.game} />
           <Weapon weapon={battle.weapon} />
           <dl className="flex w-full justify-between gap-x-3 lg:ml-auto lg:w-auto lg:gap-x-7">
             <Stat label="Kills" value={battle.kill} />
@@ -70,9 +75,9 @@ export function BattleHeader({ battle }: { battle: FullBattle }) {
   )
 }
 
-function Player({ player }: Pick<FullBattle, "player">) {
+function Player({ player, game }: Pick<FullBattle, "player" | "game">) {
   const { data: totals } = useApi<Totals>(
-    `v1/players/${player.handle}/stats/summary`
+    `v1/players/${player.handle}/stats/summary?game=${game}`
   )
 
   return (

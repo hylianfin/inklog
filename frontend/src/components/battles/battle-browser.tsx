@@ -22,12 +22,17 @@ import {
   count,
   groupByDay,
   isLoss,
-  modes as allModes,
   percent,
   record,
 } from "@/lib/battles"
 import { dayName, timeOfDay } from "@/lib/dates"
-import { type Category, categoryFilter } from "@/lib/games"
+import {
+  type Category,
+  categoryFilter,
+  CURRENT_GAME,
+  type GameSlug,
+  modesOf,
+} from "@/lib/games"
 
 const results = [
   { value: ALL, label: "All" },
@@ -38,15 +43,26 @@ const results = [
 const noFilters = { result: ALL, mode: ALL, weapon: ALL }
 
 /** The battles of whoever is logged in, all of them or one category. */
-export function MyBattles({ category }: { category?: Category }) {
+export function MyBattles({
+  game = CURRENT_GAME,
+  category,
+}: {
+  game?: GameSlug
+  category?: Category
+}) {
   const { me, error, retry } = useMe()
 
   if (me) {
-    return me.battles > 0 ? (
-      // Starts over when battles are added, by an import for example.
-      <BattleBrowser key={me.battles} handle={me.handle} category={category} />
+    return me.battlesByGame[game] ? (
+      <BattleBrowser
+        // Starts over when battles are added, by an import for example.
+        key={me.battles}
+        handle={me.handle}
+        game={game}
+        category={category}
+      />
     ) : (
-      <NoBattlesCard />
+      <NoBattlesCard game={game} />
     )
   }
   if (me === null) {
@@ -58,21 +74,25 @@ export function MyBattles({ category }: { category?: Category }) {
 
 function BattleBrowser({
   handle,
+  game,
   category,
 }: {
   handle: string
+  game: GameSlug
   category?: Category
 }) {
   const [filters, setFilters] = React.useState(noFilters)
-  const modes = category?.modes ?? allModes
+  const modes = category?.modes ?? modesOf(game)
   const base = `v1/players/${handle}`
 
-  const query = category ? categoryFilter(category) : new URLSearchParams()
+  const query = category
+    ? categoryFilter(category)
+    : new URLSearchParams({ game })
   if (filters.mode !== ALL) query.set("rule", filters.mode)
   if (filters.result !== ALL) query.set("result", filters.result)
   if (filters.weapon !== ALL) query.set("weapon", filters.weapon)
 
-  const weapons = useApi<Breakdown[]>(`${base}/stats/breakdown?by=weapon`)
+  const weapons = useApi<Breakdown[]>(`${base}/stats/breakdown?game=${game}&by=weapon`)
   // What's on screen stays while the next answer loads.
   const summary = useSWR<Totals>(`${base}/stats/summary?${query}`, get<Totals>, {
     keepPreviousData: true,

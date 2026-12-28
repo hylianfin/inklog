@@ -30,6 +30,11 @@ export function BattleFacts({
       label: "Anarchy Power",
       value: change(details.bankaraPowerBefore, details.bankaraPowerAfter),
     },
+    { label: "League Power", value: change(null, details.leaguePower) },
+    {
+      label: "Estimated Ranked Power",
+      value: change(null, details.rankedPower),
+    },
     { label: "Splatfest Power", value: change(null, details.festPower) },
     { label: "Challenge Power", value: change(null, details.eventPower) },
     {

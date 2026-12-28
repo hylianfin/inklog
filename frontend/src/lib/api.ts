@@ -1,5 +1,7 @@
 /** Everything the pages ask Inklog's server goes through this file. */
 
+import type { GameSlug } from "@/lib/games"
+
 export class ApiError extends Error {
   constructor(
     message: string,
@@ -68,6 +70,8 @@ export type Profile = {
   isPublic: boolean
   joinedAt: string
   battles: number
+  /** Only has the games they have battles of. */
+  battlesByGame: Partial<Record<GameSlug, number>>
   followers: number
   following: number
   isFollowing: boolean
@@ -83,6 +87,7 @@ export type Me = Profile & {
 
 export type Battle = {
   id: string
+  game: GameSlug
   lobby: Named | null
   rule: Named | null
   stage: Named | null
@@ -183,6 +188,9 @@ export type FullBattle = Omit<PublicBattle, "weapon" | "details"> & {
     festPower?: number
     eventPower?: number
     eventName?: string
+    leaguePower?: number
+    /** The game's estimate of how strong everyone was. */
+    rankedPower?: number
     ourTeamTheme?: string
     theirTeamTheme?: string
     thirdTeamTheme?: string
@@ -332,6 +340,8 @@ export type ApiKey = {
 }
 
 export type NewBattle = {
+  /** Splatoon 3 if it's left out. */
+  game?: GameSlug
   /** Made up by the form, so that sending it twice saves one battle. */
   uuid: string
   // All four can only be left out when there's a replay code.

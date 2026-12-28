@@ -5,6 +5,7 @@ import useSWR from "swr"
 
 import { EmptyCard } from "@/components/empty-card"
 import { ALL, FilterSelect, FilterTabs } from "@/components/filters"
+import { GameTabs } from "@/components/game-tabs"
 import { FailedCard, Loading } from "@/components/page-states"
 import { HowItWorks } from "@/components/stats/how-it-works"
 import { MatchupsCard } from "@/components/stats/matchups-card"
@@ -24,8 +25,8 @@ import {
   type TimeOfDay,
   type Totals,
 } from "@/lib/api"
-import { modes } from "@/lib/battles"
 import { startOfToday, timeZone } from "@/lib/dates"
+import { type GameSlug, mainGame, modesOf } from "@/lib/games"
 
 const DAY = 24 * 60 * 60 * 1000
 
@@ -40,6 +41,7 @@ export function DetailedStats({ handle }: { handle: string }) {
   const { data: player, error, mutate } = useApi<Profile>(
     `v1/players/${encodeURIComponent(handle)}`
   )
+  const [chosen, setChosen] = React.useState<GameSlug>()
   const [mode, setMode] = React.useState(ALL)
   const [period, setPeriod] = React.useState(ALL)
 
@@ -59,7 +61,8 @@ export function DetailedStats({ handle }: { handle: string }) {
     )
   }
 
-  const query = new URLSearchParams()
+  const game = chosen ?? mainGame(player.battlesByGame)
+  const query = new URLSearchParams({ game })
   if (mode !== ALL) query.set("rule", mode)
   if (period !== ALL) {
     const from = startOfToday().getTime() - Number(period) * DAY
@@ -69,6 +72,15 @@ export function DetailedStats({ handle }: { handle: string }) {
   return (
     <>
       <div className="flex flex-wrap items-center gap-3">
+        <GameTabs
+          battlesByGame={player.battlesByGame}
+          value={game}
+          onChange={(next) => {
+            setChosen(next)
+            // Not every game has every mode.
+            setMode(ALL)
+          }}
+        />
         <FilterTabs
           label="Period"
           options={periods}
@@ -78,7 +90,7 @@ export function DetailedStats({ handle }: { handle: string }) {
         <FilterSelect
           label="Mode"
           allLabel="All modes"
-          options={modes}
+          options={modesOf(game)}
           value={mode}
           onChange={setMode}
           className="w-37.5"

@@ -17,7 +17,12 @@ import {
   TableRow,
 } from "@/components/ui/table"
 import { get } from "@/hooks/use-api"
-import { modes } from "@/lib/battles"
+import {
+  CURRENT_GAME,
+  gameOptions,
+  type GameSlug,
+  modesOf,
+} from "@/lib/games"
 import { rankWeapons, type WeaponMeta } from "@/lib/meta"
 
 const orders = [
@@ -26,10 +31,11 @@ const orders = [
 ]
 
 export function WeaponRanking() {
+  const [game, setGame] = React.useState<GameSlug>(CURRENT_GAME)
   const [order, setOrder] = React.useState("winRate")
   const [mode, setMode] = React.useState(ALL)
 
-  const query = new URLSearchParams({ days: "30" })
+  const query = new URLSearchParams({ game, days: "30" })
   if (mode !== ALL) query.set("rule", mode)
   const { data, error, mutate } = useSWR<WeaponMeta[]>(
     `v1/meta/weapons?${query}`,
@@ -42,6 +48,16 @@ export function WeaponRanking() {
     <>
       <div className="flex flex-wrap items-center gap-3">
         <FilterTabs
+          label="Game"
+          options={gameOptions}
+          value={game}
+          onChange={(next) => {
+            setGame(next as GameSlug)
+            // Not every game has every mode.
+            setMode(ALL)
+          }}
+        />
+        <FilterTabs
           label="Order"
           options={orders}
           value={order}
@@ -50,7 +66,7 @@ export function WeaponRanking() {
         <FilterSelect
           label="Mode"
           allLabel="All modes"
-          options={modes}
+          options={modesOf(game)}
           value={mode}
           onChange={setMode}
           className="w-37.5"

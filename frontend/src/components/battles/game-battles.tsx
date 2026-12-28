@@ -1,5 +1,4 @@
 import { MyBattles } from "@/components/battles/battle-browser"
-import { EmptyCard } from "@/components/empty-card"
 import { ImportGuide } from "@/components/import/import-guide"
 import { PageMain } from "@/components/page-main"
 import type { findCategory, findGame } from "@/lib/games"
@@ -14,18 +13,13 @@ export function GameBattles({
 }) {
   return (
     <PageMain title={battlesTitle(game, category)}>
-      {game.slug === "splatoon-3" ? (
-        <>
-          <ImportGuide variant="outline" className="w-fit" />
-          {/* Filters start over on each page: not every one has every mode. */}
-          <MyBattles key={category?.slug} category={category} />
-        </>
-      ) : (
-        <EmptyCard
-          title="Only Splatoon 3 for now"
-          description={`Inklog can’t store ${game.name} battles yet.`}
-        />
-      )}
+      <ImportGuide game={game.slug} variant="outline" className="w-fit" />
+      {/* Filters start over on each page: not every one has every mode. */}
+      <MyBattles
+        key={`${game.slug} ${category?.slug}`}
+        game={game.slug}
+        category={category}
+      />
     </PageMain>
   )
 }

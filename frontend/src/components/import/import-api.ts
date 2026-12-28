@@ -20,10 +20,11 @@ export const isActive = (job: ImportJob) =>
 export const startFileImport = (file: File) =>
   request<ImportJob>("POST", "v1/imports/statink/file", file)
 
-export const startTokenImport = (input: {
-  screenName: string
-  token: string
-}) => request<ImportJob>("POST", "v1/imports/statink/api", input)
+export const startTokenImport = (
+  input:
+    | { game: "splatoon-2"; token: string }
+    | { game: "splatoon-3"; screenName: string; token: string }
+) => request<ImportJob>("POST", "v1/imports/statink/api", input)
 
 export const getImport = (id: string) =>
   request<ImportJob>("GET", `v1/imports/${id}`)

@@ -28,9 +28,15 @@ import { Textarea } from "@/components/ui/textarea"
 import { useForm } from "@/hooks/use-form"
 import { useApi, useMe, useRefresh } from "@/hooks/use-api"
 import { logBattle, type NewBattle } from "@/lib/api"
-import { modes } from "@/lib/battles"
 import { moods, partySizes, results } from "@/lib/battle-choices"
 import { type Catalog, namesOf } from "@/lib/game"
+import {
+  battlesHref,
+  CURRENT_GAME,
+  gameOptions,
+  type GameSlug,
+  modesOf,
+} from "@/lib/games"
 import { check, countUpTo, replayCode, required } from "@/lib/validation"
 
 type Fields =
@@ -67,7 +73,10 @@ const forms = [
 
 export function LogBattleForm() {
   const { me, error } = useMe()
+  const [game, setGame] = React.useState<GameSlug>(CURRENT_GAME)
   const [form, setForm] = React.useState("quick")
+  // The older games have no replay codes.
+  const hasReplays = game === CURRENT_GAME
 
   if (me === null) {
     return <LogInCard description="Battles are saved to your account." />
@@ -76,21 +85,37 @@ export function LogBattleForm() {
   if (!me && !error) return <Loading className="h-120" />
   return (
     <>
-      <FilterTabs
-        label="What to log"
-        options={forms}
-        value={form}
-        onChange={setForm}
-      />
-      {form === "quick" ? <QuickBattleForm /> : <BattleForm />}
+      <div className="flex flex-wrap items-center gap-3">
+        <FilterTabs
+          label="Game"
+          options={gameOptions}
+          value={game}
+          onChange={(next) => setGame(next as GameSlug)}
+        />
+        {hasReplays && (
+          <FilterTabs
+            label="What to log"
+            options={forms}
+            value={form}
+            onChange={setForm}
+          />
+        )}
+      </div>
+      {hasReplays && form === "quick" ? (
+        <QuickBattleForm />
+      ) : (
+        // Starts over: each game has its own stages and weapons.
+        <BattleForm key={game} game={game} />
+      )}
     </>
   )
 }
 
-function BattleForm() {
+function BattleForm({ game }: { game: GameSlug }) {
+  const hasReplays = game === CURRENT_GAME
   const router = useRouter()
   const { refresh } = useRefresh()
-  const { data: catalog } = useApi<Catalog>("v1/catalog")
+  const { data: catalog } = useApi<Catalog>(`v1/catalog?game=${game}`)
   // Stays the same if saving has to be tried again, so it's saved once.
   const uuid = React.useRef<string>(undefined)
   const { errors, failure, pending, formProps } = useForm<Fields>({
@@ -105,12 +130,13 @@ function BattleForm() {
         death: countUpTo(99),
         special: countUpTo(99),
         inked: countUpTo(9999),
-        replayCode,
+        ...(hasReplays && { replayCode }),
       }),
     submit: async (values) => {
       uuid.current ??= crypto.randomUUID()
       await logBattle({
         uuid: uuid.current,
+        game,
         result: values.result as NewBattle["result"],
         rule: values.rule,
         stage: values.stage,
@@ -126,12 +152,12 @@ function BattleForm() {
         inked: numberOrNothing(values.inked),
         mood: numberOrNothing(values.mood),
         partySize: numberOrNothing(values.partySize),
-        replayCode: values.replayCode.trim().toUpperCase() || undefined,
+        replayCode: values.replayCode?.trim().toUpperCase() || undefined,
         privateNote: values.privateNote.trim() || undefined,
       })
       await refresh()
       toast.success("Battle saved", { id: "battle" })
-      router.push("/battles")
+      router.push(battlesHref(game))
     },
   })
 
@@ -154,7 +180,7 @@ function BattleForm() {
             <SelectField
               name="rule"
               label="Mode"
-              options={modes}
+              options={modesOf(game)}
               placeholder="Pick a mode"
               error={errors.rule}
             />
@@ -222,7 +248,7 @@ function BattleForm() {
                 label="Who did you queue with?"
                 options={partySizes}
               />
-              <ReplayCodeField error={errors.replayCode} />
+              {hasReplays && <ReplayCodeField error={errors.replayCode} />}
               <Field>
                 <FieldLabel htmlFor="privateNote">Note</FieldLabel>
                 <Textarea

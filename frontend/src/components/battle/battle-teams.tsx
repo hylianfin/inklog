@@ -59,9 +59,10 @@ function TeamCard({ team }: { team: Team }) {
         <p className="flex-none text-sm font-semibold tabular-nums">
           <span className="max-sm:hidden">
             {number(teamTotal(team, "kill"))} kills,{" "}
-            {number(teamTotal(team, "death"))} deaths,{" "}
+            {number(teamTotal(team, "death"))} deaths
+            {inked !== null && ", "}
           </span>
-          {number(inked)}p inked
+          {inked !== null && `${number(inked)}p inked`}
         </p>
       </div>
       <ul>

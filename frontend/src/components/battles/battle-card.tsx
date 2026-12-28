@@ -5,6 +5,7 @@ import { BattlePicture } from "@/components/battle-picture"
 import { GameIcon } from "@/components/game-icon"
 import type { Battle, PublicBattle } from "@/lib/api"
 import { isLoss, placeName, resultName } from "@/lib/battles"
+import { CURRENT_GAME, findGame } from "@/lib/games"
 
 /** The grid that battle cards sit in: as many columns as fit. */
 export function BattleGrid({ children }: { children: React.ReactNode }) {
@@ -35,6 +36,12 @@ export function BattleCard({
   note?: string
 }) {
   const { rule, lobby, weapon } = battle
+  const where = [
+    battle.game !== CURRENT_GAME && findGame(battle.game)?.name,
+    lobby?.name,
+  ]
+    .filter(Boolean)
+    .join(", ")
 
   return (
     <li
@@ -51,7 +58,7 @@ export function BattleCard({
             )}
             <span className="truncate">{rule?.name ?? "No mode logged"}</span>
           </p>
-          {lobby && <p className="truncate text-xs">{lobby.name}</p>}
+          {where && <p className="truncate text-xs">{where}</p>}
         </div>
         <time
           dateTime={battle.playedAt}

@@ -20,8 +20,8 @@ import { useApi, useRefresh } from "@/hooks/use-api"
 import { useForm } from "@/hooks/use-form"
 import { type FullBattle, type NewBattle, updateBattle } from "@/lib/api"
 import { moods, partySizes, results } from "@/lib/battle-choices"
-import { modes } from "@/lib/battles"
 import { type Catalog, namesOf } from "@/lib/game"
+import { CURRENT_GAME, modesOf } from "@/lib/games"
 import { check, replayCode } from "@/lib/validation"
 
 type Fields =
@@ -54,7 +54,9 @@ export function EditBattle({
         className="w-fit"
       >
         <PencilIcon />
-        {battle.replayCode ? "Edit details" : "Add a replay code or a note"}
+        {battle.replayCode || battle.game !== CURRENT_GAME
+          ? "Edit details"
+          : "Add a replay code or a note"}
       </Button>
     )
   }
@@ -78,13 +80,20 @@ function EditForm({
 }) {
   // What the game recorded can't be changed.
   const byHand = battle.source === "manual"
+  const hasReplays = battle.game === CURRENT_GAME
   const { refresh } = useRefresh()
-  const { data: catalog } = useApi<Catalog>(byHand ? "v1/catalog" : null)
+  const { data: catalog } = useApi<Catalog>(
+    byHand ? `v1/catalog?game=${battle.game}` : null
+  )
   const { errors, failure, pending, formProps } = useForm<Fields>({
-    validate: (values) => check(values, { replayCode, tags: checkTags }),
+    validate: (values) => 
+      check(values, {
+        ...(hasReplays && { replayCode }),
+        tags: checkTags,
+      }),
     submit: async (values) => {
       const saved = await updateBattle(battle.id, {
-        replayCode: values.replayCode.trim().toUpperCase() || null,
+        replayCode: values.replayCode?.trim().toUpperCase() || null,
         partySize: Number(values.partySize) || null,
         mood: Number(values.mood) || null,
         tags: splitTags(values.tags).length > 0 ? splitTags(values.tags) : null,
@@ -122,7 +131,7 @@ function EditForm({
                 <SelectField
                   name="rule"
                   label="Mode"
-                  options={modes}
+                  options={modesOf(battle.game)}
                   placeholder="Pick a mode"
                   defaultValue={battle.rule?.name}
                 />
@@ -145,10 +154,12 @@ function EditForm({
                 />
               </>
             )}
-            <ReplayCodeField
-              defaultValue={battle.replayCode ?? ""}
-              error={errors.replayCode}
-            />
+            {hasReplays && (
+              <ReplayCodeField
+                defaultValue={battle.replayCode ?? ""}
+                error={errors.replayCode}
+              />
+            )}
             <TextField
               name="tags"
               label="Tags"
