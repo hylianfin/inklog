@@ -4,6 +4,7 @@ import * as React from "react"
 
 import { Accounts } from "@/components/admin/accounts"
 import { AllImports } from "@/components/admin/all-imports"
+import { Announcements } from "@/components/admin/announcements"
 import { AuditLog } from "@/components/admin/audit-log"
 import { HiddenPlayers } from "@/components/admin/hidden-players"
 import { Overview } from "@/components/admin/overview"
@@ -21,6 +22,7 @@ import { admin } from "@/lib/nav"
 const tabs = [
   { value: "players", label: "Players", Content: Accounts },
   { value: "reports", label: "Reports", Content: Reports },
+  { value: "news", label: "Announcements", Content: Announcements },
   { value: "battles", label: "Battles", Content: PublicBattles },
   { value: "hidden", label: "Hidden", Content: HiddenPlayers },
   { value: "imports", label: "Imports", Content: AllImports },

@@ -6,6 +6,7 @@ import {
   Param,
   ParseUUIDPipe,
   Patch,
+  Post,
   Put,
   Query,
 } from '@nestjs/common';
@@ -32,6 +33,15 @@ const siteSchema = z
   })
   .partial()
   .refine((changes) => Object.keys(changes).length > 0, 'nothing to change');
+const announcementSchema = z.object({
+  title: z.string().trim().min(1).max(100),
+  message: z.string().trim().min(1).max(2000),
+  linkUrl: z
+    .url({ protocol: /^https?$/ })
+    .max(2000)
+    .nullable()
+    .default(null),
+});
 
 @AdminOnly()
 export class ModerationController {
@@ -107,6 +117,39 @@ export class ModerationController {
   @HttpCode(204)
   reopen(@CurrentUser() admin: User, @Param('id', ParseUUIDPipe) id: string) {
     return this.moderation.settleReport(admin, id, null);
+  }
+
+  @Get('announcements')
+  announcements() {
+    return this.moderation.listAnnouncements();
+  }
+
+  @Post('announcements')
+  announce(
+    @CurrentUser() admin: User,
+    @Body({ schema: announcementSchema })
+    announcement: z.infer<typeof announcementSchema>,
+  ) {
+    return this.moderation.announce(admin, announcement);
+  }
+
+  @Put('announcements/:id')
+  changeAnnouncement(
+    @CurrentUser() admin: User,
+    @Param('id', ParseUUIDPipe) id: string,
+    @Body({ schema: announcementSchema })
+    announcement: z.infer<typeof announcementSchema>,
+  ) {
+    return this.moderation.changeAnnouncement(admin, id, announcement);
+  }
+
+  @Delete('announcements/:id')
+  @HttpCode(204)
+  removeAnnouncement(
+    @CurrentUser() admin: User,
+    @Param('id', ParseUUIDPipe) id: string,
+  ) {
+    return this.moderation.removeAnnouncement(admin, id);
   }
 
   @Patch('site')

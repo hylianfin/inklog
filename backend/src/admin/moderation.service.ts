@@ -2,6 +2,10 @@ import { Injectable, NotFoundException } from '@nestjs/common';
 import { AuthorizationService } from '@nestjs/authorization';
 import { InjectDrizzle } from '@nestjs/drizzle';
 import { and, desc, eq, ilike, isNotNull, or, sql } from 'drizzle-orm';
+import {
+  AnnouncementsService,
+  type NewAnnouncement,
+} from '../announcements/announcements.service.js';
 import { AuditService } from '../audit/audit.service.js';
 import { BattlesService } from '../battles/battles.service.js';
 import type { Database } from '../database/database.js';
@@ -23,6 +27,7 @@ export class ModerationService {
     private readonly battles: BattlesService,
     private readonly reports: ReportsService,
     private readonly site: SiteService,
+    private readonly announcements: AnnouncementsService,
     private readonly authorization: AuthorizationService,
     private readonly audit: AuditService,
   ) {}
@@ -126,6 +131,35 @@ export class ModerationService {
       notice: settings.notice ? 'yes' : 'no',
     });
     return settings;
+  }
+
+  listAnnouncements() {
+    return this.announcements.list();
+  }
+
+  async announce(admin: User, announcement: NewAnnouncement) {
+    const created = await this.announcements.create(announcement);
+    await this.audit.record('announcement-added', admin.id, {
+      title: created.title,
+    });
+    return created;
+  }
+
+  async changeAnnouncement(
+    admin: User,
+    id: string,
+    announcement: NewAnnouncement,
+  ) {
+    const changed = await this.announcements.change(id, announcement);
+    await this.audit.record('announcement-changed', admin.id, {
+      title: changed.title,
+    });
+    return changed;
+  }
+
+  async removeAnnouncement(admin: User, id: string): Promise<void> {
+    const { title } = await this.announcements.remove(id);
+    await this.audit.record('announcement-removed', admin.id, { title });
   }
 
   /** The battle's player, if this admin may do something about it. */

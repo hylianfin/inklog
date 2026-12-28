@@ -56,7 +56,8 @@ export function SiteControls() {
         <CardContent>
           <CardTitle>Message for everyone</CardTitle>
           <p className="mt-1 mb-5 text-muted-foreground">
-            Shown on top of every page until you remove it.
+            For something urgent, in one line. It’s on top of every page until you
+            remove it. News goes in Announcements.
           </p>
           <NoticeForm
             // Starts over with what was saved.

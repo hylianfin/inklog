@@ -181,6 +181,9 @@ export const auditActions = [
   'report-closed',
   'report-reopened',
   'site-changed',
+  'announcement-added',
+  'announcement-changed',
+  'announcement-removed',
 ] as const;
 export type AuditAction = (typeof auditActions)[number];
 
@@ -507,6 +510,15 @@ export const siteSettings = inklog.table('site_settings', {
   notice: text('notice'),
   signUpsPaused: boolean('sign_ups_paused').notNull().default(false),
   uploadsPaused: boolean('uploads_paused').notNull().default(false),
+});
+
+/** News from the admins. The front page shows the newest ones. */
+export const announcements = inklog.table('announcements', {
+  id: uuid('id').primaryKey().defaultRandom(),
+  title: text('title').notNull(),
+  message: text('message').notNull(),
+  linkUrl: text('link_url'),
+  createdAt: at('created_at').notNull().defaultNow(),
 });
 
 // Salmon Run

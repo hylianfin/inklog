@@ -6,6 +6,7 @@ import { AuthenticationModule } from '@nestjs/authentication';
 import { AuthorizationModule } from '@nestjs/authorization';
 import { ThrottlerGuard, ThrottlerModule } from '@nestjs/throttler';
 import { AdminModule } from './admin/admin.module.js';
+import { AnnouncementsModule } from './announcements/announcements.module.js';
 import { AppController } from './app.controller.js';
 import { AppService } from './app.service.js';
 import { AuditModule } from './audit/audit.module.js';
@@ -78,6 +79,7 @@ import { StatsModule } from './stats/stats.module.js';
     SocialModule,
     SplashtagsModule,
     ReportsModule,
+    AnnouncementsModule,
     AdminModule,
   ],
   controllers: [AppController, CatalogController, UploaderListsController],

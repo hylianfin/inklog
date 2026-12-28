@@ -540,6 +540,18 @@ export const settleReport = (id: string, outcome: string | null) =>
 export const changeSite = (changes: Partial<SiteSettings>) =>
   request<SiteSettings>("PATCH", "v1/admin/site", changes)
 
+/** Changes an announcement, or adds one when it has no id yet. */
+export const saveAnnouncement = ({
+  id,
+  ...announcement
+}: Omit<Announcement, "id" | "createdAt"> & { id?: string }) =>
+  id
+    ? request("PUT", `v1/admin/announcements/${id}`, announcement)
+    : request("POST", "v1/admin/announcements", announcement)
+
+export const removeAnnouncement = (id: string) =>
+  request("DELETE", `v1/admin/announcements/${id}`)
+
 // The site
 
 export type SiteSettings = {
@@ -547,6 +559,15 @@ export type SiteSettings = {
   notice: string | null
   signUpsPaused: boolean
   uploadsPaused: boolean
+}
+
+/** News from the admins, on the front page. */
+export type Announcement = {
+  id: string
+  title: string
+  message: string
+  linkUrl: string | null
+  createdAt: string
 }
 
 export type ReportReason =

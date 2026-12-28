@@ -47,6 +47,7 @@ Everything is under `/api`. The web app signs in with a cookie. An API key only 
 | `v1/meta/weapons`                                              | Usage and win rate of every weapon across InkLog                                                                                                          |
 | `v1/admin`                                                     | For admins only, see below                                                                                                                                |
 | `v1/site`                                                      | The message for everyone, and whether sign-ups or uploads are paused                                                                                      |
+| `v1/announcements`                                             | The newest news from the admins, for the front page                                                                                                       |
 | `POST v1/reports`                                              | Report something to the admins, without an account too                                                                                                    |
 | `v1/catalog`                                                   | Names of weapons, stages, modes and abilities                                                                                                             |
 
@@ -88,6 +89,7 @@ Under `v1/admin`:
 | `hidden`                 | Players who aren't on InkLog and asked not to be found. `PUT` or `DELETE` with their `name` and `number`                                                                                                   |
 | `reports`                | What visitors reported. `PUT reports/:id/outcome` closes one, `DELETE` opens it again. Closed ones are deleted after a year                                                                                |
 | `imports`, `log`         | Everyone's imports and the audit log                                                                                                                                                                       |
+| `announcements`          | News for the front page. `POST` adds one, `PUT` or `DELETE announcements/:id` changes or removes it                                                                                                        |
 | `PATCH site`             | Change the message for everyone, or pause sign-ups or uploads                                                                                                                                              |
 
 ### Security

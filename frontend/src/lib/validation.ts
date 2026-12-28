@@ -39,6 +39,13 @@ export const countUpTo =
       ? undefined
       : `Use a whole number from 0 to ${max.toLocaleString("en-US")}.`
 
+/** An optional web address. */
+export const link: Check = (value) =>
+  value.trim() === "" ||
+  (/^https?:\/\//i.test(value.trim()) && URL.canParse(value.trim()))
+    ? undefined
+    : "Enter a full address, like https://example.com."
+
 /** The same format the server accepts. Dashes are optional. */
 export const replayCode: Check = (value) =>
   value === "" || /^R[0-9A-Z]{3}(-?[0-9A-Z]{4}){3}$/i.test(value.trim())

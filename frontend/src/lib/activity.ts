@@ -37,6 +37,9 @@ const texts: Record<string, (details: Record<string, string>) => string> = {
   "name-shown": () => "Put a player back in the search",
   "report-closed": () => "Closed a report",
   "report-reopened": () => "Opened a report again",
+  "announcement-added": ({ title }) => `Announced “${title}”`,
+  "announcement-changed": ({ title }) => `Changed the announcement “${title}”`,
+  "announcement-removed": ({ title }) => `Removed the announcement “${title}”`,
   "site-changed": ({ signUps, uploads, notice }) =>
     `Changed the site: sign-ups ${signUps}, uploads ${uploads}, ${
       notice === "yes" ? "with a message" : "no message"

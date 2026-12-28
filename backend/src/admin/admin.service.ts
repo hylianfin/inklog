@@ -50,6 +50,9 @@ const notable: AuditAction[] = [
   'report-closed',
   'report-reopened',
   'site-changed',
+  'announcement-added',
+  'announcement-changed',
+  'announcement-removed',
 ];
 
 @Injectable()

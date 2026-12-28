@@ -59,6 +59,10 @@ describe('Running the site (e2e)', () => {
       ['put', `reports/${id}/outcome`],
       ['delete', `reports/${id}/outcome`],
       ['patch', 'site'],
+      ['get', 'announcements'],
+      ['post', 'announcements'],
+      ['put', `announcements/${id}`],
+      ['delete', `announcements/${id}`],
     ] as const;
     for (const [method, path] of routes) {
       await as(null, method, `admin/${path}`).expect(401);
@@ -284,6 +288,54 @@ describe('Running the site (e2e)', () => {
     await uploadAs('writer');
   });
 
+  it('announces news on the front page, newest first', async () => {
+    const latest = async (): Promise<{ id: string; title: string }[]> =>
+      (await as(null, 'get', 'announcements').expect(200)).body;
+    const titles = async () => (await latest()).map(({ title }) => title);
+    expect(await latest()).toEqual([]);
+
+    const announce = (announcement: object) =>
+      as('boss', 'post', 'admin/announcements').send(announcement);
+    const message = 'You can log shifts now.\nHave fun!';
+    await announce({ title: ' ', message }).expect(400);
+    await announce({ title: 'No message' }).expect(400);
+    for (const linkUrl of ['javascript:alert(1)', '/meta', '']) {
+      await announce({ title: 'Bad link', message, linkUrl }).expect(400);
+    }
+    for (const title of ['One', 'Two', 'Three', 'Four']) {
+      await announce({ title, message }).expect(201);
+    }
+    expect(await titles()).toEqual(['Four', 'Three', 'Two']);
+    const all = await as('boss', 'get', 'admin/announcements').expect(200);
+    expect(all.body).toHaveLength(4);
+
+    const [newest, second] = await latest();
+    expect(newest).toEqual({
+      id: expect.any(String),
+      title: 'Four',
+      message,
+      linkUrl: null,
+      createdAt: expect.any(String),
+    });
+    // It keeps its date, and so its place.
+    const changed = {
+      title: 'Third',
+      message: 'Fixed',
+      linkUrl: 'https://example.com/news',
+    };
+    await as('boss', 'put', `admin/announcements/${second.id}`)
+      .send(changed)
+      .expect(200);
+    expect((await latest())[1]).toEqual({ ...second, ...changed });
+
+    await as('boss', 'delete', `admin/announcements/${newest.id}`).expect(204);
+    expect(await titles()).toEqual(['Third', 'Two', 'One']);
+    await as('boss', 'delete', `admin/announcements/${newest.id}`).expect(404);
+    await as('boss', 'put', `admin/announcements/${newest.id}`)
+      .send(changed)
+      .expect(404);
+  });
+
   it('writes down what admins did, for other admins', async () => {
     const { body } = await as('boss', 'get', 'admin/log?notable=true');
     const actions = body.entries.map(
@@ -299,6 +351,9 @@ describe('Running the site (e2e)', () => {
       'report-closed',
       'report-reopened',
       'site-changed',
+      'announcement-added',
+      'announcement-changed',
+      'announcement-removed',
     ]) {
       expect(actions).toContain(action);
     }
