@@ -1,55 +1,36 @@
-import { cn } from "cn"
+import { BattleGrid } from "@/components/battles/battle-card"
+import { SectionTitle, SHOWN } from "@/components/player/recent-battles"
+import { ShiftCard } from "@/components/salmon-run/shift-card"
+import { useApi } from "@/hooks/use-api"
+import type { Profile, ShiftPage } from "@/lib/api"
+import { count } from "@/lib/battles"
+import { timeAgo } from "@/lib/dates"
 
-import { ResultBadge } from "@/components/result-badge"
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardTitle,
-} from "@/components/ui/card"
-import { salmonRun } from "@/lib/demo-data"
+/** The latest Salmon Run shifts, for players who have any. */
+export function RecentShifts({ player }: { player: Profile }) {
+  const { data } = useApi<ShiftPage>(
+    `v1/players/${player.handle}/shifts?limit=${SHOWN}`
+  )
+  if (!data || data.totals.total === 0) return null
+  const { total, cleared } = data.totals
 
-export function SalmonRunCard({ className }: { className?: string }) {
   return (
-    <Card
-      className={cn(
-        "pb-2 [--card-spacing:--spacing(4)] md:pb-2 md:[--card-spacing:--spacing(6)]",
-        className
-      )}
-    >
-      <CardContent>
-        <CardTitle>Salmon Run</CardTitle>
-        <CardDescription className="mt-0.5 mb-3">
-          {salmonRun.shifts} shifts, {salmonRun.clearRate} cleared
-        </CardDescription>
-        <ul>
-          {salmonRun.recent.map((shift) => (
-            <li
-              key={shift.stage}
-              className="flex items-center gap-3.5 border-t py-[11px]"
-            >
-              <ResultBadge
-                win={shift.lostOnWave === null}
-                labels={["Clear", "Fail"]}
-              />
-              <div className="min-w-0 flex-1">
-                <p className="font-bold">{shift.stage}</p>
-                <p className="text-sm text-muted-foreground">
-                  Hazard {shift.hazard}%
-                  {shift.lostOnWave !== null &&
-                    `, lost on wave\u00a0${shift.lostOnWave}`}
-                </p>
-              </div>
-              <div className="text-right">
-                <p className="text-lg leading-[1.2] font-bold">
-                  {shift.goldenEggs}
-                </p>
-                <p className="text-xs text-muted-foreground">golden eggs</p>
-              </div>
-            </li>
-          ))}
-        </ul>
-      </CardContent>
-    </Card>
+    <section aria-labelledby="latest-shifts" className="mt-2">
+      <SectionTitle
+        id="latest-shifts"
+        title="Salmon Run"
+        about={`${count(total, "shift", "shifts")}, ${Math.round((cleared / total) * 100)}% cleared`}
+        href={player.isMe ? "/salmon-run" : undefined}
+      />
+      <BattleGrid isRow>
+        {data.shifts.map((shift) => (
+          <ShiftCard
+            key={shift.id}
+            shift={shift}
+            time={timeAgo(shift.playedAt)}
+          />
+        ))}
+      </BattleGrid>
+    </section>
   )
 }

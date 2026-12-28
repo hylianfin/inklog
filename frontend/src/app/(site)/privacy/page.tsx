@@ -52,7 +52,8 @@ export default function PrivacyPage() {
 
           <h2>Who can see it</h2>
           <p>
-            Your profile and battles are public, unless you make them private in{" "}
+            Your profile, battles and Salmon Run shifts are public, unless you
+            make them private in{" "}
             <Link href="/settings#privacy">Settings</Link>. Only you and
             Inklog’s admins can see your email address.
           </p>

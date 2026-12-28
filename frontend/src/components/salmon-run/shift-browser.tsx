@@ -5,20 +5,15 @@ import Link from "next/link"
 import { cn } from "cn"
 import useSWRInfinite from "swr/infinite"
 
+import { BattleGrid } from "@/components/battles/battle-card"
 import { EmptyCard } from "@/components/empty-card"
 import { ALL, FilterSelect, FilterTabs } from "@/components/filters"
 import { FailedCard, Loading, LogInCard } from "@/components/page-states"
-import { ResultBadge } from "@/components/result-badge"
-import { Badge } from "@/components/ui/badge"
+import { ShiftCard } from "@/components/salmon-run/shift-card"
 import { Button, buttonVariants } from "@/components/ui/button"
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardTitle,
-} from "@/components/ui/card"
 import { get, useMe } from "@/hooks/use-api"
-import type { SalmonShift, ShiftPage } from "@/lib/api"
+import { useQuery } from "@/hooks/use-query"
+import type { ShiftPage } from "@/lib/api"
 import { count, groupByDay } from "@/lib/battles"
 import { dayName, timeOfDay } from "@/lib/dates"
 import { uploaders } from "@/lib/nav"
@@ -29,10 +24,16 @@ const results = [
   { value: "fail", label: "Failed" },
 ]
 
-const noFilters = { result: ALL, stage: ALL }
-
 /** The Salmon Run shifts of whoever is logged in. */
 export function MyShifts() {
+  return (
+    <React.Suspense fallback={<Loading />}>
+      <Content />
+    </React.Suspense>
+  )
+}
+
+function Content() {
   const { me, error, retry } = useMe()
 
   if (me) return <ShiftBrowser />
@@ -44,13 +45,15 @@ export function MyShifts() {
 }
 
 function ShiftBrowser() {
-  const [filters, setFilters] = React.useState(noFilters)
+  const { query: address, setQuery } = useQuery()
+  const result = address.get("result")
+  const stage = address.get("stage")
   const pages = useSWRInfinite<ShiftPage>(
     (_, previous: ShiftPage | null) => {
       if (previous && !previous.nextCursor) return null
       const query = new URLSearchParams()
-      if (filters.result !== ALL) query.set("result", filters.result)
-      if (filters.stage !== ALL) query.set("stage", filters.stage)
+      if (result) query.set("result", result)
+      if (stage) query.set("stage", stage)
       if (previous?.nextCursor) query.set("cursor", previous.nextCursor)
       return `v1/players/me/shifts?${query}`
     },
@@ -92,8 +95,10 @@ function ShiftBrowser() {
         <FilterTabs
           label="Result"
           options={results}
-          value={filters.result}
-          onChange={(result) => setFilters({ ...filters, result })}
+          value={result ?? ALL}
+          onChange={(value) =>
+            setQuery({ result: value === ALL ? null : value })
+          }
         />
         <FilterSelect
           label="Stage"
@@ -102,8 +107,10 @@ function ShiftBrowser() {
             value: key,
             label: name,
           }))}
-          value={filters.stage}
-          onChange={(stage) => setFilters({ ...filters, stage })}
+          value={stage ?? ALL}
+          onChange={(value) =>
+            setQuery({ stage: value === ALL ? null : value })
+          }
           className="w-60"
         />
       </div>
@@ -113,7 +120,10 @@ function ShiftBrowser() {
           title="No shifts match"
           description="Try another stage or result."
         >
-          <Button variant="ink" onClick={() => setFilters(noFilters)}>
+          <Button
+            variant="ink"
+            onClick={() => setQuery({ result: null, stage: null })}
+          >
             Clear filters
           </Button>
         </EmptyCard>
@@ -138,24 +148,23 @@ function ShiftBrowser() {
       )}
 
       {groupByDay(shifts, (shift) => dayName(shift.playedAt)).map((day) => (
-        <Card
-          key={day.name}
-          className="pb-2.5 [--card-spacing:--spacing(4)] md:pb-2.5"
-        >
-          <CardContent>
-            <div className="mb-2 flex items-baseline gap-3">
-              <CardTitle>{day.name}</CardTitle>
-              <CardDescription>
-                {count(day.rows.length, "shift", "shifts")}
-              </CardDescription>
-            </div>
-            <ul>
-              {day.rows.map((shift) => (
-                <ShiftRow key={shift.id} shift={shift} />
-              ))}
-            </ul>
-          </CardContent>
-        </Card>
+        <section key={day.name} aria-label={day.name}>
+          <div className="mb-3 flex items-baseline gap-3">
+            <h2 className="text-xl font-bold tracking-[-0.01em]">{day.name}</h2>
+            <p className="text-muted-foreground">
+              {count(day.rows.length, "shift", "shifts")}
+            </p>
+          </div>
+          <BattleGrid>
+            {day.rows.map((shift) => (
+              <ShiftCard
+                key={shift.id}
+                shift={shift}
+                time={timeOfDay(shift.playedAt)}
+              />
+            ))}
+          </BattleGrid>
+        </section>
       ))}
 
       {hasMore && (
@@ -169,60 +178,5 @@ function ShiftBrowser() {
         </Button>
       )}
     </>
-  )
-}
-
-function outcome(shift: SalmonShift) {
-  if (shift.clearWaves === null) return "Lost connection"
-  if (!shift.cleared) return `Lost on wave ${shift.clearWaves + 1}`
-  if (!shift.king) return "All waves"
-  return shift.kingDefeated
-    ? `Beat ${shift.king.name}`
-    : `Lost to ${shift.king.name}`
-}
-
-function ShiftRow({ shift }: { shift: SalmonShift }) {
-  const kind = shift.isBigRun
-    ? "Big Run"
-    : shift.isEggstraWork
-      ? "Eggstra Work"
-      : shift.isPrivate
-        ? "Private"
-        : null
-
-  return (
-    <li className="flex flex-wrap items-center gap-x-3 gap-y-2 border-t py-3 md:gap-x-5">
-      <ResultBadge win={shift.cleared} labels={["Clear", "Fail"]} />
-      <p className="flex flex-[2_1_190px] flex-wrap items-center gap-x-2 font-bold">
-        {shift.stage?.name ?? "Unknown stage"}
-        {kind && <Badge variant="secondary">{kind}</Badge>}
-      </p>
-      <p className="flex-[1_1_110px] text-muted-foreground">
-        {shift.dangerRate !== null && `Hazard ${Math.round(shift.dangerRate)}%`}
-      </p>
-      <p className="flex-[1_1_150px] text-muted-foreground">{outcome(shift)}</p>
-      <p className="grid flex-1 grid-cols-[76px_1fr] items-baseline tabular-nums md:flex-[0_0_190px] md:grid-cols-[92px_1fr] xl:flex-[0_0_310px] xl:grid-cols-[92px_110px_1fr]">
-        <span>
-          <strong className="text-lg font-bold">
-            {shift.goldenEggs ?? "–"}
-          </strong>{" "}
-          eggs
-        </span>
-        <span>
-          <strong className="text-lg font-bold">{shift.rescues ?? "–"}</strong>{" "}
-          rescues
-        </span>
-        <span className="hidden xl:inline">
-          <strong className="text-lg font-bold">{shift.rescued ?? "–"}</strong>{" "}
-          deaths
-        </span>
-      </p>
-      <time
-        dateTime={shift.playedAt}
-        className="ml-auto w-12 flex-none text-right text-muted-foreground tabular-nums"
-      >
-        {timeOfDay(shift.playedAt)}
-      </time>
-    </li>
   )
 }

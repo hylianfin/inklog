@@ -1,5 +1,6 @@
 import { cn } from "cn"
 
+import { GameIcon } from "@/components/game-icon"
 import { Card, CardContent, CardTitle } from "@/components/ui/card"
 import {
   Progress,
@@ -35,6 +36,11 @@ export function WeaponsCard({
         <ul className="mt-4 grid grid-cols-[repeat(auto-fit,minmax(180px,1fr))] gap-x-7 gap-y-5">
           {weapons.slice(0, SHOWN).map((weapon) => (
             <li key={weapon.key}>
+              <GameIcon
+                kind="weapons"
+                name={weapon.key}
+                className="mb-1.5 size-11"
+              />
               <Progress
                 value={weapon.winRate ?? 0}
                 locale="en-US"

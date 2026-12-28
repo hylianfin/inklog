@@ -1,5 +1,4 @@
 import { MyBattles } from "@/components/battles/battle-browser"
-import { ImportGuide } from "@/components/import/import-guide"
 import { PageMain } from "@/components/page-main"
 import type { findCategory, findGame } from "@/lib/games"
 
@@ -13,8 +12,6 @@ export function GameBattles({
 }) {
   return (
     <PageMain title={battlesTitle(game, category)}>
-      <ImportGuide game={game.slug} variant="outline" className="w-fit" />
-      {/* Filters start over on each page: not every one has every mode. */}
       <MyBattles
         key={`${game.slug} ${category?.slug}`}
         game={game.slug}

@@ -24,7 +24,7 @@ export function PublicBattles() {
 
   const category = findCategory("splatoon-3", tab)
   const query = category ? categoryFilter(category) : new URLSearchParams()
-  query.set("limit", "12")
+  query.set("limit", "15")
   const { data, error, mutate } = useSWR<{ battles: PublicBattle[] }>(
     `v1/battles?${query}`,
     get<{ battles: PublicBattle[] }>,

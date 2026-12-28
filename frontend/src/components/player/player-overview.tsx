@@ -6,6 +6,7 @@ import { cn } from "cn"
 import { ChartNoAxesCombinedIcon } from "lucide-react"
 
 import { EmptyCard } from "@/components/empty-card"
+import { GameTabs } from "@/components/game-tabs"
 import {
   FailedCard,
   Loading,
@@ -14,7 +15,8 @@ import {
 } from "@/components/page-states"
 import { HighlightCards } from "@/components/player/highlight-cards"
 import { ProfileHeader } from "@/components/player/profile-header"
-import { RecentBattles } from "@/components/player/recent-battles"
+import { RecentBattles, SHOWN } from "@/components/player/recent-battles"
+import { RecentShifts } from "@/components/player/salmon-run-card"
 import { StatsCard } from "@/components/player/stats-card"
 import { TrendCard } from "@/components/player/trend-card"
 import { WeaponsCard } from "@/components/player/weapons-card"
@@ -30,6 +32,7 @@ import {
   type Week,
 } from "@/lib/api"
 import { startOfToday, timeZone } from "@/lib/dates"
+import { type GameSlug, mainGame } from "@/lib/games"
 
 const HOUR = 60 * 60 * 1000
 
@@ -40,7 +43,7 @@ export function MyStats() {
   if (me) return <Overview player={me} />
   if (me === null) {
     return (
-      <LogInCard description="Inklog keeps your Splatoon 3 battles and shows you what’s working." />
+      <LogInCard description="Inklog keeps your Splatoon battles and shows you what’s working." />
     )
   }
   if (error) return <FailedCard error={error} onRetry={retry} />
@@ -49,9 +52,11 @@ export function MyStats() {
 
 /** The page anyone can open, at the player's link. */
 export function PlayerStats({ handle }: { handle: string }) {
-  const { data: player, error, mutate } = useApi<Profile>(
-    `v1/players/${encodeURIComponent(handle)}`
-  )
+  const {
+    data: player,
+    error,
+    mutate,
+  } = useApi<Profile>(`v1/players/${encodeURIComponent(handle)}`)
 
   if (player) return <Overview player={player} />
   if (error instanceof ApiError && error.status === 404) {
@@ -102,18 +107,32 @@ function Stats({ player }: { player: Profile }) {
       Math.ceil(Date.now() / HOUR) * HOUR - 24 * HOUR
     ).toISOString(),
   }))
+  const [chosen, setChosen] = React.useState<GameSlug>()
+  const game = chosen ?? mainGame(player.battlesByGame)
   const base = `v1/players/${player.handle}`
 
-  const total = useApi<Totals>(`${base}/stats/summary`)
-  const day = useApi<Totals>(`${base}/stats/summary?from=${since.dayAgo}`)
-  const today = useApi<Totals>(`${base}/stats/summary?from=${since.today}`)
-  const weapons = useApi<Breakdown[]>(`${base}/stats/breakdown?by=weapon`)
-  const stages = useApi<Breakdown[]>(`${base}/stats/breakdown?by=stage`)
-  const modes = useApi<Breakdown[]>(`${base}/stats/breakdown?by=rule`)
-  const weeks = useApi<Week[]>(
-    `${base}/stats/trend?interval=week&timeZone=${timeZone()}`
+  const total = useApi<Totals>(`${base}/stats/summary?game=${game}`)
+  const day = useApi<Totals>(
+    `${base}/stats/summary?game=${game}&from=${since.dayAgo}`
   )
-  const latest = useApi<BattlePage>(`${base}/battles?limit=7`)
+  const today = useApi<Totals>(
+    `${base}/stats/summary?game=${game}&from=${since.today}`
+  )
+  const weapons = useApi<Breakdown[]>(
+    `${base}/stats/breakdown?game=${game}&by=weapon`
+  )
+  const stages = useApi<Breakdown[]>(
+    `${base}/stats/breakdown?game=${game}&by=stage`
+  )
+  const modes = useApi<Breakdown[]>(
+    `${base}/stats/breakdown?game=${game}&by=rule`
+  )
+  const weeks = useApi<Week[]>(
+    `${base}/stats/trend?game=${game}&interval=week&timeZone=${timeZone()}`
+  )
+  const latest = useApi<BattlePage>(
+    `${base}/battles?game=${game}&limit=${SHOWN}`
+  )
 
   const requests = [total, day, today, weapons, stages, modes, weeks, latest]
   const failed = requests.find((request) => request.error && !request.data)
@@ -122,7 +141,9 @@ function Stats({ player }: { player: Profile }) {
       <FailedCard
         error={failed.error}
         onRetry={() =>
-          requests.filter(({ error }) => error).forEach(({ mutate }) => mutate())
+          requests
+            .filter(({ error }) => error)
+            .forEach(({ mutate }) => mutate())
         }
       />
     )
@@ -140,40 +161,35 @@ function Stats({ player }: { player: Profile }) {
     return <Loading className="h-120" />
   }
 
-  // Phones get one column in their own order: the weekly trend comes before the
-  // latest battles, then the highlights and weapons. The two-column wrapper is
-  // `contents` there so every card can be ordered within <main>.
   return (
     <>
-      <StatsCard total={total.data} lastDay={day.data} />
-      <Link
-        href={`/players/${player.handle}/stats`}
-        className={cn(buttonVariants({ variant: "outline" }), "w-fit")}
-      >
-        <ChartNoAxesCombinedIcon />
-        Detailed stats
-      </Link>
-      <HighlightCards
-        stages={stages.data}
-        modes={modes.data}
-        className="order-3 md:order-none"
+      <GameTabs
+        battlesByGame={player.battlesByGame}
+        value={game}
+        onChange={setChosen}
       />
-      <div className="contents items-start gap-4 md:grid md:grid-cols-[minmax(0,1fr)] lg:grid-cols-[minmax(0,1fr)_380px]">
-        <RecentBattles
-          battles={latest.data.battles}
-          today={today.data}
-          total={player.isMe ? player.battles : undefined}
-          className="order-2 md:order-none"
-        />
-        <TrendCard weeks={weeks.data} className="order-1 md:order-none" />
+      <StatsCard total={total.data} lastDay={day.data}>
+        <Link
+          href={`/players/${player.handle}/stats`}
+          className={cn(buttonVariants({ variant: "outline" }), "w-fit")}
+        >
+          <ChartNoAxesCombinedIcon />
+          Detailed stats
+        </Link>
+      </StatsCard>
+      <RecentBattles
+        game={game}
+        battles={latest.data.battles}
+        today={today.data}
+        isMe={player.isMe}
+      />
+      <div className="mt-2 flex flex-col gap-3 md:gap-4 lg:flex-row">
+        <TrendCard weeks={weeks.data} className="min-w-0 lg:flex-1" />
+        <HighlightCards stages={stages.data} modes={modes.data} isColumn />
       </div>
-      <WeaponsCard weapons={weapons.data} className="order-4 md:order-none" />
-      {!player.isMe && (
-        <ReportLink
-          page={`/players/${player.handle}`}
-          className="order-5 md:order-none"
-        />
-      )}
+      <WeaponsCard weapons={weapons.data} />
+      {game === "splatoon-3" && <RecentShifts player={player} />}
+      {!player.isMe && <ReportLink page={`/players/${player.handle}`} />}
     </>
   )
 }

@@ -26,6 +26,13 @@ export function startOfToday() {
   return new Date(now.getFullYear(), now.getMonth(), now.getDate())
 }
 
+/** When the day began that many days ago, for the server. */
+export function daysAgo(days: number) {
+  const start = startOfToday()
+  start.setDate(start.getDate() - days)
+  return start.toISOString()
+}
+
 /** "Today", "Yesterday", "14 Dec" or "3 Jul 2021" */
 export function dayName(date: string | Date) {
   const then = new Date(date)

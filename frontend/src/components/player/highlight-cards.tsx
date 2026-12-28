@@ -24,11 +24,12 @@ const ranked = (items: Breakdown[]) =>
 export function HighlightCards({
   stages,
   modes,
-  className,
+  isColumn = false,
 }: {
   stages: Breakdown[]
   modes: Breakdown[]
-  className?: string
+  /** Stacked beside something else on wide screens. */
+  isColumn?: boolean
 }) {
   const bestStages = ranked(stages)
   const bestModes = ranked(modes)
@@ -48,13 +49,19 @@ export function HighlightCards({
   if (highlights.length === 0) return null
 
   return (
-    <div className={cn("grid gap-3 md:flex md:flex-wrap md:gap-4", className)}>
+    <div
+      className={cn(
+        "grid gap-3 md:flex md:flex-wrap md:gap-4",
+        isColumn && "lg:w-95 lg:flex-none lg:flex-col"
+      )}
+    >
       {highlights.map(({ label, tone, item }) => (
         <Card
           key={label}
           className={cn(
             // Phones use a compact row with the number on the right.
             "grid grid-cols-[1fr_auto] items-center gap-x-4 px-5 py-4 md:flex md:flex-[1_1_220px] md:items-stretch md:py-4.5",
+            isColumn && "lg:flex-auto",
             tones[tone]
           )}
         >

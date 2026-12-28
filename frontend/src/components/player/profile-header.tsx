@@ -76,7 +76,7 @@ export function ProfileBanner({
           initialClassName="text-5xl"
           className="size-24 rounded-3xl border-4 border-background md:-mt-13 md:size-30.5 md:rounded-4xl md:border-5 md:border-card"
         />
-        <div className="pb-0.5 md:flex-[1_1_260px] md:pb-0">
+        <div className="pb-0.5 md:flex-[1_1_260px] md:pt-3 md:pb-0">
           <h1 className="text-3xl leading-[1.15] font-extrabold tracking-[-0.03em] md:text-4xl">
             {name}
             {number && (

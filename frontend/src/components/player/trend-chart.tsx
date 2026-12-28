@@ -40,7 +40,7 @@ export function TrendChart({ data }: { data: Week[] }) {
   }
 
   return (
-    <ChartContainer config={chartConfig} className="aspect-370/176 w-full">
+    <ChartContainer config={chartConfig} className="aspect-370/176 w-full lg:aspect-5/2">
       <LineChart data={data} margin={{ top: 0, right: 57, bottom: 0, left: 0 }}>
         <CartesianGrid
           vertical={false}

@@ -643,9 +643,67 @@ export type SalmonShift = {
   king: Named | null
   kingDefeated: boolean | null
   goldenEggs: number | null
+  goldenAssist: number | null
+  powerEggs: number | null
+  rescues: number | null
+  /** How often the player had to be rescued. */
+  rescued: number | null
+  bossesDefeated: number | null
+  title: Named | null
+  titleExp: number | null
+  teamGoldenEggs: number | null
+  teamPowerEggs: number | null
+  /** The golden eggs of each wave played, without the wave of the king. */
+  eggs: { quota: number | null; delivered: number | null }[]
+  note: string | null
+  playedAt: string
+}
+
+export type ShiftWave = {
+  tide: "low" | "normal" | "high" | null
+  event: Named | null
+  /** Null in the wave of the king. */
+  quota: number | null
+  delivered: number | null
+  appearances: number | null
+  dangerRate: number | null
+  specials: (Named & { uses: number })[]
+}
+
+export type ShiftPlayer = {
+  isMe: boolean
+  /** Only whoever uploaded the shift gets the names of the others. */
+  name: string | null
+  number: string | null
+  special: Named | null
+  /** One for each wave. Null for a random one. */
+  weapons: (Named | null)[]
+  goldenEggs: number | null
+  goldenAssist: number | null
+  powerEggs: number | null
   rescues: number | null
   rescued: number | null
-  playedAt: string
+  bossesDefeated: number | null
+  disconnected: boolean
+}
+
+export type FullShift = SalmonShift & {
+  player: { handle: string; displayName: string; avatarUrl: string | null }
+  endedAt: string | null
+  waves: ShiftWave[]
+  players: ShiftPlayer[]
+  bosses: (Named & {
+    appearances: number
+    defeated: number
+    defeatedByPlayer: number
+  })[]
+  failReason: string | null
+  titleBefore: Named | null
+  titleExpBefore: number | null
+  scales: Record<"gold" | "silver" | "bronze", number | null>
+  jobPoints: number | null
+  /** Only for whoever uploaded it. */
+  privateNote?: string | null
 }
 
 export type ShiftPage = {

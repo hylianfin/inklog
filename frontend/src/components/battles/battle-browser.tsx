@@ -15,6 +15,7 @@ import {
 } from "@/components/page-states"
 import { Button } from "@/components/ui/button"
 import { get, useApi, useMe } from "@/hooks/use-api"
+import { useQuery } from "@/hooks/use-query"
 import type { Battle, BattlePage, Breakdown, Totals } from "@/lib/api"
 import {
   average,
@@ -25,7 +26,7 @@ import {
   percent,
   record,
 } from "@/lib/battles"
-import { dayName, timeOfDay } from "@/lib/dates"
+import { dayName, daysAgo, timeOfDay } from "@/lib/dates"
 import {
   type Category,
   categoryFilter,
@@ -40,16 +41,37 @@ const results = [
   { value: "lose", label: "Losses" },
 ]
 
-const noFilters = { result: ALL, mode: ALL, weapon: ALL }
+/** How many days to go back, today included. */
+const times = [
+  { value: "1", label: "Today" },
+  { value: "7", label: "Last 7 days" },
+  { value: "30", label: "Last 30 days" },
+  { value: "90", label: "Last 90 days" },
+]
+
+/** What each filter is called in the address, and for the server. */
+const filterNames = [
+  "result",
+  "lobby",
+  "rule",
+  "stage",
+  "weapon",
+  "days",
+] as const
+const noFilters = Object.fromEntries(filterNames.map((name) => [name, null]))
 
 /** The battles of whoever is logged in, all of them or one category. */
-export function MyBattles({
-  game = CURRENT_GAME,
-  category,
-}: {
-  game?: GameSlug
-  category?: Category
-}) {
+type Shown = { game?: GameSlug; category?: Category }
+
+export function MyBattles(shown: Shown) {
+  return (
+    <React.Suspense fallback={<Loading />}>
+      <Content {...shown} />
+    </React.Suspense>
+  )
+}
+
+function Content({ game = CURRENT_GAME, category }: Shown) {
   const { me, error, retry } = useMe()
 
   if (me) {
@@ -81,22 +103,42 @@ function BattleBrowser({
   game: GameSlug
   category?: Category
 }) {
-  const [filters, setFilters] = React.useState(noFilters)
+  const { query: address, setQuery } = useQuery()
+  const chosen = (name: (typeof filterNames)[number]) =>
+    address.get(name) ?? ALL
+  const choose = (name: (typeof filterNames)[number]) => (value: string) =>
+    setQuery({ [name]: value === ALL ? null : value })
+  const isFiltered = filterNames.some((name) => address.has(name))
+
   const modes = category?.modes ?? modesOf(game)
   const base = `v1/players/${handle}`
 
-  const query = category
+  const within = category
     ? categoryFilter(category)
     : new URLSearchParams({ game })
-  if (filters.mode !== ALL) query.set("rule", filters.mode)
-  if (filters.result !== ALL) query.set("result", filters.result)
-  if (filters.weapon !== ALL) query.set("weapon", filters.weapon)
+  const query = new URLSearchParams(within)
+  for (const name of filterNames) {
+    const value = address.get(name)
+    if (!value) continue
+    if (name !== "days") query.set(name, value)
+    else if (times.some((time) => time.value === value)) {
+      query.set("from", daysAgo(Number(value) - 1))
+    }
+  }
 
-  const weapons = useApi<Breakdown[]>(`${base}/stats/breakdown?game=${game}&by=weapon`)
+  const lobbies = useOptions(base, "lobby", within)
+  const weapons = useOptions(base, "weapon", within)
+  const stages = useOptions(base, "stage", within).sort((a, b) =>
+    a.label.localeCompare(b.label)
+  )
   // What's on screen stays while the next answer loads.
-  const summary = useSWR<Totals>(`${base}/stats/summary?${query}`, get<Totals>, {
-    keepPreviousData: true,
-  })
+  const summary = useSWR<Totals>(
+    `${base}/stats/summary?${query}`,
+    get<Totals>,
+    {
+      keepPreviousData: true,
+    }
+  )
   const pages = useSWRInfinite<BattlePage>(
     (index, previous: BattlePage | null) => {
       if (previous && !previous.nextCursor) return null
@@ -111,38 +153,74 @@ function BattleBrowser({
 
   const battles = pages.data?.flatMap((page) => page.battles)
   const hasMore = !!pages.data?.at(-1)?.nextCursor
-  const loadingMore = pages.isValidating && pages.size > (pages.data?.length ?? 0)
+  const loadingMore =
+    pages.isValidating && pages.size > (pages.data?.length ?? 0)
 
   return (
     <>
-      <div className="flex flex-wrap items-center gap-3">
-        <FilterTabs
-          label="Result"
-          options={results}
-          value={filters.result}
-          onChange={(result) => setFilters({ ...filters, result })}
-        />
+      <div className="grid grid-cols-2 items-center gap-2 md:flex md:flex-wrap md:gap-3">
+        <div className="col-span-2">
+          <FilterTabs
+            label="Result"
+            options={results}
+            value={chosen("result")}
+            onChange={choose("result")}
+          />
+        </div>
+        {lobbies.length > 1 && (
+          <FilterSelect
+            label="Battle type"
+            allLabel="All types"
+            options={lobbies}
+            value={chosen("lobby")}
+            onChange={choose("lobby")}
+            className="w-full md:w-41.5"
+          />
+        )}
         {modes.length > 1 && (
           <FilterSelect
             label="Mode"
             allLabel="All modes"
             options={modes}
-            value={filters.mode}
-            onChange={(mode) => setFilters({ ...filters, mode })}
-            className="w-37.5"
+            value={chosen("rule")}
+            onChange={choose("rule")}
+            className="w-full md:w-37.5"
           />
         )}
         <FilterSelect
+          label="Stage"
+          allLabel="All stages"
+          options={stages}
+          value={chosen("stage")}
+          onChange={choose("stage")}
+          className="w-full md:w-41.5"
+        />
+        <FilterSelect
           label="Weapon"
           allLabel="All weapons"
-          options={(weapons.data ?? []).map(({ key, name }) => ({
-            value: key,
-            label: name,
-          }))}
-          value={filters.weapon}
-          onChange={(weapon) => setFilters({ ...filters, weapon })}
-          className="w-41.5"
+          options={weapons}
+          value={chosen("weapon")}
+          onChange={choose("weapon")}
+          className="w-full md:w-41.5"
         />
+        <FilterSelect
+          label="Time"
+          allLabel="Any time"
+          options={times}
+          value={chosen("days")}
+          onChange={choose("days")}
+          className="w-full md:w-36"
+        />
+        {isFiltered && (
+          <Button
+            variant="ghost"
+            aria-label="Clear filters"
+            onClick={() => setQuery(noFilters)}
+            className="w-fit px-3"
+          >
+            Clear
+          </Button>
+        )}
       </div>
 
       {summary.data && <Summary totals={summary.data} />}
@@ -156,14 +234,7 @@ function BattleBrowser({
       )}
 
       {battles?.length === 0 && (
-        <EmptyCard
-          title="No battles match"
-          description="Try another mode or weapon."
-        >
-          <Button variant="ink" onClick={() => setFilters(noFilters)}>
-            Clear filters
-          </Button>
-        </EmptyCard>
+        <EmptyCard title="No battles match" description="Try fewer filters." />
       )}
 
       {hasMore && (
@@ -178,6 +249,18 @@ function BattleBrowser({
       )}
     </>
   )
+}
+
+/** Only what this player has battles with, so that no choice finds nothing. */
+function useOptions(
+  base: string,
+  by: "lobby" | "stage" | "weapon",
+  within: URLSearchParams
+) {
+  const { data } = useApi<Breakdown[]>(
+    `${base}/stats/breakdown?by=${by}&${within}`
+  )
+  return (data ?? []).map(({ key, name }) => ({ value: key, label: name }))
 }
 
 function Summary({ totals }: { totals: Totals }) {

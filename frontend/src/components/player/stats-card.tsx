@@ -5,10 +5,13 @@ import { average, count, percent } from "@/lib/battles"
 export function StatsCard({
   total,
   lastDay,
+  children,
 }: {
   total: Totals
   /** Left out for players whose battles only arrive when others upload them. */
   lastDay?: Totals
+  /** What to do next, under the win rate. */
+  children?: React.ReactNode
 }) {
   const stats = [
     { label: "Battles", value: total.battles.toLocaleString("en-US") },
@@ -56,6 +59,7 @@ export function StatsCard({
           <span>{count(total.wins, "win", "wins")}</span>
           <span>{count(total.losses, "loss", "losses")}</span>
         </p>
+        {children && <div className="mt-4">{children}</div>}
       </div>
 
       <dl className="grid grid-cols-3 gap-4 md:flex-[2_1_480px] md:grid-cols-[repeat(auto-fit,minmax(130px,1fr))] md:gap-x-6 md:gap-y-5">
