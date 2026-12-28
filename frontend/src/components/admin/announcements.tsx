@@ -1,226 +1,85 @@
 "use client"
 
-import * as React from "react"
-import { toast } from "sonner"
+import Link from "next/link"
 
-import { Confirm } from "@/components/admin/confirm"
-import {
-  Form,
-  FormFailure,
-  TextAreaField,
-  TextField,
-} from "@/components/form-fields"
+import { mainCell, TableCard } from "@/components/admin/list-parts"
+import { EmptyCard } from "@/components/empty-card"
 import { FailedCard, Loading } from "@/components/page-states"
-import { Button } from "@/components/ui/button"
-import { Card, CardContent, CardTitle } from "@/components/ui/card"
-import { useApi, useRefresh } from "@/hooks/use-api"
-import { useForm } from "@/hooks/use-form"
-import { useRequest } from "@/hooks/use-request"
+import { Badge } from "@/components/ui/badge"
 import {
-  type Announcement,
-  removeAnnouncement,
-  saveAnnouncement,
-} from "@/lib/api"
-import { dateAndTime } from "@/lib/dates"
-import { check, link, required } from "@/lib/validation"
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table"
+import { useApi } from "@/hooks/use-api"
+import type { Announcement } from "@/lib/api"
+import { dayName } from "@/lib/dates"
 
-/** News for the front page: write it, change it, take it away. */
+/** All news, and which of it the front page shows. */
 export function Announcements() {
   const { data, error, mutate } = useApi<Announcement[]>(
     "v1/admin/announcements"
   )
-  // Starts over with empty fields after each new one.
-  const [written, setWritten] = React.useState(0)
+
+  if (!data) {
+    return error ? (
+      <FailedCard error={error} onRetry={() => mutate()} />
+    ) : (
+      <Loading />
+    )
+  }
+  if (data.length === 0) {
+    return (
+      <EmptyCard
+        title="No announcements yet"
+        description="The front page shows the newest one in full, and the two before it folded."
+      />
+    )
+  }
 
   return (
-    <>
-      <Card>
-        <CardContent>
-          <CardTitle>New announcement</CardTitle>
-          <p className="mt-1 mb-5 max-w-190 text-muted-foreground">
-            The front page shows the newest one in full, and the two before it
-            folded. Everyone sees them, also without an account.
-          </p>
-          <AnnouncementForm
-            key={written}
-            action="Announce"
-            onSaved={() => {
-              setWritten(written + 1)
-              toast.success("It’s on the front page now", {
-                id: "announcement",
-              })
-            }}
-          />
-        </CardContent>
-      </Card>
-      {!data ? (
-        error ? (
-          <FailedCard error={error} onRetry={() => mutate()} />
-        ) : (
-          <Loading className="h-32" />
-        )
-      ) : (
-        data.length > 0 && (
-          <ul className="grid gap-3 md:gap-4">
-            {data.map((announcement) => (
-              <li key={announcement.id}>
-                <AnnouncementCard announcement={announcement} />
-              </li>
-            ))}
-          </ul>
-        )
-      )}
-    </>
+    <TableCard label="Announcements">
+      <TableHeader>
+        <TableRow>
+          <TableHead>Announcement</TableHead>
+          <TableHead>Front page</TableHead>
+          <TableHead className="hidden sm:table-cell">Published</TableHead>
+        </TableRow>
+      </TableHeader>
+      <TableBody>
+        {data.map(({ id, title, message, createdAt }, index) => (
+          <TableRow key={id} className="hover:bg-muted/60">
+            <TableCell className={`${mainCell} py-0`}>
+              <Link
+                href={`/admin/announcements/${id}`}
+                className="group block py-3"
+              >
+                <span className="block truncate font-bold underline-offset-4 group-hover:underline">
+                  {title}
+                </span>
+                <span className="block truncate text-sm text-muted-foreground">
+                  {message}
+                </span>
+              </Link>
+            </TableCell>
+            <TableCell>
+              <Place index={index} />
+            </TableCell>
+            <TableCell className="hidden sm:table-cell">
+              {dayName(createdAt)}
+            </TableCell>
+          </TableRow>
+        ))}
+      </TableBody>
+    </TableCard>
   )
 }
 
-function AnnouncementCard({ announcement }: { announcement: Announcement }) {
-  const { id, title, message, linkUrl, createdAt } = announcement
-  const [editing, setEditing] = React.useState(false)
-  const { refresh } = useRefresh()
-  const { pending, run } = useRequest()
-
-  return (
-    <Card>
-      <CardContent>
-        {editing ? (
-          <AnnouncementForm
-            announcement={announcement}
-            action="Save"
-            onSaved={() => setEditing(false)}
-            onCancel={() => setEditing(false)}
-          />
-        ) : (
-          <>
-            <time
-              dateTime={createdAt}
-              className="text-sm text-muted-foreground"
-            >
-              {dateAndTime(createdAt)}
-            </time>
-            <CardTitle className="mt-1 wrap-anywhere">{title}</CardTitle>
-            <p className="mt-1 text-pretty wrap-anywhere whitespace-pre-line">
-              {message}
-            </p>
-            {linkUrl && (
-              <a
-                href={linkUrl}
-                className="mt-2 block font-semibold wrap-anywhere text-primary underline-offset-4 hover:underline"
-              >
-                {linkUrl}
-              </a>
-            )}
-            <div className="mt-4 flex flex-wrap gap-2.5">
-              <Button
-                variant="outline"
-                aria-label={`Edit “${title}”`}
-                onClick={() => setEditing(true)}
-              >
-                Edit
-              </Button>
-              <Confirm
-                trigger={
-                  <Button
-                    variant="outline"
-                    disabled={pending}
-                    aria-label={`Remove “${title}”`}
-                  >
-                    Remove
-                  </Button>
-                }
-                title={`Remove “${title}”?`}
-                description="It goes from the front page and from here. You can’t get it back."
-                action="Remove"
-                onConfirm={() =>
-                  run(async () => {
-                    await removeAnnouncement(id)
-                    await refresh()
-                  })
-                }
-              />
-            </div>
-          </>
-        )}
-      </CardContent>
-    </Card>
-  )
-}
-
-function AnnouncementForm({
-  announcement,
-  action,
-  onSaved,
-  onCancel,
-}: {
-  /** Without one, it's a new one. */
-  announcement?: Announcement
-  action: string
-  onSaved: () => void
-  onCancel?: () => void
-}) {
-  const { refresh } = useRefresh()
-  const { errors, failure, pending, formProps } = useForm<
-    "title" | "message" | "linkUrl"
-  >({
-    validate: (values) =>
-      check(values, {
-        title: required("Give it a title."),
-        message: required("Write what’s new."),
-        linkUrl: link,
-      }),
-    submit: async ({ title, message, linkUrl }) => {
-      await saveAnnouncement({
-        id: announcement?.id,
-        title: title.trim(),
-        message: message.trim(),
-        linkUrl: linkUrl.trim() || null,
-      })
-      await refresh()
-      onSaved()
-    },
-  })
-
-  return (
-    <Form {...formProps} className="grid max-w-190 gap-4">
-      <TextField
-        name="title"
-        label="Title"
-        defaultValue={announcement?.title}
-        placeholder="Salmon Run is here"
-        maxLength={100}
-        autoComplete="off"
-        error={errors.title}
-      />
-      <TextAreaField
-        name="message"
-        label="Message"
-        defaultValue={announcement?.message}
-        maxLength={2000}
-        rows={4}
-        error={errors.message}
-      />
-      <TextField
-        name="linkUrl"
-        label="Link (optional)"
-        hint="Shown as “Read more” below the message."
-        type="url"
-        defaultValue={announcement?.linkUrl ?? ""}
-        placeholder="https://"
-        maxLength={2000}
-        autoComplete="off"
-        error={errors.linkUrl}
-      />
-      <FormFailure>{failure}</FormFailure>
-      <div className="flex flex-wrap gap-2.5">
-        <Button type="submit" disabled={pending}>
-          {pending ? "Saving…" : action}
-        </Button>
-        {onCancel && (
-          <Button type="button" variant="outline" onClick={onCancel}>
-            Cancel
-          </Button>
-        )}
-      </div>
-    </Form>
-  )
+/** The front page shows the newest three. */
+function Place({ index }: { index: number }) {
+  if (index === 0) return <Badge variant="win">In full</Badge>
+  if (index < 3) return <Badge variant="secondary">Folded</Badge>
+  return <span className="text-sm text-muted-foreground">Not shown</span>
 }

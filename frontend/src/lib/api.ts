@@ -52,6 +52,9 @@ export function errorMessage(error: unknown) {
 export const isLoggedOut = (error: unknown) =>
   error instanceof ApiError && error.status === 401
 
+export const isMissing = (error: unknown) =>
+  error instanceof ApiError && error.status === 404
+
 // What the server sends
 
 /** A weapon, stage or mode. */
@@ -441,8 +444,9 @@ export type AdminOverview = {
 /** What was added on one day, in UTC. */
 export type AdminDay = { day: string; players: number; battles: number }
 
-/** What the list of accounts leaves out. */
+/** One account, with what the list of accounts leaves out. */
 export type AdminAccountDetails = {
+  account: AdminAccount
   bio: string | null
   /** How many browsers and apps are logged in. */
   browsers: number

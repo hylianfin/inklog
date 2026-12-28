@@ -60,8 +60,8 @@ export function LogRow({
         <p
           className={
             isAlarming(entry)
-              ? "font-semibold text-destructive"
-              : "font-semibold"
+              ? "font-semibold text-balance text-destructive"
+              : "font-semibold text-balance"
           }
         >
           {activityText(entry)}

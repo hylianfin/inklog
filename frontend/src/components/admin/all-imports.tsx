@@ -1,16 +1,22 @@
 "use client"
 
-import * as React from "react"
-import Link from "next/link"
 import useSWR from "swr"
 
+import { mainCell, PlayerLink, TableCard } from "@/components/admin/list-parts"
 import { EmptyCard } from "@/components/empty-card"
 import { FilterTabs } from "@/components/filters"
 import { FailedCard, Loading } from "@/components/page-states"
 import { Badge } from "@/components/ui/badge"
-import { Card, CardContent } from "@/components/ui/card"
 import type { ImportJob } from "@/components/import/import-api"
+import {
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table"
 import { get } from "@/hooks/use-api"
+import { useQuery } from "@/hooks/use-query"
 import { count } from "@/lib/battles"
 import { timeAgo } from "@/lib/dates"
 
@@ -30,9 +36,10 @@ const states = {
 
 /** The latest imports from stat.ink, of everyone. */
 export function AllImports() {
-  const [filter, setFilter] = React.useState("all")
+  const { query, setQuery } = useQuery()
+  const failed = query.get("show") === "failed"
   const { data, error, mutate } = useSWR<SiteImport[]>(
-    `v1/admin/imports?failed=${filter === "failed"}`,
+    `v1/admin/imports?failed=${failed}`,
     get<SiteImport[]>,
     { keepPreviousData: true }
   )
@@ -43,8 +50,10 @@ export function AllImports() {
         <FilterTabs
           label="Which imports"
           options={filters}
-          value={filter}
-          onChange={setFilter}
+          value={failed ? "failed" : "all"}
+          onChange={(show) =>
+            setQuery({ show: show === "failed" ? show : null })
+          }
         />
       </div>
       {!data ? (
@@ -55,46 +64,59 @@ export function AllImports() {
         )
       ) : data.length === 0 ? (
         <EmptyCard
-          title={filter === "failed" ? "No failed imports" : "No imports yet"}
+          title={failed ? "No failed imports" : "No imports yet"}
           description="Imports from stat.ink show up here."
         />
       ) : (
-        <Card className="py-1.5 [--card-spacing:--spacing(4)] md:py-2">
-          <CardContent>
-            <ul>
-              {data.map((job) => (
-                <li
-                  key={job.id}
-                  className="flex flex-wrap items-baseline gap-x-4 gap-y-1 py-3.5 not-first:border-t"
-                >
+        <TableCard label="Imports">
+          <TableHeader>
+            <TableRow>
+              <TableHead>Import</TableHead>
+              <TableHead className="hidden md:table-cell">Player</TableHead>
+              <TableHead className="hidden lg:table-cell">From</TableHead>
+              <TableHead className="hidden sm:table-cell">Started</TableHead>
+              <TableHead>Status</TableHead>
+            </TableRow>
+          </TableHeader>
+          <TableBody>
+            {data.map((job) => (
+              <TableRow key={job.id}>
+                <TableCell className={`${mainCell} whitespace-normal`}>
+                  <p className="font-bold">
+                    {count(job.imported, "battle", "battles")} added
+                  </p>
+                  <p className="text-sm text-muted-foreground">
+                    {job.skipped.toLocaleString("en-US")} already there
+                    {job.invalid > 0 && `, ${job.invalid} couldn’t be read`}
+                  </p>
+                  {job.error && (
+                    <p className="text-sm text-pretty wrap-anywhere text-destructive">
+                      {job.error}
+                    </p>
+                  )}
+                  <PlayerLink
+                    handle={job.handle}
+                    className="text-sm md:hidden"
+                  />
+                </TableCell>
+                <TableCell className="hidden md:table-cell">
+                  <PlayerLink handle={job.handle} />
+                </TableCell>
+                <TableCell className="hidden lg:table-cell">
+                  {job.source === "file" ? "File" : "Token"}
+                </TableCell>
+                <TableCell className="hidden sm:table-cell">
+                  {timeAgo(job.createdAt)}
+                </TableCell>
+                <TableCell>
                   <Badge variant={states[job.status].variant}>
                     {states[job.status].label}
                   </Badge>
-                  <Link
-                    href={`/players/${job.handle}`}
-                    className="flex-[1_1_140px] truncate font-bold underline-offset-4 hover:underline"
-                  >
-                    @{job.handle}
-                  </Link>
-                  <p className="min-w-0 flex-[3_1_300px]">
-                    {count(job.imported, "battle", "battles")} added,{" "}
-                    {job.skipped.toLocaleString("en-US")} already there
-                    {job.invalid > 0 && `, ${job.invalid} couldn’t be read`}
-                    {job.error && (
-                      <span className="block text-sm text-muted-foreground">
-                        {job.error}
-                      </span>
-                    )}
-                  </p>
-                  <p className="text-sm text-muted-foreground">
-                    {job.source === "file" ? "File" : "Token"},{" "}
-                    {timeAgo(job.createdAt).toLowerCase()}
-                  </p>
-                </li>
-              ))}
-            </ul>
-          </CardContent>
-        </Card>
+                </TableCell>
+              </TableRow>
+            ))}
+          </TableBody>
+        </TableCard>
       )}
     </>
   )

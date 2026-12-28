@@ -142,30 +142,7 @@ export class AdminService {
       : undefined;
     const [total, players] = await Promise.all([
       this.db.$count(users, where),
-      this.db
-        .select({
-          id: users.id,
-          handle: users.handle,
-          displayName: users.displayName,
-          avatarUrl: users.avatarUrl,
-          email: users.email,
-          role: users.role,
-          isPublic: users.isPublic,
-          joinedAt: users.createdAt,
-          suspendedAt: users.suspendedAt,
-          hasPassword: isNotNull(users.passwordHash).mapWith(Boolean),
-          hasDiscord: sql<boolean>`exists (
-            select 1 from ${identities} where ${identities.userId} = ${users.id}
-          )`,
-          battles: sql<number>`(
-            select count(*)::int from ${battles} where ${battles.userId} = ${users.id}
-          )`,
-          lastActiveAt: sql<string | null>`(
-            select to_char(max(${sessions.lastActiveAt}) at time zone 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS"Z"')
-            from ${sessions} where ${sessions.userId} = ${users.id}
-          )`,
-        })
-        .from(users)
+      this.accounts()
         .where(where)
         .orderBy(desc(users.createdAt), users.id)
         .limit(PAGE_SIZE)
@@ -174,14 +151,18 @@ export class AdminService {
     return { total, pageSize: PAGE_SIZE, players };
   }
 
-  /** More about one account, for when something seems wrong with it. */
-  async player(id: string) {
-    const player = await this.users.findById(id);
-    if (!player) {
+  /** Everything about one account, for when something seems wrong with it. */
+  async player(handle: string) {
+    const [account] = await this.accounts().where(
+      eq(users.handle, handle.toLowerCase()),
+    );
+    if (!account) {
       throw new NotFoundException('No such player');
     }
+    const { id } = account;
     const now = new Date();
-    const [browsers, apps, [key], activity] = await Promise.all([
+    const [player, browsers, apps, [key], activity] = await Promise.all([
+      this.users.findById(id),
       this.db.$count(
         sessions,
         and(eq(sessions.userId, id), gt(sessions.expiresAt, now)),
@@ -203,7 +184,14 @@ export class AdminService {
         .where(eq(apiKeys.userId, id)),
       this.audit.list(id),
     ]);
-    return { bio: player.bio, browsers, apps, key: key ?? null, activity };
+    return {
+      account,
+      bio: player?.bio ?? null,
+      browsers,
+      apps,
+      key: key ?? null,
+      activity,
+    };
   }
 
   imports(onlyFailed: boolean) {
@@ -299,6 +287,33 @@ export class AdminService {
     const { handle } = await this.manage(admin, id);
     await this.users.remove(id);
     await this.audit.record('player-deleted', admin.id, { player: handle });
+  }
+
+  private accounts() {
+    return this.db
+      .select({
+        id: users.id,
+        handle: users.handle,
+        displayName: users.displayName,
+        avatarUrl: users.avatarUrl,
+        email: users.email,
+        role: users.role,
+        isPublic: users.isPublic,
+        joinedAt: users.createdAt,
+        suspendedAt: users.suspendedAt,
+        hasPassword: isNotNull(users.passwordHash).mapWith(Boolean),
+        hasDiscord: sql<boolean>`exists (
+          select 1 from ${identities} where ${identities.userId} = ${users.id}
+        )`,
+        battles: sql<number>`(
+          select count(*)::int from ${battles} where ${battles.userId} = ${users.id}
+        )`,
+        lastActiveAt: sql<string | null>`(
+          select to_char(max(${sessions.lastActiveAt}) at time zone 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS"Z"')
+          from ${sessions} where ${sessions.userId} = ${users.id}
+        )`,
+      })
+      .from(users);
   }
 
   private async endLogins(id: string): Promise<void> {

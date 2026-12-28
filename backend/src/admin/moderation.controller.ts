@@ -102,6 +102,11 @@ export class ModerationController {
     return this.moderation.listReports(open);
   }
 
+  @Get('reports/:id')
+  report(@Param('id', ParseUUIDPipe) id: string) {
+    return this.moderation.findReport(id);
+  }
+
   @Put('reports/:id/outcome')
   @HttpCode(204)
   close(

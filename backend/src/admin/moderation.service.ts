@@ -115,6 +115,10 @@ export class ModerationService {
     return this.reports.list(open);
   }
 
+  findReport(id: string) {
+    return this.reports.find(id);
+  }
+
   async settleReport(admin: User, id: string, outcome: string | null) {
     await this.reports.settle(id, outcome);
     await this.audit.record(

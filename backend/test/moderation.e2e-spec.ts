@@ -46,7 +46,7 @@ describe('Running the site (e2e)', () => {
     const id = ids.writer;
     const routes = [
       ['get', 'daily'],
-      ['get', `players/${id}`],
+      ['get', 'players/writer'],
       ['delete', `players/${id}/sessions`],
       ['delete', `players/${id}/profile`],
       ['get', 'battles'],
@@ -56,6 +56,7 @@ describe('Running the site (e2e)', () => {
       ['put', 'hidden'],
       ['delete', 'hidden'],
       ['get', 'reports'],
+      ['get', `reports/${id}`],
       ['put', `reports/${id}/outcome`],
       ['delete', `reports/${id}/outcome`],
       ['patch', 'site'],
@@ -91,8 +92,19 @@ describe('Running the site (e2e)', () => {
 
   it('shows more about an account, and logs it out everywhere', async () => {
     const player = `admin/players/${ids.writer}`;
-    const { body } = await as('boss', 'get', player).expect(200);
+    const { body } = await as('boss', 'get', 'admin/players/Writer').expect(
+      200,
+    );
     expect(body).toMatchObject({ bio: null, browsers: 1, apps: 0 });
+    // The same as in the list of accounts.
+    const { body: list } = await as(
+      'boss',
+      'get',
+      'admin/players?search=writer',
+    ).expect(200);
+    expect(body.account).toEqual(list.players[0]);
+    expect(body.account.id).toBe(ids.writer);
+    await as('boss', 'get', 'admin/players/nobody').expect(404);
     expect(body.key).toEqual({
       createdAt: expect.any(String),
       lastUsedAt: expect.any(String),
@@ -212,6 +224,10 @@ describe('Running the site (e2e)', () => {
     const count = async () =>
       (await as('boss', 'get', 'admin/overview')).body.openReports;
     expect(await count()).toBe(2);
+
+    const one = await as('boss', 'get', `admin/reports/${open[1].id}`);
+    expect(one.body).toEqual(open[1]);
+    await as('boss', 'get', `admin/reports/${ids.boss}`).expect(404);
 
     const outcome = `admin/reports/${open[1].id}/outcome`;
     await as('boss', 'put', outcome).send({ outcome: '' }).expect(400);

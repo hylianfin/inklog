@@ -81,16 +81,16 @@ Suspending someone logs them out, stops them from logging in and uploading, and 
 
 Under `v1/admin`:
 
-| Path                     | What it does                                                                                                                                                                                               |
-| ------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `overview`, `daily`      | The site in numbers, and what was added on each of the last 30 days                                                                                                                                        |
-| `players`, `players/:id` | Every account, and more about one. `PUT` or `DELETE players/:id/suspension`, `DELETE players/:id/sessions` (log out everywhere), `players/:id/profile` (reset the name, bio and picture) and `players/:id` |
-| `battles`                | Public battles, `?written=true` for those with a note, link or tags. `DELETE battles/:id/note` or `battles/:id`                                                                                            |
-| `hidden`                 | Players who aren't on InkLog and asked not to be found. `PUT` or `DELETE` with their `name` and `number`                                                                                                   |
-| `reports`                | What visitors reported. `PUT reports/:id/outcome` closes one, `DELETE` opens it again. Closed ones are deleted after a year                                                                                |
-| `imports`, `log`         | Everyone's imports and the audit log                                                                                                                                                                       |
-| `announcements`          | News for the front page. `POST` adds one, `PUT` or `DELETE announcements/:id` changes or removes it                                                                                                        |
-| `PATCH site`             | Change the message for everyone, or pause sign-ups or uploads                                                                                                                                              |
+| Path                         | What it does                                                                                                                                                                                                     |
+| ---------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `overview`, `daily`          | The site in numbers, and what was added on each of the last 30 days                                                                                                                                              |
+| `players`, `players/:handle` | Every account, and everything about one. `PUT` or `DELETE players/:id/suspension`, `DELETE players/:id/sessions` (log out everywhere), `players/:id/profile` (reset the name, bio and picture) and `players/:id` |
+| `battles`                    | Public battles, `?written=true` for those with a note, link or tags. `DELETE battles/:id/note` or `battles/:id`                                                                                                  |
+| `hidden`                     | Players who aren't on InkLog and asked not to be found. `PUT` or `DELETE` with their `name` and `number`                                                                                                         |
+| `reports`                    | What visitors reported, and `reports/:id` for one. `PUT reports/:id/outcome` closes one, `DELETE` opens it again. Closed ones are deleted after a year                                                           |
+| `imports`, `log`             | Everyone's imports and the audit log                                                                                                                                                                             |
+| `announcements`              | News for the front page. `POST` adds one, `PUT` or `DELETE announcements/:id` changes or removes it                                                                                                              |
+| `PATCH site`                 | Change the message for everyone, or pause sign-ups or uploads                                                                                                                                                    |
 
 ### Security
 

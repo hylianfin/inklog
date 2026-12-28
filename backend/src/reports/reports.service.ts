@@ -29,6 +29,30 @@ export class ReportsService {
   }
 
   list(open: boolean) {
+    return this.all()
+      .where(open ? isNull(reports.closedAt) : isNotNull(reports.closedAt))
+      .orderBy(desc(open ? reports.createdAt : reports.closedAt), reports.id)
+      .limit(LISTED);
+  }
+
+  async find(id: string) {
+    const [report] = await this.all().where(eq(reports.id, id));
+    return report ?? this.missing();
+  }
+
+  /** Closes a report with what was decided, or opens it again with null. */
+  async settle(id: string, outcome: string | null): Promise<void> {
+    const changed = await this.db
+      .update(reports)
+      .set({ outcome, closedAt: outcome === null ? null : new Date() })
+      .where(eq(reports.id, id))
+      .returning({ id: reports.id });
+    if (changed.length === 0) {
+      this.missing();
+    }
+  }
+
+  private all() {
     return this.db
       .select({
         id: reports.id,
@@ -43,21 +67,10 @@ export class ReportsService {
         outcome: reports.outcome,
       })
       .from(reports)
-      .leftJoin(users, eq(users.id, reports.userId))
-      .where(open ? isNull(reports.closedAt) : isNotNull(reports.closedAt))
-      .orderBy(desc(open ? reports.createdAt : reports.closedAt), reports.id)
-      .limit(LISTED);
+      .leftJoin(users, eq(users.id, reports.userId));
   }
 
-  /** Closes a report with what was decided, or opens it again with null. */
-  async settle(id: string, outcome: string | null): Promise<void> {
-    const changed = await this.db
-      .update(reports)
-      .set({ outcome, closedAt: outcome === null ? null : new Date() })
-      .where(eq(reports.id, id))
-      .returning({ id: reports.id });
-    if (changed.length === 0) {
-      throw new NotFoundException('No such report');
-    }
+  private missing(): never {
+    throw new NotFoundException('No such report');
   }
 }

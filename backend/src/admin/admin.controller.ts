@@ -45,9 +45,10 @@ export class AdminController {
     return this.admin.players(search, page);
   }
 
-  @Get('players/:id')
-  player(@Param('id', ParseUUIDPipe) id: string) {
-    return this.admin.player(id);
+  /** By handle, so that the admin pages have readable addresses. */
+  @Get('players/:handle')
+  player(@Param('handle') handle: string) {
+    return this.admin.player(handle);
   }
 
   @Get('imports')

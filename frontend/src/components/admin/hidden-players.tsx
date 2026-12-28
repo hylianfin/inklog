@@ -2,15 +2,24 @@
 
 import { toast } from "sonner"
 
+import { mainCell, TableCard } from "@/components/admin/list-parts"
+import { EmptyCard } from "@/components/empty-card"
 import { Form, FormFailure, TextField } from "@/components/form-fields"
 import { FailedCard, Loading } from "@/components/page-states"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardTitle } from "@/components/ui/card"
+import {
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table"
 import { useApi } from "@/hooks/use-api"
 import { useForm } from "@/hooks/use-form"
 import { useRequest } from "@/hooks/use-request"
 import { type HiddenPlayer, setHidden } from "@/lib/api"
-import { onDay } from "@/lib/dates"
+import { dayName } from "@/lib/dates"
 import { check, required } from "@/lib/validation"
 
 /** Players without an account who asked not to be found. */
@@ -37,10 +46,9 @@ export function HiddenPlayers() {
         <CardContent>
           <CardTitle>Hide a player</CardTitle>
           <p className="mt-1 max-w-190 text-muted-foreground">
-            For people who aren’t on Inklog and ask to be removed. They can’t be
-            found anymore, and their page is gone, also when someone uploads new
-            battles with them. Whoever uploaded a battle still sees their name
-            in it.
+            They can’t be found anymore, and their page is gone, also when
+            someone uploads new battles with them. Whoever uploaded a battle
+            still sees their name in it.
           </p>
           <Form
             // Starts over with empty fields after each new one.
@@ -84,42 +92,54 @@ export function HiddenPlayers() {
         ) : (
           <Loading className="h-32" />
         )
+      ) : data.length === 0 ? (
+        <EmptyCard
+          title="Nobody is hidden"
+          description="Players you hide show up here, so you can undo it."
+        />
       ) : (
-        data.length > 0 && (
-          <Card className="py-1.5 [--card-spacing:--spacing(4)] md:py-2">
-            <CardContent>
-              <ul>
-                {data.map(({ name, number, createdAt }) => (
-                  <li
-                    key={`${name}#${number}`}
-                    className="flex flex-wrap items-center gap-x-4 gap-y-2 py-3.5 not-first:border-t"
-                  >
-                    <p className="min-w-0 flex-[1_1_200px]">
-                      <span className="font-bold">{name}</span>
-                      <span className="text-muted-foreground">#{number}</span>
-                    </p>
-                    <p className="flex-[1_1_160px] text-sm text-muted-foreground">
-                      Hidden {onDay(createdAt)}
-                    </p>
-                    <Button
-                      variant="outline"
-                      disabled={showing}
-                      aria-label={`Show ${name}#${number} again`}
-                      onClick={() =>
-                        run(async () => {
-                          await setHidden({ name, number, hidden: false })
-                          await mutate()
+        <TableCard label="Hidden players">
+          <TableHeader>
+            <TableRow>
+              <TableHead>Player</TableHead>
+              <TableHead className="hidden sm:table-cell">Hidden</TableHead>
+              <TableHead>
+                <span className="sr-only">Actions</span>
+              </TableHead>
+            </TableRow>
+          </TableHeader>
+          <TableBody>
+            {data.map(({ name, number, createdAt }) => (
+              <TableRow key={`${name}#${number}`}>
+                <TableCell className={`${mainCell} truncate`}>
+                  <span className="font-bold">{name}</span>
+                  <span className="text-muted-foreground">#{number}</span>
+                </TableCell>
+                <TableCell className="hidden sm:table-cell">
+                  {dayName(createdAt)}
+                </TableCell>
+                <TableCell className="py-2">
+                  <Button
+                    variant="outline"
+                    disabled={showing}
+                    aria-label={`Show ${name}#${number} again`}
+                    onClick={() =>
+                      run(async () => {
+                        await setHidden({ name, number, hidden: false })
+                        await mutate()
+                        toast.success(`${name}#${number} can be found again`, {
+                          id: "hidden",
                         })
-                      }
-                    >
-                      Show again
-                    </Button>
-                  </li>
-                ))}
-              </ul>
-            </CardContent>
-          </Card>
-        )
+                      })
+                    }
+                  >
+                    Show again
+                  </Button>
+                </TableCell>
+              </TableRow>
+            ))}
+          </TableBody>
+        </TableCard>
       )}
     </>
   )

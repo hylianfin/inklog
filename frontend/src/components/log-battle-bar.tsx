@@ -15,7 +15,7 @@ export function LogBattleBar() {
 
 function Bar({ pathname }: { pathname: string }) {
   // These pages have buttons of their own, which the bar would cover.
-  if (["/battles/new", "/settings", "/admin"].includes(pathname)) return null
+  if (["/battles/new", "/settings"].includes(pathname)) return null
 
   return (
     <div className="fixed inset-x-0 bottom-0 z-40 border-t bg-card px-4 pt-3 pb-[max(1.25rem,env(safe-area-inset-bottom))] md:hidden">

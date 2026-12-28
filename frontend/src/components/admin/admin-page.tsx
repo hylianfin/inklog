@@ -1,81 +1,55 @@
-"use client"
-
 import * as React from "react"
+import Link from "next/link"
+import { ChevronLeftIcon } from "lucide-react"
 
-import { Accounts } from "@/components/admin/accounts"
-import { AllImports } from "@/components/admin/all-imports"
-import { Announcements } from "@/components/admin/announcements"
-import { AuditLog } from "@/components/admin/audit-log"
-import { HiddenPlayers } from "@/components/admin/hidden-players"
-import { Overview } from "@/components/admin/overview"
-import { PublicBattles } from "@/components/admin/public-battles"
-import { Reports } from "@/components/admin/reports"
-import { SiteControls } from "@/components/admin/site-controls"
-import { FilterTabs } from "@/components/filters"
-import { NotFoundMessage } from "@/components/not-found-message"
-import { PageMain } from "@/components/page-main"
-import { FailedCard, Loading } from "@/components/page-states"
-import { useApi, useMe } from "@/hooks/use-api"
-import type { AdminOverview } from "@/lib/api"
-import { admin } from "@/lib/nav"
+import { Loading } from "@/components/page-states"
 
-const tabs = [
-  { value: "players", label: "Players", Content: Accounts },
-  { value: "reports", label: "Reports", Content: Reports },
-  { value: "news", label: "Announcements", Content: Announcements },
-  { value: "battles", label: "Battles", Content: PublicBattles },
-  { value: "hidden", label: "Hidden", Content: HiddenPlayers },
-  { value: "imports", label: "Imports", Content: AllImports },
-  { value: "log", label: "Log", Content: AuditLog },
-  { value: "site", label: "Site", Content: SiteControls },
-]
+type Target = { label: string; href: string }
 
-/**
- * To anyone who isn't an admin, this page doesn't exist. That's only what they
- * see: the server decides who gets the data and who may change it.
- */
-export function AdminPage() {
-  const { me, error, retry } = useMe()
-
-  if (me === null || (me && me.role !== "admin")) return <NotFoundMessage />
-
+/** A page of the admin area: its title, one main action, and the content. */
+export function AdminPage({
+  title,
+  description,
+  back,
+  action,
+  children,
+}: {
+  title: string
+  description?: string
+  /** The list this page belongs to. */
+  back?: Target
+  action?: React.ReactNode
+  children: React.ReactNode
+}) {
   return (
-    <PageMain title={admin.label}>
-      {me ? (
-        <Tabs />
-      ) : error ? (
-        <FailedCard error={error} onRetry={retry} />
-      ) : (
-        <Loading />
-      )}
-    </PageMain>
+    <>
+      {back && <BackLink {...back} />}
+      <div className="mb-1 flex flex-wrap items-center justify-between gap-x-6 gap-y-3">
+        <div>
+          <h1 className="text-3xl font-extrabold tracking-[-0.025em]">
+            {title}
+          </h1>
+          {description && (
+            <p className="mt-1 text-balance text-muted-foreground">
+              {description}
+            </p>
+          )}
+        </div>
+        {action}
+      </div>
+      <React.Suspense fallback={<Loading />}>{children}</React.Suspense>
+    </>
   )
 }
 
-function Tabs() {
-  const [tab, setTab] = React.useState("players")
-  const { data } = useApi<AdminOverview>("v1/admin/overview")
-  const { Content } = tabs.find(({ value }) => value === tab) ?? tabs[0]
-
+export function BackLink({ label, href }: Target) {
   return (
-    <>
-      <Overview />
-      {/* Scrolls sideways on phones. */}
-      <div className="-mx-4 overflow-x-auto px-4 py-1 md:mx-0 md:px-0">
-        <FilterTabs
-          label="Show"
-          options={tabs.map(({ value, label }) => ({
-            value,
-            label:
-              value === "reports" && data?.openReports
-                ? `${label} (${data.openReports})`
-                : label,
-          }))}
-          value={tab}
-          onChange={setTab}
-        />
-      </div>
-      <Content />
-    </>
+    <Link
+      href={href}
+      className="-mb-2 -ml-1 flex w-fit items-center gap-1 py-1 pr-2 font-semibold text-muted-foreground transition-colors hover:text-primary"
+    >
+      <ChevronLeftIcon aria-hidden="true" className="size-4.5" />
+      {label}
+    </Link>
   )
 }

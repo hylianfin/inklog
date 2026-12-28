@@ -1,5 +1,6 @@
 "use client"
 
+import Link from "next/link"
 import { toast } from "sonner"
 
 import { Form, FormFailure, TextField } from "@/components/form-fields"
@@ -56,8 +57,15 @@ export function SiteControls() {
         <CardContent>
           <CardTitle>Message for everyone</CardTitle>
           <p className="mt-1 mb-5 text-muted-foreground">
-            For something urgent, in one line. It’s on top of every page until you
-            remove it. News goes in Announcements.
+            For something urgent, in one line. It’s on top of every page of the
+            site until you remove it. News goes in{" "}
+            <Link
+              href="/admin/announcements"
+              className="font-semibold text-primary underline-offset-4 hover:underline"
+            >
+              Announcements
+            </Link>
+            .
           </p>
           <NoticeForm
             // Starts over with what was saved.
