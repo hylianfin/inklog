@@ -8,7 +8,7 @@
     <a href="LICENSE"><img src="https://img.shields.io/github/license/hylianfin/inklog?color=6a1ee6" alt="License"></a>
     <a href="https://github.com/hylianfin/inklog/issues"><img src="https://img.shields.io/github/issues/hylianfin/inklog?color=6a1ee6" alt="Open issues"></a>
   </p>
-  <p><a href="https://inklog-app.vercel.app"><b>Open Inklog</b></a> · <a href="https://inklog-app.vercel.app/uploaders">Upload automatically</a> · <a href="backend/README.md">API</a> · <a href="desktop/README.md">Desktop app</a></p>
+  <p><a href="https://inklog-app.vercel.app"><b>Open Inklog</b></a> · <a href="https://github.com/hylianfin/inklog/releases/latest">Download for Mac and Windows</a> · <a href="https://inklog-app.vercel.app/uploaders">Upload automatically</a> · <a href="backend/README.md">API</a></p>
   <a href="https://inklog-app.vercel.app"><img src="docs/home.webp" alt="The home page, with the latest public battles" width="100%"></a>
 </div>
 
