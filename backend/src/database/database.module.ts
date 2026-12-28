@@ -15,7 +15,9 @@ import type { Env } from '../config/env.js';
           drizzle,
           connection: {
             connectionString: config.get('DATABASE_URL', { infer: true }),
-            max: 10,
+            // Vercel runs several servers at once, and they share the database's
+            // connections.
+            max: process.env.VERCEL ? 3 : 10,
             ...(ca && { ssl: { ca: readFileSync(ca, 'utf8') } }),
           },
         };

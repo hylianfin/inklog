@@ -7,6 +7,7 @@ import {
   type OnModuleInit,
 } from '@nestjs/common';
 import { InjectDrizzle } from '@nestjs/drizzle';
+import { waitUntil } from '@vercel/functions';
 import { and, desc, eq, inArray, lt } from 'drizzle-orm';
 import {
   battleInputSchema,
@@ -64,7 +65,9 @@ export class ImportsService implements OnModuleInit, OnModuleDestroy {
 
   async startFile(userId: string, file: Buffer): Promise<Import> {
     const job = await this.create(userId, 'file');
-    void this.run(job, () => this.importFile(job, file));
+    // Vercel stops a server that has answered, unless it's told to wait.
+    // Anywhere else this does nothing.
+    waitUntil(this.run(job, () => this.importFile(job, file)));
     return job;
   }
 
@@ -78,6 +81,7 @@ export class ImportsService implements OnModuleInit, OnModuleDestroy {
     this.apiQueue = this.apiQueue.then(() =>
       this.run(job, () => this.importFromApi(job, screenName, token)),
     );
+    waitUntil(this.apiQueue);
     return job;
   }
 

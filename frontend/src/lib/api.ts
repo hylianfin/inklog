@@ -35,7 +35,10 @@ export async function request<T = void>(
   const answer = await response?.json().catch(() => null)
   if (response?.ok) return answer
   const message = [
-    answer?.message ?? "Inklog’s server didn’t answer. Please try again.",
+    answer?.message ??
+      (response?.status === 413
+        ? "That file is too big to upload here."
+        : "Inklog’s server didn’t answer. Please try again."),
   ]
   throw new ApiError(message.flat().join(". "), response?.status ?? 0)
 }
