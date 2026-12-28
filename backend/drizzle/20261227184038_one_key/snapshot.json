@@ -1,0 +1,86 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "090f6283-4ede-4ed6-96c7-f23a84b7fc6a",
+  "prevIds": [
+    "759de101-7f3b-421d-8103-a272b7ca5d8e"
+  ],
+  "footprints": [
+    {
+      "statementType": "drop_column",
+      "statementTarget": [
+        "column",
+        "inklog",
+        "api_keys",
+        "name"
+      ],
+      "writes": [
+        "s|col|inklog.api_keys.name",
+        "n|col|inklog.api_keys.name",
+        "e|col|inklog.api_keys.name"
+      ],
+      "reads": [
+        "n|tbl|inklog.api_keys",
+        "n|sch|inklog"
+      ]
+    },
+    {
+      "statementType": "drop_column",
+      "statementTarget": [
+        "column",
+        "inklog",
+        "api_keys",
+        "hint"
+      ],
+      "writes": [
+        "s|col|inklog.api_keys.hint",
+        "n|col|inklog.api_keys.hint",
+        "e|col|inklog.api_keys.hint"
+      ],
+      "reads": [
+        "n|tbl|inklog.api_keys",
+        "n|sch|inklog"
+      ]
+    },
+    {
+      "statementType": "recreate_index",
+      "statementTarget": [
+        "index",
+        "inklog",
+        "api_keys",
+        "api_keys_user_id_idx"
+      ],
+      "writes": [
+        "s|idx|inklog.api_keys_user_id_idx",
+        "n|idx|inklog.api_keys_user_id_idx",
+        "e|idx|inklog.api_keys_user_id_idx",
+        "n|rel|inklog.api_keys_user_id_idx"
+      ],
+      "reads": [
+        "n|tbl|inklog.api_keys",
+        "n|sch|inklog",
+        "n|col|inklog.api_keys.user_id"
+      ],
+      "sharedWrites": [],
+      "sqlHash": "af4c18c46f032b3f"
+    }
+  ],
+  "deltas": [
+    {
+      "op": "drop",
+      "key": "columns\u0000[\"inklog\",\"api_keys\",\"name\"]"
+    },
+    {
+      "op": "drop",
+      "key": "columns\u0000[\"inklog\",\"api_keys\",\"hint\"]"
+    },
+    {
+      "op": "alter",
+      "key": "indexes\u0000[\"inklog\",\"api_keys_user_id_idx\"]",
+      "set": {
+        "isUnique": true
+      }
+    }
+  ]
+}

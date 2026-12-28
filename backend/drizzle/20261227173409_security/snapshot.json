@@ -1,0 +1,769 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "c221b544-b3ae-45c1-8d84-64d73fefab7b",
+  "prevIds": [
+    "65076a63-ca42-4b00-908d-a872e922607b"
+  ],
+  "footprints": [
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "inklog",
+        "audit_log"
+      ],
+      "writes": [
+        "s|tbl|inklog.audit_log",
+        "n|tbl|inklog.audit_log",
+        "e|tbl|inklog.audit_log",
+        "n|rel|inklog.audit_log",
+        "n|type|inklog.audit_log",
+        "n|rel|inklog.audit_log_pkey"
+      ],
+      "reads": [
+        "n|sch|inklog"
+      ]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "inklog",
+        "refresh_tokens"
+      ],
+      "writes": [
+        "s|tbl|inklog.refresh_tokens",
+        "n|tbl|inklog.refresh_tokens",
+        "e|tbl|inklog.refresh_tokens",
+        "n|rel|inklog.refresh_tokens",
+        "n|type|inklog.refresh_tokens",
+        "n|rel|inklog.refresh_tokens_pkey"
+      ],
+      "reads": [
+        "n|sch|inklog"
+      ]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "inklog",
+        "token_families"
+      ],
+      "writes": [
+        "s|tbl|inklog.token_families",
+        "n|tbl|inklog.token_families",
+        "e|tbl|inklog.token_families",
+        "n|rel|inklog.token_families",
+        "n|type|inklog.token_families",
+        "n|rel|inklog.token_families_pkey"
+      ],
+      "reads": [
+        "n|sch|inklog"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "inklog",
+        "audit_log",
+        "audit_log_user_id_at_idx"
+      ],
+      "writes": [
+        "s|idx|inklog.audit_log_user_id_at_idx",
+        "n|idx|inklog.audit_log_user_id_at_idx",
+        "e|idx|inklog.audit_log_user_id_at_idx",
+        "n|rel|inklog.audit_log_user_id_at_idx"
+      ],
+      "reads": [
+        "n|tbl|inklog.audit_log",
+        "n|sch|inklog",
+        "n|col|inklog.audit_log.user_id",
+        "n|col|inklog.audit_log.at"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "inklog",
+        "audit_log",
+        "audit_log_at_idx"
+      ],
+      "writes": [
+        "s|idx|inklog.audit_log_at_idx",
+        "n|idx|inklog.audit_log_at_idx",
+        "e|idx|inklog.audit_log_at_idx",
+        "n|rel|inklog.audit_log_at_idx"
+      ],
+      "reads": [
+        "n|tbl|inklog.audit_log",
+        "n|sch|inklog",
+        "n|col|inklog.audit_log.at"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "inklog",
+        "refresh_tokens",
+        "refresh_tokens_family_id_idx"
+      ],
+      "writes": [
+        "s|idx|inklog.refresh_tokens_family_id_idx",
+        "n|idx|inklog.refresh_tokens_family_id_idx",
+        "e|idx|inklog.refresh_tokens_family_id_idx",
+        "n|rel|inklog.refresh_tokens_family_id_idx"
+      ],
+      "reads": [
+        "n|tbl|inklog.refresh_tokens",
+        "n|sch|inklog",
+        "n|col|inklog.refresh_tokens.family_id"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "inklog",
+        "token_families",
+        "token_families_user_id_idx"
+      ],
+      "writes": [
+        "s|idx|inklog.token_families_user_id_idx",
+        "n|idx|inklog.token_families_user_id_idx",
+        "e|idx|inklog.token_families_user_id_idx",
+        "n|rel|inklog.token_families_user_id_idx"
+      ],
+      "reads": [
+        "n|tbl|inklog.token_families",
+        "n|sch|inklog",
+        "n|col|inklog.token_families.user_id"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "inklog",
+        "token_families",
+        "token_families_expires_at_idx"
+      ],
+      "writes": [
+        "s|idx|inklog.token_families_expires_at_idx",
+        "n|idx|inklog.token_families_expires_at_idx",
+        "e|idx|inklog.token_families_expires_at_idx",
+        "n|rel|inklog.token_families_expires_at_idx"
+      ],
+      "reads": [
+        "n|tbl|inklog.token_families",
+        "n|sch|inklog",
+        "n|col|inklog.token_families.expires_at"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "inklog",
+        "audit_log"
+      ],
+      "writes": [
+        "s|fk|inklog.audit_log.audit_log_user_id_users_id_fkey",
+        "n|fk|inklog.audit_log.audit_log_user_id_users_id_fkey",
+        "e|fk|inklog.audit_log.audit_log_user_id_users_id_fkey",
+        "n|con|inklog.audit_log.audit_log_user_id_users_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|inklog.audit_log",
+        "n|sch|inklog",
+        "n|tbl|inklog.users",
+        "n|sch|inklog",
+        "n|col|inklog.audit_log.user_id",
+        "n|col|inklog.users.id",
+        "e|uniqueness|inklog.users.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "inklog",
+        "refresh_tokens"
+      ],
+      "writes": [
+        "s|fk|inklog.refresh_tokens.refresh_tokens_family_id_token_families_id_fkey",
+        "n|fk|inklog.refresh_tokens.refresh_tokens_family_id_token_families_id_fkey",
+        "e|fk|inklog.refresh_tokens.refresh_tokens_family_id_token_families_id_fkey",
+        "n|con|inklog.refresh_tokens.refresh_tokens_family_id_token_families_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|inklog.refresh_tokens",
+        "n|sch|inklog",
+        "n|tbl|inklog.token_families",
+        "n|sch|inklog",
+        "n|col|inklog.refresh_tokens.family_id",
+        "n|col|inklog.token_families.id",
+        "e|uniqueness|inklog.token_families.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "inklog",
+        "token_families"
+      ],
+      "writes": [
+        "s|fk|inklog.token_families.token_families_user_id_users_id_fkey",
+        "n|fk|inklog.token_families.token_families_user_id_users_id_fkey",
+        "e|fk|inklog.token_families.token_families_user_id_users_id_fkey",
+        "n|con|inklog.token_families.token_families_user_id_users_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|inklog.token_families",
+        "n|sch|inklog",
+        "n|tbl|inklog.users",
+        "n|sch|inklog",
+        "n|col|inklog.token_families.user_id",
+        "n|col|inklog.users.id",
+        "e|uniqueness|inklog.users.id"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "inklog",
+        "name": "audit_log",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "inklog",
+        "name": "refresh_tokens",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "inklog",
+        "name": "token_families",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "inklog",
+        "table": "audit_log",
+        "name": "id",
+        "type": "bigint",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": {
+          "type": "always",
+          "name": "audit_log_id_seq",
+          "increment": "1",
+          "startWith": "1",
+          "minValue": "1",
+          "maxValue": "9223372036854775807",
+          "cache": 1,
+          "cycle": false
+        },
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "inklog",
+        "table": "audit_log",
+        "name": "at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "inklog",
+        "table": "audit_log",
+        "name": "user_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "inklog",
+        "table": "audit_log",
+        "name": "action",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "inklog",
+        "table": "audit_log",
+        "name": "network",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "inklog",
+        "table": "audit_log",
+        "name": "user_agent",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "inklog",
+        "table": "audit_log",
+        "name": "details",
+        "type": "jsonb",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "inklog",
+        "table": "refresh_tokens",
+        "name": "id",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "inklog",
+        "table": "refresh_tokens",
+        "name": "family_id",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "inklog",
+        "table": "refresh_tokens",
+        "name": "created_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "inklog",
+        "table": "refresh_tokens",
+        "name": "expires_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "inklog",
+        "table": "refresh_tokens",
+        "name": "used_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "inklog",
+        "table": "refresh_tokens",
+        "name": "claims",
+        "type": "jsonb",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "inklog",
+        "table": "token_families",
+        "name": "id",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "inklog",
+        "table": "token_families",
+        "name": "user_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "inklog",
+        "table": "token_families",
+        "name": "expires_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "inklog",
+        "table": "token_families",
+        "name": "revoked",
+        "type": "boolean",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "false",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "inklog",
+        "table": "audit_log",
+        "name": "audit_log_user_id_at_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "user_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "at",
+            "isExpression": false,
+            "asc": false,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "inklog",
+        "table": "audit_log",
+        "name": "audit_log_at_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "at",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "inklog",
+        "table": "refresh_tokens",
+        "name": "refresh_tokens_family_id_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "family_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "inklog",
+        "table": "token_families",
+        "name": "token_families_user_id_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "user_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "inklog",
+        "table": "token_families",
+        "name": "token_families_expires_at_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "expires_at",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "inklog",
+        "table": "audit_log",
+        "name": "audit_log_user_id_users_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "user_id"
+        ],
+        "schemaTo": "inklog",
+        "tableTo": "users",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "CASCADE",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "inklog",
+        "table": "refresh_tokens",
+        "name": "refresh_tokens_family_id_token_families_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "family_id"
+        ],
+        "schemaTo": "inklog",
+        "tableTo": "token_families",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "CASCADE",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "inklog",
+        "table": "token_families",
+        "name": "token_families_user_id_users_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "user_id"
+        ],
+        "schemaTo": "inklog",
+        "tableTo": "users",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "CASCADE",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "inklog",
+        "table": "audit_log",
+        "name": "audit_log_pkey",
+        "columns": [
+          "id"
+        ],
+        "nameExplicit": false,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "inklog",
+        "table": "refresh_tokens",
+        "name": "refresh_tokens_pkey",
+        "columns": [
+          "id"
+        ],
+        "nameExplicit": false,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "inklog",
+        "table": "token_families",
+        "name": "token_families_pkey",
+        "columns": [
+          "id"
+        ],
+        "nameExplicit": false,
+        "entityType": "pks"
+      }
+    }
+  ]
+}

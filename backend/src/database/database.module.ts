@@ -1,0 +1,26 @@
+import { readFileSync } from 'node:fs';
+import { Module } from '@nestjs/common';
+import { ConfigService } from '@nestjs/config';
+import { DrizzleModule } from '@nestjs/drizzle';
+import { drizzle } from 'drizzle-orm/node-postgres';
+import type { Env } from '../config/env.js';
+
+@Module({
+  imports: [
+    DrizzleModule.forRootAsync({
+      inject: [ConfigService],
+      useFactory: (config: ConfigService<Env, true>) => {
+        const ca = config.get('DATABASE_CA_CERT', { infer: true });
+        return {
+          drizzle,
+          connection: {
+            connectionString: config.get('DATABASE_URL', { infer: true }),
+            max: 10,
+            ...(ca && { ssl: { ca: readFileSync(ca, 'utf8') } }),
+          },
+        };
+      },
+    }),
+  ],
+})
+export class DatabaseModule {}

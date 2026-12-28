@@ -1,0 +1,63 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "98bd3bc0-72e1-4ad9-9464-d5ed18a74c1a",
+  "prevIds": [
+    "ae2f189d-ab50-43fb-8bc1-60734a3cbf81"
+  ],
+  "footprints": [
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "inklog",
+        "battle_players",
+        "battle_players_splashtag_idx"
+      ],
+      "writes": [
+        "s|idx|inklog.battle_players_splashtag_idx",
+        "n|idx|inklog.battle_players_splashtag_idx",
+        "e|idx|inklog.battle_players_splashtag_idx",
+        "n|rel|inklog.battle_players_splashtag_idx"
+      ],
+      "reads": [
+        "n|tbl|inklog.battle_players",
+        "n|sch|inklog",
+        "n|col|inklog.battle_players.number"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "inklog",
+        "table": "battle_players",
+        "name": "battle_players_splashtag_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "lower(\"name\") text_pattern_ops",
+            "isExpression": true,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "number",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    }
+  ]
+}

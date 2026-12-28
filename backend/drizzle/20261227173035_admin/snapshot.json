@@ -1,0 +1,81 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "65076a63-ca42-4b00-908d-a872e922607b",
+  "prevIds": [
+    "98bd3bc0-72e1-4ad9-9464-d5ed18a74c1a"
+  ],
+  "footprints": [
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "inklog",
+        "users",
+        "role"
+      ],
+      "writes": [
+        "s|col|inklog.users.role",
+        "n|col|inklog.users.role",
+        "e|col|inklog.users.role"
+      ],
+      "reads": [
+        "n|tbl|inklog.users",
+        "n|sch|inklog"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "inklog",
+        "users",
+        "suspended_at"
+      ],
+      "writes": [
+        "s|col|inklog.users.suspended_at",
+        "n|col|inklog.users.suspended_at",
+        "e|col|inklog.users.suspended_at"
+      ],
+      "reads": [
+        "n|tbl|inklog.users",
+        "n|sch|inklog"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "inklog",
+        "table": "users",
+        "name": "role",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "'player'",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "inklog",
+        "table": "users",
+        "name": "suspended_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    }
+  ]
+}

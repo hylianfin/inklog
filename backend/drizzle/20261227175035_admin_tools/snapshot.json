@@ -1,0 +1,495 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "33b86628-74a6-43ea-a9b2-bb07b96d2561",
+  "prevIds": [
+    "c221b544-b3ae-45c1-8d84-64d73fefab7b"
+  ],
+  "footprints": [
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "inklog",
+        "hidden_players"
+      ],
+      "writes": [
+        "s|tbl|inklog.hidden_players",
+        "n|tbl|inklog.hidden_players",
+        "e|tbl|inklog.hidden_players",
+        "n|rel|inklog.hidden_players",
+        "n|type|inklog.hidden_players",
+        "n|rel|inklog.hidden_players_pkey"
+      ],
+      "reads": [
+        "n|sch|inklog"
+      ]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "inklog",
+        "reports"
+      ],
+      "writes": [
+        "s|tbl|inklog.reports",
+        "n|tbl|inklog.reports",
+        "e|tbl|inklog.reports",
+        "n|rel|inklog.reports",
+        "n|type|inklog.reports",
+        "n|rel|inklog.reports_pkey"
+      ],
+      "reads": [
+        "n|sch|inklog"
+      ]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "inklog",
+        "site_settings"
+      ],
+      "writes": [
+        "s|tbl|inklog.site_settings",
+        "n|tbl|inklog.site_settings",
+        "e|tbl|inklog.site_settings",
+        "n|rel|inklog.site_settings",
+        "n|type|inklog.site_settings",
+        "n|rel|inklog.site_settings_pkey"
+      ],
+      "reads": [
+        "n|sch|inklog"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "inklog",
+        "reports",
+        "reports_created_at_idx"
+      ],
+      "writes": [
+        "s|idx|inklog.reports_created_at_idx",
+        "n|idx|inklog.reports_created_at_idx",
+        "e|idx|inklog.reports_created_at_idx",
+        "n|rel|inklog.reports_created_at_idx"
+      ],
+      "reads": [
+        "n|tbl|inklog.reports",
+        "n|sch|inklog",
+        "n|col|inklog.reports.created_at"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "inklog",
+        "reports"
+      ],
+      "writes": [
+        "s|fk|inklog.reports.reports_user_id_users_id_fkey",
+        "n|fk|inklog.reports.reports_user_id_users_id_fkey",
+        "e|fk|inklog.reports.reports_user_id_users_id_fkey",
+        "n|con|inklog.reports.reports_user_id_users_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|inklog.reports",
+        "n|sch|inklog",
+        "n|tbl|inklog.users",
+        "n|sch|inklog",
+        "n|col|inklog.reports.user_id",
+        "n|col|inklog.users.id",
+        "e|uniqueness|inklog.users.id"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "inklog",
+        "name": "hidden_players",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "inklog",
+        "name": "reports",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "inklog",
+        "name": "site_settings",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "inklog",
+        "table": "hidden_players",
+        "name": "name",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "inklog",
+        "table": "hidden_players",
+        "name": "number",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "inklog",
+        "table": "hidden_players",
+        "name": "created_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "inklog",
+        "table": "reports",
+        "name": "id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "gen_random_uuid()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "inklog",
+        "table": "reports",
+        "name": "reason",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "inklog",
+        "table": "reports",
+        "name": "page",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "inklog",
+        "table": "reports",
+        "name": "message",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "inklog",
+        "table": "reports",
+        "name": "name",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "inklog",
+        "table": "reports",
+        "name": "email",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "inklog",
+        "table": "reports",
+        "name": "user_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "inklog",
+        "table": "reports",
+        "name": "created_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "inklog",
+        "table": "reports",
+        "name": "closed_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "inklog",
+        "table": "reports",
+        "name": "outcome",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "inklog",
+        "table": "site_settings",
+        "name": "id",
+        "type": "smallint",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "1",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "inklog",
+        "table": "site_settings",
+        "name": "notice",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "inklog",
+        "table": "site_settings",
+        "name": "sign_ups_paused",
+        "type": "boolean",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "false",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "inklog",
+        "table": "site_settings",
+        "name": "uploads_paused",
+        "type": "boolean",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "false",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "inklog",
+        "table": "reports",
+        "name": "reports_created_at_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "created_at",
+            "isExpression": false,
+            "asc": false,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "inklog",
+        "table": "reports",
+        "name": "reports_user_id_users_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "user_id"
+        ],
+        "schemaTo": "inklog",
+        "tableTo": "users",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "SET NULL",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "inklog",
+        "table": "hidden_players",
+        "name": "hidden_players_pkey",
+        "columns": [
+          "name",
+          "number"
+        ],
+        "nameExplicit": false,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "inklog",
+        "table": "reports",
+        "name": "reports_pkey",
+        "columns": [
+          "id"
+        ],
+        "nameExplicit": false,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "inklog",
+        "table": "site_settings",
+        "name": "site_settings_pkey",
+        "columns": [
+          "id"
+        ],
+        "nameExplicit": false,
+        "entityType": "pks"
+      }
+    }
+  ]
+}

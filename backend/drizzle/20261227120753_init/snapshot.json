@@ -1,0 +1,2895 @@
+{
+  "type": "base",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "ae2f189d-ab50-43fb-8bc1-60734a3cbf81",
+  "prevIds": [
+    "00000000-0000-0000-0000-000000000000"
+  ],
+  "footprints": [
+    {
+      "statementType": "create_schema",
+      "statementTarget": [
+        "schema",
+        "inklog"
+      ],
+      "writes": [
+        "s|sch|inklog",
+        "n|sch|inklog",
+        "e|sch|inklog"
+      ]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "inklog",
+        "api_keys"
+      ],
+      "writes": [
+        "s|tbl|inklog.api_keys",
+        "n|tbl|inklog.api_keys",
+        "e|tbl|inklog.api_keys",
+        "n|rel|inklog.api_keys",
+        "n|type|inklog.api_keys",
+        "n|rel|inklog.api_keys_pkey",
+        "n|rel|inklog.api_keys_hash_key"
+      ],
+      "reads": [
+        "n|sch|inklog"
+      ]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "inklog",
+        "battle_players"
+      ],
+      "writes": [
+        "s|tbl|inklog.battle_players",
+        "n|tbl|inklog.battle_players",
+        "e|tbl|inklog.battle_players",
+        "n|rel|inklog.battle_players",
+        "n|type|inklog.battle_players",
+        "n|rel|inklog.battle_players_pkey"
+      ],
+      "reads": [
+        "n|sch|inklog"
+      ]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "inklog",
+        "battles"
+      ],
+      "writes": [
+        "s|tbl|inklog.battles",
+        "n|tbl|inklog.battles",
+        "e|tbl|inklog.battles",
+        "n|rel|inklog.battles",
+        "n|type|inklog.battles",
+        "n|rel|inklog.battles_pkey"
+      ],
+      "reads": [
+        "n|sch|inklog"
+      ]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "inklog",
+        "follows"
+      ],
+      "writes": [
+        "s|tbl|inklog.follows",
+        "n|tbl|inklog.follows",
+        "e|tbl|inklog.follows",
+        "n|rel|inklog.follows",
+        "n|type|inklog.follows",
+        "n|rel|inklog.follows_pkey"
+      ],
+      "reads": [
+        "n|sch|inklog"
+      ]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "inklog",
+        "identities"
+      ],
+      "writes": [
+        "s|tbl|inklog.identities",
+        "n|tbl|inklog.identities",
+        "e|tbl|inklog.identities",
+        "n|rel|inklog.identities",
+        "n|type|inklog.identities",
+        "n|rel|inklog.identities_pkey"
+      ],
+      "reads": [
+        "n|sch|inklog"
+      ]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "inklog",
+        "imports"
+      ],
+      "writes": [
+        "s|tbl|inklog.imports",
+        "n|tbl|inklog.imports",
+        "e|tbl|inklog.imports",
+        "n|rel|inklog.imports",
+        "n|type|inklog.imports",
+        "n|rel|inklog.imports_pkey"
+      ],
+      "reads": [
+        "n|sch|inklog"
+      ]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "inklog",
+        "oidc_logins"
+      ],
+      "writes": [
+        "s|tbl|inklog.oidc_logins",
+        "n|tbl|inklog.oidc_logins",
+        "e|tbl|inklog.oidc_logins",
+        "n|rel|inklog.oidc_logins",
+        "n|type|inklog.oidc_logins",
+        "n|rel|inklog.oidc_logins_pkey"
+      ],
+      "reads": [
+        "n|sch|inklog"
+      ]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "inklog",
+        "sessions"
+      ],
+      "writes": [
+        "s|tbl|inklog.sessions",
+        "n|tbl|inklog.sessions",
+        "e|tbl|inklog.sessions",
+        "n|rel|inklog.sessions",
+        "n|type|inklog.sessions",
+        "n|rel|inklog.sessions_pkey"
+      ],
+      "reads": [
+        "n|sch|inklog"
+      ]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "inklog",
+        "team_members"
+      ],
+      "writes": [
+        "s|tbl|inklog.team_members",
+        "n|tbl|inklog.team_members",
+        "e|tbl|inklog.team_members",
+        "n|rel|inklog.team_members",
+        "n|type|inklog.team_members",
+        "n|rel|inklog.team_members_pkey"
+      ],
+      "reads": [
+        "n|sch|inklog"
+      ]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "inklog",
+        "teams"
+      ],
+      "writes": [
+        "s|tbl|inklog.teams",
+        "n|tbl|inklog.teams",
+        "e|tbl|inklog.teams",
+        "n|rel|inklog.teams",
+        "n|type|inklog.teams",
+        "n|rel|inklog.teams_pkey",
+        "n|rel|inklog.teams_invite_code_key"
+      ],
+      "reads": [
+        "n|sch|inklog"
+      ]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "inklog",
+        "users"
+      ],
+      "writes": [
+        "s|tbl|inklog.users",
+        "n|tbl|inklog.users",
+        "e|tbl|inklog.users",
+        "n|rel|inklog.users",
+        "n|type|inklog.users",
+        "n|rel|inklog.users_pkey",
+        "n|rel|inklog.users_handle_key",
+        "n|rel|inklog.users_email_key"
+      ],
+      "reads": [
+        "n|sch|inklog"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "inklog",
+        "api_keys",
+        "api_keys_user_id_idx"
+      ],
+      "writes": [
+        "s|idx|inklog.api_keys_user_id_idx",
+        "n|idx|inklog.api_keys_user_id_idx",
+        "e|idx|inklog.api_keys_user_id_idx",
+        "n|rel|inklog.api_keys_user_id_idx"
+      ],
+      "reads": [
+        "n|tbl|inklog.api_keys",
+        "n|sch|inklog",
+        "n|col|inklog.api_keys.user_id"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "inklog",
+        "battle_players",
+        "battle_players_battle_id_idx"
+      ],
+      "writes": [
+        "s|idx|inklog.battle_players_battle_id_idx",
+        "n|idx|inklog.battle_players_battle_id_idx",
+        "e|idx|inklog.battle_players_battle_id_idx",
+        "n|rel|inklog.battle_players_battle_id_idx"
+      ],
+      "reads": [
+        "n|tbl|inklog.battle_players",
+        "n|sch|inklog",
+        "n|col|inklog.battle_players.battle_id"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "inklog",
+        "battles",
+        "battles_user_id_client_uuid_idx"
+      ],
+      "writes": [
+        "s|idx|inklog.battles_user_id_client_uuid_idx",
+        "n|idx|inklog.battles_user_id_client_uuid_idx",
+        "e|idx|inklog.battles_user_id_client_uuid_idx",
+        "n|rel|inklog.battles_user_id_client_uuid_idx"
+      ],
+      "reads": [
+        "n|tbl|inklog.battles",
+        "n|sch|inklog",
+        "n|col|inklog.battles.user_id",
+        "n|col|inklog.battles.client_uuid"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "inklog",
+        "battles",
+        "battles_user_id_played_at_idx"
+      ],
+      "writes": [
+        "s|idx|inklog.battles_user_id_played_at_idx",
+        "n|idx|inklog.battles_user_id_played_at_idx",
+        "e|idx|inklog.battles_user_id_played_at_idx",
+        "n|rel|inklog.battles_user_id_played_at_idx"
+      ],
+      "reads": [
+        "n|tbl|inklog.battles",
+        "n|sch|inklog",
+        "n|col|inklog.battles.user_id",
+        "n|col|inklog.battles.played_at",
+        "n|col|inklog.battles.id"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "inklog",
+        "battles",
+        "battles_played_at_idx"
+      ],
+      "writes": [
+        "s|idx|inklog.battles_played_at_idx",
+        "n|idx|inklog.battles_played_at_idx",
+        "e|idx|inklog.battles_played_at_idx",
+        "n|rel|inklog.battles_played_at_idx"
+      ],
+      "reads": [
+        "n|tbl|inklog.battles",
+        "n|sch|inklog",
+        "n|col|inklog.battles.played_at"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "inklog",
+        "follows",
+        "follows_followee_id_idx"
+      ],
+      "writes": [
+        "s|idx|inklog.follows_followee_id_idx",
+        "n|idx|inklog.follows_followee_id_idx",
+        "e|idx|inklog.follows_followee_id_idx",
+        "n|rel|inklog.follows_followee_id_idx"
+      ],
+      "reads": [
+        "n|tbl|inklog.follows",
+        "n|sch|inklog",
+        "n|col|inklog.follows.followee_id"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "inklog",
+        "identities",
+        "identities_user_id_idx"
+      ],
+      "writes": [
+        "s|idx|inklog.identities_user_id_idx",
+        "n|idx|inklog.identities_user_id_idx",
+        "e|idx|inklog.identities_user_id_idx",
+        "n|rel|inklog.identities_user_id_idx"
+      ],
+      "reads": [
+        "n|tbl|inklog.identities",
+        "n|sch|inklog",
+        "n|col|inklog.identities.user_id"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "inklog",
+        "imports",
+        "imports_user_id_idx"
+      ],
+      "writes": [
+        "s|idx|inklog.imports_user_id_idx",
+        "n|idx|inklog.imports_user_id_idx",
+        "e|idx|inklog.imports_user_id_idx",
+        "n|rel|inklog.imports_user_id_idx"
+      ],
+      "reads": [
+        "n|tbl|inklog.imports",
+        "n|sch|inklog",
+        "n|col|inklog.imports.user_id",
+        "n|col|inklog.imports.created_at"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "inklog",
+        "imports",
+        "imports_one_active_per_user_idx"
+      ],
+      "writes": [
+        "s|idx|inklog.imports_one_active_per_user_idx",
+        "n|idx|inklog.imports_one_active_per_user_idx",
+        "e|idx|inklog.imports_one_active_per_user_idx",
+        "n|rel|inklog.imports_one_active_per_user_idx"
+      ],
+      "reads": [
+        "n|tbl|inklog.imports",
+        "n|sch|inklog",
+        "n|col|inklog.imports.user_id"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "inklog",
+        "oidc_logins",
+        "oidc_logins_expires_at_idx"
+      ],
+      "writes": [
+        "s|idx|inklog.oidc_logins_expires_at_idx",
+        "n|idx|inklog.oidc_logins_expires_at_idx",
+        "e|idx|inklog.oidc_logins_expires_at_idx",
+        "n|rel|inklog.oidc_logins_expires_at_idx"
+      ],
+      "reads": [
+        "n|tbl|inklog.oidc_logins",
+        "n|sch|inklog",
+        "n|col|inklog.oidc_logins.expires_at"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "inklog",
+        "sessions",
+        "sessions_user_id_idx"
+      ],
+      "writes": [
+        "s|idx|inklog.sessions_user_id_idx",
+        "n|idx|inklog.sessions_user_id_idx",
+        "e|idx|inklog.sessions_user_id_idx",
+        "n|rel|inklog.sessions_user_id_idx"
+      ],
+      "reads": [
+        "n|tbl|inklog.sessions",
+        "n|sch|inklog",
+        "n|col|inklog.sessions.user_id"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "inklog",
+        "sessions",
+        "sessions_expires_at_idx"
+      ],
+      "writes": [
+        "s|idx|inklog.sessions_expires_at_idx",
+        "n|idx|inklog.sessions_expires_at_idx",
+        "e|idx|inklog.sessions_expires_at_idx",
+        "n|rel|inklog.sessions_expires_at_idx"
+      ],
+      "reads": [
+        "n|tbl|inklog.sessions",
+        "n|sch|inklog",
+        "n|col|inklog.sessions.expires_at"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "inklog",
+        "team_members",
+        "team_members_user_id_idx"
+      ],
+      "writes": [
+        "s|idx|inklog.team_members_user_id_idx",
+        "n|idx|inklog.team_members_user_id_idx",
+        "e|idx|inklog.team_members_user_id_idx",
+        "n|rel|inklog.team_members_user_id_idx"
+      ],
+      "reads": [
+        "n|tbl|inklog.team_members",
+        "n|sch|inklog",
+        "n|col|inklog.team_members.user_id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "inklog",
+        "api_keys"
+      ],
+      "writes": [
+        "s|fk|inklog.api_keys.api_keys_user_id_users_id_fkey",
+        "n|fk|inklog.api_keys.api_keys_user_id_users_id_fkey",
+        "e|fk|inklog.api_keys.api_keys_user_id_users_id_fkey",
+        "n|con|inklog.api_keys.api_keys_user_id_users_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|inklog.api_keys",
+        "n|sch|inklog",
+        "n|tbl|inklog.users",
+        "n|sch|inklog",
+        "n|col|inklog.api_keys.user_id",
+        "n|col|inklog.users.id",
+        "e|uniqueness|inklog.users.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "inklog",
+        "battle_players"
+      ],
+      "writes": [
+        "s|fk|inklog.battle_players.battle_players_battle_id_battles_id_fkey",
+        "n|fk|inklog.battle_players.battle_players_battle_id_battles_id_fkey",
+        "e|fk|inklog.battle_players.battle_players_battle_id_battles_id_fkey",
+        "n|con|inklog.battle_players.battle_players_battle_id_battles_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|inklog.battle_players",
+        "n|sch|inklog",
+        "n|tbl|inklog.battles",
+        "n|sch|inklog",
+        "n|col|inklog.battle_players.battle_id",
+        "n|col|inklog.battles.id",
+        "e|uniqueness|inklog.battles.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "inklog",
+        "battles"
+      ],
+      "writes": [
+        "s|fk|inklog.battles.battles_user_id_users_id_fkey",
+        "n|fk|inklog.battles.battles_user_id_users_id_fkey",
+        "e|fk|inklog.battles.battles_user_id_users_id_fkey",
+        "n|con|inklog.battles.battles_user_id_users_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|inklog.battles",
+        "n|sch|inklog",
+        "n|tbl|inklog.users",
+        "n|sch|inklog",
+        "n|col|inklog.battles.user_id",
+        "n|col|inklog.users.id",
+        "e|uniqueness|inklog.users.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "inklog",
+        "follows"
+      ],
+      "writes": [
+        "s|fk|inklog.follows.follows_follower_id_users_id_fkey",
+        "n|fk|inklog.follows.follows_follower_id_users_id_fkey",
+        "e|fk|inklog.follows.follows_follower_id_users_id_fkey",
+        "n|con|inklog.follows.follows_follower_id_users_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|inklog.follows",
+        "n|sch|inklog",
+        "n|tbl|inklog.users",
+        "n|sch|inklog",
+        "n|col|inklog.follows.follower_id",
+        "n|col|inklog.users.id",
+        "e|uniqueness|inklog.users.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "inklog",
+        "follows"
+      ],
+      "writes": [
+        "s|fk|inklog.follows.follows_followee_id_users_id_fkey",
+        "n|fk|inklog.follows.follows_followee_id_users_id_fkey",
+        "e|fk|inklog.follows.follows_followee_id_users_id_fkey",
+        "n|con|inklog.follows.follows_followee_id_users_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|inklog.follows",
+        "n|sch|inklog",
+        "n|tbl|inklog.users",
+        "n|sch|inklog",
+        "n|col|inklog.follows.followee_id",
+        "n|col|inklog.users.id",
+        "e|uniqueness|inklog.users.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "inklog",
+        "identities"
+      ],
+      "writes": [
+        "s|fk|inklog.identities.identities_user_id_users_id_fkey",
+        "n|fk|inklog.identities.identities_user_id_users_id_fkey",
+        "e|fk|inklog.identities.identities_user_id_users_id_fkey",
+        "n|con|inklog.identities.identities_user_id_users_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|inklog.identities",
+        "n|sch|inklog",
+        "n|tbl|inklog.users",
+        "n|sch|inklog",
+        "n|col|inklog.identities.user_id",
+        "n|col|inklog.users.id",
+        "e|uniqueness|inklog.users.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "inklog",
+        "imports"
+      ],
+      "writes": [
+        "s|fk|inklog.imports.imports_user_id_users_id_fkey",
+        "n|fk|inklog.imports.imports_user_id_users_id_fkey",
+        "e|fk|inklog.imports.imports_user_id_users_id_fkey",
+        "n|con|inklog.imports.imports_user_id_users_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|inklog.imports",
+        "n|sch|inklog",
+        "n|tbl|inklog.users",
+        "n|sch|inklog",
+        "n|col|inklog.imports.user_id",
+        "n|col|inklog.users.id",
+        "e|uniqueness|inklog.users.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "inklog",
+        "sessions"
+      ],
+      "writes": [
+        "s|fk|inklog.sessions.sessions_user_id_users_id_fkey",
+        "n|fk|inklog.sessions.sessions_user_id_users_id_fkey",
+        "e|fk|inklog.sessions.sessions_user_id_users_id_fkey",
+        "n|con|inklog.sessions.sessions_user_id_users_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|inklog.sessions",
+        "n|sch|inklog",
+        "n|tbl|inklog.users",
+        "n|sch|inklog",
+        "n|col|inklog.sessions.user_id",
+        "n|col|inklog.users.id",
+        "e|uniqueness|inklog.users.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "inklog",
+        "team_members"
+      ],
+      "writes": [
+        "s|fk|inklog.team_members.team_members_team_id_teams_id_fkey",
+        "n|fk|inklog.team_members.team_members_team_id_teams_id_fkey",
+        "e|fk|inklog.team_members.team_members_team_id_teams_id_fkey",
+        "n|con|inklog.team_members.team_members_team_id_teams_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|inklog.team_members",
+        "n|sch|inklog",
+        "n|tbl|inklog.teams",
+        "n|sch|inklog",
+        "n|col|inklog.team_members.team_id",
+        "n|col|inklog.teams.id",
+        "e|uniqueness|inklog.teams.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "inklog",
+        "team_members"
+      ],
+      "writes": [
+        "s|fk|inklog.team_members.team_members_user_id_users_id_fkey",
+        "n|fk|inklog.team_members.team_members_user_id_users_id_fkey",
+        "e|fk|inklog.team_members.team_members_user_id_users_id_fkey",
+        "n|con|inklog.team_members.team_members_user_id_users_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|inklog.team_members",
+        "n|sch|inklog",
+        "n|tbl|inklog.users",
+        "n|sch|inklog",
+        "n|col|inklog.team_members.user_id",
+        "n|col|inklog.users.id",
+        "e|uniqueness|inklog.users.id"
+      ]
+    }
+  ],
+  "ddl": [
+    {
+      "name": "inklog",
+      "entityType": "schemas"
+    },
+    {
+      "schema": "inklog",
+      "name": "api_keys",
+      "isRlsEnabled": false,
+      "entityType": "tables"
+    },
+    {
+      "schema": "inklog",
+      "name": "battle_players",
+      "isRlsEnabled": false,
+      "entityType": "tables"
+    },
+    {
+      "schema": "inklog",
+      "name": "battles",
+      "isRlsEnabled": false,
+      "entityType": "tables"
+    },
+    {
+      "schema": "inklog",
+      "name": "follows",
+      "isRlsEnabled": false,
+      "entityType": "tables"
+    },
+    {
+      "schema": "inklog",
+      "name": "identities",
+      "isRlsEnabled": false,
+      "entityType": "tables"
+    },
+    {
+      "schema": "inklog",
+      "name": "imports",
+      "isRlsEnabled": false,
+      "entityType": "tables"
+    },
+    {
+      "schema": "inklog",
+      "name": "oidc_logins",
+      "isRlsEnabled": false,
+      "entityType": "tables"
+    },
+    {
+      "schema": "inklog",
+      "name": "sessions",
+      "isRlsEnabled": false,
+      "entityType": "tables"
+    },
+    {
+      "schema": "inklog",
+      "name": "team_members",
+      "isRlsEnabled": false,
+      "entityType": "tables"
+    },
+    {
+      "schema": "inklog",
+      "name": "teams",
+      "isRlsEnabled": false,
+      "entityType": "tables"
+    },
+    {
+      "schema": "inklog",
+      "name": "users",
+      "isRlsEnabled": false,
+      "entityType": "tables"
+    },
+    {
+      "schema": "inklog",
+      "table": "api_keys",
+      "name": "id",
+      "type": "uuid",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": "gen_random_uuid()",
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "inklog",
+      "table": "api_keys",
+      "name": "user_id",
+      "type": "uuid",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "inklog",
+      "table": "api_keys",
+      "name": "name",
+      "type": "text",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "inklog",
+      "table": "api_keys",
+      "name": "hash",
+      "type": "text",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "inklog",
+      "table": "api_keys",
+      "name": "hint",
+      "type": "text",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "inklog",
+      "table": "api_keys",
+      "name": "created_at",
+      "type": "timestamp with time zone",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": "now()",
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "inklog",
+      "table": "api_keys",
+      "name": "last_used_at",
+      "type": "timestamp with time zone",
+      "typeSchema": null,
+      "notNull": false,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "inklog",
+      "table": "battle_players",
+      "name": "id",
+      "type": "bigint",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": {
+        "type": "always",
+        "name": "battle_players_id_seq",
+        "increment": "1",
+        "startWith": "1",
+        "minValue": "1",
+        "maxValue": "9223372036854775807",
+        "cache": 1,
+        "cycle": false
+      },
+      "entityType": "columns"
+    },
+    {
+      "schema": "inklog",
+      "table": "battle_players",
+      "name": "battle_id",
+      "type": "uuid",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "inklog",
+      "table": "battle_players",
+      "name": "team",
+      "type": "text",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "inklog",
+      "table": "battle_players",
+      "name": "is_me",
+      "type": "boolean",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": "false",
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "inklog",
+      "table": "battle_players",
+      "name": "rank_in_team",
+      "type": "smallint",
+      "typeSchema": null,
+      "notNull": false,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "inklog",
+      "table": "battle_players",
+      "name": "name",
+      "type": "text",
+      "typeSchema": null,
+      "notNull": false,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "inklog",
+      "table": "battle_players",
+      "name": "number",
+      "type": "text",
+      "typeSchema": null,
+      "notNull": false,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "inklog",
+      "table": "battle_players",
+      "name": "splashtag_title",
+      "type": "text",
+      "typeSchema": null,
+      "notNull": false,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "inklog",
+      "table": "battle_players",
+      "name": "weapon",
+      "type": "text",
+      "typeSchema": null,
+      "notNull": false,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "inklog",
+      "table": "battle_players",
+      "name": "kill",
+      "type": "smallint",
+      "typeSchema": null,
+      "notNull": false,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "inklog",
+      "table": "battle_players",
+      "name": "assist",
+      "type": "smallint",
+      "typeSchema": null,
+      "notNull": false,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "inklog",
+      "table": "battle_players",
+      "name": "kill_or_assist",
+      "type": "smallint",
+      "typeSchema": null,
+      "notNull": false,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "inklog",
+      "table": "battle_players",
+      "name": "death",
+      "type": "smallint",
+      "typeSchema": null,
+      "notNull": false,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "inklog",
+      "table": "battle_players",
+      "name": "special",
+      "type": "smallint",
+      "typeSchema": null,
+      "notNull": false,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "inklog",
+      "table": "battle_players",
+      "name": "signal",
+      "type": "smallint",
+      "typeSchema": null,
+      "notNull": false,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "inklog",
+      "table": "battle_players",
+      "name": "inked",
+      "type": "integer",
+      "typeSchema": null,
+      "notNull": false,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "inklog",
+      "table": "battle_players",
+      "name": "disconnected",
+      "type": "boolean",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": "false",
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "inklog",
+      "table": "battle_players",
+      "name": "crown",
+      "type": "text",
+      "typeSchema": null,
+      "notNull": false,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "inklog",
+      "table": "battle_players",
+      "name": "species",
+      "type": "text",
+      "typeSchema": null,
+      "notNull": false,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "inklog",
+      "table": "battle_players",
+      "name": "gears",
+      "type": "jsonb",
+      "typeSchema": null,
+      "notNull": false,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "inklog",
+      "table": "battles",
+      "name": "id",
+      "type": "uuid",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": "gen_random_uuid()",
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "inklog",
+      "table": "battles",
+      "name": "user_id",
+      "type": "uuid",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "inklog",
+      "table": "battles",
+      "name": "client_uuid",
+      "type": "uuid",
+      "typeSchema": null,
+      "notNull": false,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "inklog",
+      "table": "battles",
+      "name": "source",
+      "type": "text",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "inklog",
+      "table": "battles",
+      "name": "lobby",
+      "type": "text",
+      "typeSchema": null,
+      "notNull": false,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "inklog",
+      "table": "battles",
+      "name": "rule",
+      "type": "text",
+      "typeSchema": null,
+      "notNull": false,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "inklog",
+      "table": "battles",
+      "name": "stage",
+      "type": "text",
+      "typeSchema": null,
+      "notNull": false,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "inklog",
+      "table": "battles",
+      "name": "weapon",
+      "type": "text",
+      "typeSchema": null,
+      "notNull": false,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "inklog",
+      "table": "battles",
+      "name": "result",
+      "type": "text",
+      "typeSchema": null,
+      "notNull": false,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "inklog",
+      "table": "battles",
+      "name": "knockout",
+      "type": "boolean",
+      "typeSchema": null,
+      "notNull": false,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "inklog",
+      "table": "battles",
+      "name": "rank_in_team",
+      "type": "smallint",
+      "typeSchema": null,
+      "notNull": false,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "inklog",
+      "table": "battles",
+      "name": "kill",
+      "type": "smallint",
+      "typeSchema": null,
+      "notNull": false,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "inklog",
+      "table": "battles",
+      "name": "assist",
+      "type": "smallint",
+      "typeSchema": null,
+      "notNull": false,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "inklog",
+      "table": "battles",
+      "name": "kill_or_assist",
+      "type": "smallint",
+      "typeSchema": null,
+      "notNull": false,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "inklog",
+      "table": "battles",
+      "name": "death",
+      "type": "smallint",
+      "typeSchema": null,
+      "notNull": false,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "inklog",
+      "table": "battles",
+      "name": "special",
+      "type": "smallint",
+      "typeSchema": null,
+      "notNull": false,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "inklog",
+      "table": "battles",
+      "name": "signal",
+      "type": "smallint",
+      "typeSchema": null,
+      "notNull": false,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "inklog",
+      "table": "battles",
+      "name": "inked",
+      "type": "integer",
+      "typeSchema": null,
+      "notNull": false,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "inklog",
+      "table": "battles",
+      "name": "medals",
+      "type": "text",
+      "typeSchema": null,
+      "notNull": false,
+      "dimensions": 1,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "inklog",
+      "table": "battles",
+      "name": "rank_after",
+      "type": "text",
+      "typeSchema": null,
+      "notNull": false,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "inklog",
+      "table": "battles",
+      "name": "x_power_before",
+      "type": "real",
+      "typeSchema": null,
+      "notNull": false,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "inklog",
+      "table": "battles",
+      "name": "x_power_after",
+      "type": "real",
+      "typeSchema": null,
+      "notNull": false,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "inklog",
+      "table": "battles",
+      "name": "details",
+      "type": "jsonb",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": "'{}'",
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "inklog",
+      "table": "battles",
+      "name": "note",
+      "type": "text",
+      "typeSchema": null,
+      "notNull": false,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "inklog",
+      "table": "battles",
+      "name": "private_note",
+      "type": "text",
+      "typeSchema": null,
+      "notNull": false,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "inklog",
+      "table": "battles",
+      "name": "link_url",
+      "type": "text",
+      "typeSchema": null,
+      "notNull": false,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "inklog",
+      "table": "battles",
+      "name": "agent",
+      "type": "text",
+      "typeSchema": null,
+      "notNull": false,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "inklog",
+      "table": "battles",
+      "name": "agent_version",
+      "type": "text",
+      "typeSchema": null,
+      "notNull": false,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "inklog",
+      "table": "battles",
+      "name": "mood",
+      "type": "smallint",
+      "typeSchema": null,
+      "notNull": false,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "inklog",
+      "table": "battles",
+      "name": "tags",
+      "type": "text",
+      "typeSchema": null,
+      "notNull": false,
+      "dimensions": 1,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "inklog",
+      "table": "battles",
+      "name": "replay_code",
+      "type": "text",
+      "typeSchema": null,
+      "notNull": false,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "inklog",
+      "table": "battles",
+      "name": "party_size",
+      "type": "smallint",
+      "typeSchema": null,
+      "notNull": false,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "inklog",
+      "table": "battles",
+      "name": "played_at",
+      "type": "timestamp with time zone",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "inklog",
+      "table": "battles",
+      "name": "ended_at",
+      "type": "timestamp with time zone",
+      "typeSchema": null,
+      "notNull": false,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "inklog",
+      "table": "battles",
+      "name": "created_at",
+      "type": "timestamp with time zone",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": "now()",
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "inklog",
+      "table": "follows",
+      "name": "follower_id",
+      "type": "uuid",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "inklog",
+      "table": "follows",
+      "name": "followee_id",
+      "type": "uuid",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "inklog",
+      "table": "follows",
+      "name": "created_at",
+      "type": "timestamp with time zone",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": "now()",
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "inklog",
+      "table": "identities",
+      "name": "provider",
+      "type": "text",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "inklog",
+      "table": "identities",
+      "name": "subject",
+      "type": "text",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "inklog",
+      "table": "identities",
+      "name": "user_id",
+      "type": "uuid",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "inklog",
+      "table": "identities",
+      "name": "created_at",
+      "type": "timestamp with time zone",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": "now()",
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "inklog",
+      "table": "imports",
+      "name": "id",
+      "type": "uuid",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": "gen_random_uuid()",
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "inklog",
+      "table": "imports",
+      "name": "user_id",
+      "type": "uuid",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "inklog",
+      "table": "imports",
+      "name": "source",
+      "type": "text",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "inklog",
+      "table": "imports",
+      "name": "status",
+      "type": "text",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": "'queued'",
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "inklog",
+      "table": "imports",
+      "name": "imported",
+      "type": "integer",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": "0",
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "inklog",
+      "table": "imports",
+      "name": "skipped",
+      "type": "integer",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": "0",
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "inklog",
+      "table": "imports",
+      "name": "invalid",
+      "type": "integer",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": "0",
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "inklog",
+      "table": "imports",
+      "name": "error",
+      "type": "text",
+      "typeSchema": null,
+      "notNull": false,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "inklog",
+      "table": "imports",
+      "name": "created_at",
+      "type": "timestamp with time zone",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": "now()",
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "inklog",
+      "table": "imports",
+      "name": "updated_at",
+      "type": "timestamp with time zone",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": "now()",
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "inklog",
+      "table": "oidc_logins",
+      "name": "state",
+      "type": "text",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "inklog",
+      "table": "oidc_logins",
+      "name": "provider",
+      "type": "text",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "inklog",
+      "table": "oidc_logins",
+      "name": "code_verifier",
+      "type": "text",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "inklog",
+      "table": "oidc_logins",
+      "name": "nonce",
+      "type": "text",
+      "typeSchema": null,
+      "notNull": false,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "inklog",
+      "table": "oidc_logins",
+      "name": "redirect_to",
+      "type": "text",
+      "typeSchema": null,
+      "notNull": false,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "inklog",
+      "table": "oidc_logins",
+      "name": "link_user_id",
+      "type": "text",
+      "typeSchema": null,
+      "notNull": false,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "inklog",
+      "table": "oidc_logins",
+      "name": "link_session_id",
+      "type": "text",
+      "typeSchema": null,
+      "notNull": false,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "inklog",
+      "table": "oidc_logins",
+      "name": "created_at",
+      "type": "timestamp with time zone",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "inklog",
+      "table": "oidc_logins",
+      "name": "expires_at",
+      "type": "timestamp with time zone",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "inklog",
+      "table": "sessions",
+      "name": "id",
+      "type": "text",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "inklog",
+      "table": "sessions",
+      "name": "user_id",
+      "type": "uuid",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "inklog",
+      "table": "sessions",
+      "name": "created_at",
+      "type": "timestamp with time zone",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "inklog",
+      "table": "sessions",
+      "name": "expires_at",
+      "type": "timestamp with time zone",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "inklog",
+      "table": "sessions",
+      "name": "last_active_at",
+      "type": "timestamp with time zone",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "inklog",
+      "table": "sessions",
+      "name": "mfa",
+      "type": "text",
+      "typeSchema": null,
+      "notNull": false,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "inklog",
+      "table": "sessions",
+      "name": "metadata",
+      "type": "jsonb",
+      "typeSchema": null,
+      "notNull": false,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "inklog",
+      "table": "team_members",
+      "name": "team_id",
+      "type": "uuid",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "inklog",
+      "table": "team_members",
+      "name": "user_id",
+      "type": "uuid",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "inklog",
+      "table": "team_members",
+      "name": "role",
+      "type": "text",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "inklog",
+      "table": "team_members",
+      "name": "joined_at",
+      "type": "timestamp with time zone",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": "now()",
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "inklog",
+      "table": "teams",
+      "name": "id",
+      "type": "uuid",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": "gen_random_uuid()",
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "inklog",
+      "table": "teams",
+      "name": "name",
+      "type": "text",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "inklog",
+      "table": "teams",
+      "name": "invite_code",
+      "type": "text",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "inklog",
+      "table": "teams",
+      "name": "created_at",
+      "type": "timestamp with time zone",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": "now()",
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "inklog",
+      "table": "users",
+      "name": "id",
+      "type": "uuid",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": "gen_random_uuid()",
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "inklog",
+      "table": "users",
+      "name": "handle",
+      "type": "text",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "inklog",
+      "table": "users",
+      "name": "display_name",
+      "type": "text",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "inklog",
+      "table": "users",
+      "name": "email",
+      "type": "text",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "inklog",
+      "table": "users",
+      "name": "email_verified",
+      "type": "boolean",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": "false",
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "inklog",
+      "table": "users",
+      "name": "password_hash",
+      "type": "text",
+      "typeSchema": null,
+      "notNull": false,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "inklog",
+      "table": "users",
+      "name": "avatar_url",
+      "type": "text",
+      "typeSchema": null,
+      "notNull": false,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "inklog",
+      "table": "users",
+      "name": "bio",
+      "type": "text",
+      "typeSchema": null,
+      "notNull": false,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "inklog",
+      "table": "users",
+      "name": "is_public",
+      "type": "boolean",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": "true",
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "inklog",
+      "table": "users",
+      "name": "created_at",
+      "type": "timestamp with time zone",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": "now()",
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "inklog",
+      "table": "api_keys",
+      "name": "api_keys_user_id_idx",
+      "nameExplicit": true,
+      "columns": [
+        {
+          "value": "user_id",
+          "isExpression": false,
+          "asc": true,
+          "nullsFirst": false,
+          "opclass": null
+        }
+      ],
+      "isUnique": false,
+      "where": null,
+      "with": "",
+      "method": "btree",
+      "entityType": "indexes"
+    },
+    {
+      "schema": "inklog",
+      "table": "battle_players",
+      "name": "battle_players_battle_id_idx",
+      "nameExplicit": true,
+      "columns": [
+        {
+          "value": "battle_id",
+          "isExpression": false,
+          "asc": true,
+          "nullsFirst": false,
+          "opclass": null
+        }
+      ],
+      "isUnique": false,
+      "where": null,
+      "with": "",
+      "method": "btree",
+      "entityType": "indexes"
+    },
+    {
+      "schema": "inklog",
+      "table": "battles",
+      "name": "battles_user_id_client_uuid_idx",
+      "nameExplicit": true,
+      "columns": [
+        {
+          "value": "user_id",
+          "isExpression": false,
+          "asc": true,
+          "nullsFirst": false,
+          "opclass": null
+        },
+        {
+          "value": "client_uuid",
+          "isExpression": false,
+          "asc": true,
+          "nullsFirst": false,
+          "opclass": null
+        }
+      ],
+      "isUnique": true,
+      "where": null,
+      "with": "",
+      "method": "btree",
+      "entityType": "indexes"
+    },
+    {
+      "schema": "inklog",
+      "table": "battles",
+      "name": "battles_user_id_played_at_idx",
+      "nameExplicit": true,
+      "columns": [
+        {
+          "value": "user_id",
+          "isExpression": false,
+          "asc": true,
+          "nullsFirst": false,
+          "opclass": null
+        },
+        {
+          "value": "played_at",
+          "isExpression": false,
+          "asc": false,
+          "nullsFirst": false,
+          "opclass": null
+        },
+        {
+          "value": "id",
+          "isExpression": false,
+          "asc": false,
+          "nullsFirst": false,
+          "opclass": null
+        }
+      ],
+      "isUnique": false,
+      "where": null,
+      "with": "",
+      "method": "btree",
+      "entityType": "indexes"
+    },
+    {
+      "schema": "inklog",
+      "table": "battles",
+      "name": "battles_played_at_idx",
+      "nameExplicit": true,
+      "columns": [
+        {
+          "value": "played_at",
+          "isExpression": false,
+          "asc": true,
+          "nullsFirst": false,
+          "opclass": null
+        }
+      ],
+      "isUnique": false,
+      "where": null,
+      "with": "",
+      "method": "btree",
+      "entityType": "indexes"
+    },
+    {
+      "schema": "inklog",
+      "table": "follows",
+      "name": "follows_followee_id_idx",
+      "nameExplicit": true,
+      "columns": [
+        {
+          "value": "followee_id",
+          "isExpression": false,
+          "asc": true,
+          "nullsFirst": false,
+          "opclass": null
+        }
+      ],
+      "isUnique": false,
+      "where": null,
+      "with": "",
+      "method": "btree",
+      "entityType": "indexes"
+    },
+    {
+      "schema": "inklog",
+      "table": "identities",
+      "name": "identities_user_id_idx",
+      "nameExplicit": true,
+      "columns": [
+        {
+          "value": "user_id",
+          "isExpression": false,
+          "asc": true,
+          "nullsFirst": false,
+          "opclass": null
+        }
+      ],
+      "isUnique": false,
+      "where": null,
+      "with": "",
+      "method": "btree",
+      "entityType": "indexes"
+    },
+    {
+      "schema": "inklog",
+      "table": "imports",
+      "name": "imports_user_id_idx",
+      "nameExplicit": true,
+      "columns": [
+        {
+          "value": "user_id",
+          "isExpression": false,
+          "asc": true,
+          "nullsFirst": false,
+          "opclass": null
+        },
+        {
+          "value": "created_at",
+          "isExpression": false,
+          "asc": false,
+          "nullsFirst": false,
+          "opclass": null
+        }
+      ],
+      "isUnique": false,
+      "where": null,
+      "with": "",
+      "method": "btree",
+      "entityType": "indexes"
+    },
+    {
+      "schema": "inklog",
+      "table": "imports",
+      "name": "imports_one_active_per_user_idx",
+      "nameExplicit": true,
+      "columns": [
+        {
+          "value": "user_id",
+          "isExpression": false,
+          "asc": true,
+          "nullsFirst": false,
+          "opclass": null
+        }
+      ],
+      "isUnique": true,
+      "where": "\"status\" in ('queued', 'running')",
+      "with": "",
+      "method": "btree",
+      "entityType": "indexes"
+    },
+    {
+      "schema": "inklog",
+      "table": "oidc_logins",
+      "name": "oidc_logins_expires_at_idx",
+      "nameExplicit": true,
+      "columns": [
+        {
+          "value": "expires_at",
+          "isExpression": false,
+          "asc": true,
+          "nullsFirst": false,
+          "opclass": null
+        }
+      ],
+      "isUnique": false,
+      "where": null,
+      "with": "",
+      "method": "btree",
+      "entityType": "indexes"
+    },
+    {
+      "schema": "inklog",
+      "table": "sessions",
+      "name": "sessions_user_id_idx",
+      "nameExplicit": true,
+      "columns": [
+        {
+          "value": "user_id",
+          "isExpression": false,
+          "asc": true,
+          "nullsFirst": false,
+          "opclass": null
+        }
+      ],
+      "isUnique": false,
+      "where": null,
+      "with": "",
+      "method": "btree",
+      "entityType": "indexes"
+    },
+    {
+      "schema": "inklog",
+      "table": "sessions",
+      "name": "sessions_expires_at_idx",
+      "nameExplicit": true,
+      "columns": [
+        {
+          "value": "expires_at",
+          "isExpression": false,
+          "asc": true,
+          "nullsFirst": false,
+          "opclass": null
+        }
+      ],
+      "isUnique": false,
+      "where": null,
+      "with": "",
+      "method": "btree",
+      "entityType": "indexes"
+    },
+    {
+      "schema": "inklog",
+      "table": "team_members",
+      "name": "team_members_user_id_idx",
+      "nameExplicit": true,
+      "columns": [
+        {
+          "value": "user_id",
+          "isExpression": false,
+          "asc": true,
+          "nullsFirst": false,
+          "opclass": null
+        }
+      ],
+      "isUnique": false,
+      "where": null,
+      "with": "",
+      "method": "btree",
+      "entityType": "indexes"
+    },
+    {
+      "schema": "inklog",
+      "table": "api_keys",
+      "name": "api_keys_user_id_users_id_fkey",
+      "nameExplicit": false,
+      "columns": [
+        "user_id"
+      ],
+      "schemaTo": "inklog",
+      "tableTo": "users",
+      "columnsTo": [
+        "id"
+      ],
+      "onUpdate": "NO ACTION",
+      "onDelete": "CASCADE",
+      "entityType": "fks"
+    },
+    {
+      "schema": "inklog",
+      "table": "battle_players",
+      "name": "battle_players_battle_id_battles_id_fkey",
+      "nameExplicit": false,
+      "columns": [
+        "battle_id"
+      ],
+      "schemaTo": "inklog",
+      "tableTo": "battles",
+      "columnsTo": [
+        "id"
+      ],
+      "onUpdate": "NO ACTION",
+      "onDelete": "CASCADE",
+      "entityType": "fks"
+    },
+    {
+      "schema": "inklog",
+      "table": "battles",
+      "name": "battles_user_id_users_id_fkey",
+      "nameExplicit": false,
+      "columns": [
+        "user_id"
+      ],
+      "schemaTo": "inklog",
+      "tableTo": "users",
+      "columnsTo": [
+        "id"
+      ],
+      "onUpdate": "NO ACTION",
+      "onDelete": "CASCADE",
+      "entityType": "fks"
+    },
+    {
+      "schema": "inklog",
+      "table": "follows",
+      "name": "follows_follower_id_users_id_fkey",
+      "nameExplicit": false,
+      "columns": [
+        "follower_id"
+      ],
+      "schemaTo": "inklog",
+      "tableTo": "users",
+      "columnsTo": [
+        "id"
+      ],
+      "onUpdate": "NO ACTION",
+      "onDelete": "CASCADE",
+      "entityType": "fks"
+    },
+    {
+      "schema": "inklog",
+      "table": "follows",
+      "name": "follows_followee_id_users_id_fkey",
+      "nameExplicit": false,
+      "columns": [
+        "followee_id"
+      ],
+      "schemaTo": "inklog",
+      "tableTo": "users",
+      "columnsTo": [
+        "id"
+      ],
+      "onUpdate": "NO ACTION",
+      "onDelete": "CASCADE",
+      "entityType": "fks"
+    },
+    {
+      "schema": "inklog",
+      "table": "identities",
+      "name": "identities_user_id_users_id_fkey",
+      "nameExplicit": false,
+      "columns": [
+        "user_id"
+      ],
+      "schemaTo": "inklog",
+      "tableTo": "users",
+      "columnsTo": [
+        "id"
+      ],
+      "onUpdate": "NO ACTION",
+      "onDelete": "CASCADE",
+      "entityType": "fks"
+    },
+    {
+      "schema": "inklog",
+      "table": "imports",
+      "name": "imports_user_id_users_id_fkey",
+      "nameExplicit": false,
+      "columns": [
+        "user_id"
+      ],
+      "schemaTo": "inklog",
+      "tableTo": "users",
+      "columnsTo": [
+        "id"
+      ],
+      "onUpdate": "NO ACTION",
+      "onDelete": "CASCADE",
+      "entityType": "fks"
+    },
+    {
+      "schema": "inklog",
+      "table": "sessions",
+      "name": "sessions_user_id_users_id_fkey",
+      "nameExplicit": false,
+      "columns": [
+        "user_id"
+      ],
+      "schemaTo": "inklog",
+      "tableTo": "users",
+      "columnsTo": [
+        "id"
+      ],
+      "onUpdate": "NO ACTION",
+      "onDelete": "CASCADE",
+      "entityType": "fks"
+    },
+    {
+      "schema": "inklog",
+      "table": "team_members",
+      "name": "team_members_team_id_teams_id_fkey",
+      "nameExplicit": false,
+      "columns": [
+        "team_id"
+      ],
+      "schemaTo": "inklog",
+      "tableTo": "teams",
+      "columnsTo": [
+        "id"
+      ],
+      "onUpdate": "NO ACTION",
+      "onDelete": "CASCADE",
+      "entityType": "fks"
+    },
+    {
+      "schema": "inklog",
+      "table": "team_members",
+      "name": "team_members_user_id_users_id_fkey",
+      "nameExplicit": false,
+      "columns": [
+        "user_id"
+      ],
+      "schemaTo": "inklog",
+      "tableTo": "users",
+      "columnsTo": [
+        "id"
+      ],
+      "onUpdate": "NO ACTION",
+      "onDelete": "CASCADE",
+      "entityType": "fks"
+    },
+    {
+      "schema": "inklog",
+      "table": "follows",
+      "name": "follows_pkey",
+      "columns": [
+        "follower_id",
+        "followee_id"
+      ],
+      "nameExplicit": false,
+      "entityType": "pks"
+    },
+    {
+      "schema": "inklog",
+      "table": "identities",
+      "name": "identities_pkey",
+      "columns": [
+        "provider",
+        "subject"
+      ],
+      "nameExplicit": false,
+      "entityType": "pks"
+    },
+    {
+      "schema": "inklog",
+      "table": "team_members",
+      "name": "team_members_pkey",
+      "columns": [
+        "team_id",
+        "user_id"
+      ],
+      "nameExplicit": false,
+      "entityType": "pks"
+    },
+    {
+      "schema": "inklog",
+      "table": "api_keys",
+      "name": "api_keys_pkey",
+      "columns": [
+        "id"
+      ],
+      "nameExplicit": false,
+      "entityType": "pks"
+    },
+    {
+      "schema": "inklog",
+      "table": "battle_players",
+      "name": "battle_players_pkey",
+      "columns": [
+        "id"
+      ],
+      "nameExplicit": false,
+      "entityType": "pks"
+    },
+    {
+      "schema": "inklog",
+      "table": "battles",
+      "name": "battles_pkey",
+      "columns": [
+        "id"
+      ],
+      "nameExplicit": false,
+      "entityType": "pks"
+    },
+    {
+      "schema": "inklog",
+      "table": "imports",
+      "name": "imports_pkey",
+      "columns": [
+        "id"
+      ],
+      "nameExplicit": false,
+      "entityType": "pks"
+    },
+    {
+      "schema": "inklog",
+      "table": "oidc_logins",
+      "name": "oidc_logins_pkey",
+      "columns": [
+        "state"
+      ],
+      "nameExplicit": false,
+      "entityType": "pks"
+    },
+    {
+      "schema": "inklog",
+      "table": "sessions",
+      "name": "sessions_pkey",
+      "columns": [
+        "id"
+      ],
+      "nameExplicit": false,
+      "entityType": "pks"
+    },
+    {
+      "schema": "inklog",
+      "table": "teams",
+      "name": "teams_pkey",
+      "columns": [
+        "id"
+      ],
+      "nameExplicit": false,
+      "entityType": "pks"
+    },
+    {
+      "schema": "inklog",
+      "table": "users",
+      "name": "users_pkey",
+      "columns": [
+        "id"
+      ],
+      "nameExplicit": false,
+      "entityType": "pks"
+    },
+    {
+      "schema": "inklog",
+      "table": "api_keys",
+      "name": "api_keys_hash_key",
+      "nameExplicit": false,
+      "columns": [
+        "hash"
+      ],
+      "nullsNotDistinct": false,
+      "entityType": "uniques"
+    },
+    {
+      "schema": "inklog",
+      "table": "teams",
+      "name": "teams_invite_code_key",
+      "nameExplicit": false,
+      "columns": [
+        "invite_code"
+      ],
+      "nullsNotDistinct": false,
+      "entityType": "uniques"
+    },
+    {
+      "schema": "inklog",
+      "table": "users",
+      "name": "users_handle_key",
+      "nameExplicit": false,
+      "columns": [
+        "handle"
+      ],
+      "nullsNotDistinct": false,
+      "entityType": "uniques"
+    },
+    {
+      "schema": "inklog",
+      "table": "users",
+      "name": "users_email_key",
+      "nameExplicit": false,
+      "columns": [
+        "email"
+      ],
+      "nullsNotDistinct": false,
+      "entityType": "uniques"
+    }
+  ]
+}

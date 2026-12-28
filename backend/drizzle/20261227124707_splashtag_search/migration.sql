@@ -1,0 +1,1 @@
+CREATE INDEX "battle_players_splashtag_idx" ON "inklog"."battle_players" (lower("name") text_pattern_ops,"number");
