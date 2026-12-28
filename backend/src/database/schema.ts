@@ -28,26 +28,41 @@ const at = (name: string) =>
 
 // Accounts
 
-export const users = inklog.table('users', {
-  id: uuid('id').primaryKey().defaultRandom(),
-  /** The name in a player's URL. Always lowercase. */
-  handle: text('handle').notNull().unique(),
-  displayName: text('display_name').notNull(),
-  email: text('email').notNull().unique(),
-  emailVerified: boolean('email_verified').notNull().default(false),
-  /** Null for people who only sign in with Discord. */
-  passwordHash: text('password_hash'),
-  avatarUrl: text('avatar_url'),
-  bio: text('bio'),
-  isPublic: boolean('is_public').notNull().default(true),
-  /** Admins are made with `npm run admin:add`, never through the API. */
-  role: text('role', { enum: ['player', 'admin'] })
-    .notNull()
-    .default('player'),
-  /** Set while an admin keeps them out. */
-  suspendedAt: at('suspended_at'),
-  createdAt: at('created_at').notNull().defaultNow(),
-});
+export const users = inklog.table(
+  'users',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    /** The name in a player's URL. Always lowercase. */
+    handle: text('handle').notNull().unique(),
+    displayName: text('display_name').notNull(),
+    email: text('email').notNull().unique(),
+    emailVerified: boolean('email_verified').notNull().default(false),
+    /** Null for people who only sign in with Discord. */
+    passwordHash: text('password_hash'),
+    avatarUrl: text('avatar_url'),
+    bio: text('bio'),
+    isPublic: boolean('is_public').notNull().default(true),
+    /**
+     * The Splashtag they say is theirs, which links them in battles that others
+     * uploaded. Whoever uploaded a battle under it as their own comes first.
+     */
+    splashtagName: text('splashtag_name'),
+    splashtagNumber: text('splashtag_number'),
+    /** Admins are made with `npm run admin:add`, never through the API. */
+    role: text('role', { enum: ['player', 'admin'] })
+      .notNull()
+      .default('player'),
+    /** Set while an admin keeps them out. */
+    suspendedAt: at('suspended_at'),
+    createdAt: at('created_at').notNull().defaultNow(),
+  },
+  (table) => [
+    uniqueIndex('users_splashtag_idx').on(
+      table.splashtagName,
+      table.splashtagNumber,
+    ),
+  ],
+);
 
 const userId = () =>
   uuid('user_id')

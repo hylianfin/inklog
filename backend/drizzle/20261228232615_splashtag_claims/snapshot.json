@@ -1,0 +1,132 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "1826f488-6320-46c5-bf4b-66e35b5be6a2",
+  "prevIds": [
+    "c2a495aa-aad8-42c0-81ce-52e095a85e7e"
+  ],
+  "footprints": [
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "inklog",
+        "users",
+        "splashtag_name"
+      ],
+      "writes": [
+        "s|col|inklog.users.splashtag_name",
+        "n|col|inklog.users.splashtag_name",
+        "e|col|inklog.users.splashtag_name"
+      ],
+      "reads": [
+        "n|tbl|inklog.users",
+        "n|sch|inklog"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "inklog",
+        "users",
+        "splashtag_number"
+      ],
+      "writes": [
+        "s|col|inklog.users.splashtag_number",
+        "n|col|inklog.users.splashtag_number",
+        "e|col|inklog.users.splashtag_number"
+      ],
+      "reads": [
+        "n|tbl|inklog.users",
+        "n|sch|inklog"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "inklog",
+        "users",
+        "users_splashtag_idx"
+      ],
+      "writes": [
+        "s|idx|inklog.users_splashtag_idx",
+        "n|idx|inklog.users_splashtag_idx",
+        "e|idx|inklog.users_splashtag_idx",
+        "n|rel|inklog.users_splashtag_idx"
+      ],
+      "reads": [
+        "n|tbl|inklog.users",
+        "n|sch|inklog",
+        "n|col|inklog.users.splashtag_name",
+        "n|col|inklog.users.splashtag_number"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "inklog",
+        "table": "users",
+        "name": "splashtag_name",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "inklog",
+        "table": "users",
+        "name": "splashtag_number",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "inklog",
+        "table": "users",
+        "name": "users_splashtag_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "splashtag_name",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "splashtag_number",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": true,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    }
+  ]
+}

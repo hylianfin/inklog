@@ -75,6 +75,8 @@ export class UsersRepository {
         | 'displayName'
         | 'bio'
         | 'isPublic'
+        | 'splashtagName'
+        | 'splashtagNumber'
         | 'email'
         | 'emailVerified'
       >
@@ -160,6 +162,11 @@ const toUser = ({
 function toConflict(error: unknown) {
   if (!isUniqueViolation(error)) {
     return error;
+  }
+  if (isUniqueViolation(error, 'users_splashtag_idx')) {
+    return new ConflictException(
+      'Another player already filled in that name in the game. Upload a battle to show it’s you',
+    );
   }
   return isUniqueViolation(error, 'users_email_key')
     ? new ConflictException('That email already has an account')

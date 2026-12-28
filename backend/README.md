@@ -111,8 +111,8 @@ Before going online:
 
 ### Privacy
 
-- On a battle, only its owner sees the names of the other players, their own mood and their private note. Other players who are on InkLog with a public profile come with a link to it.
-- Anyone can look up a Splashtag (a name and its number) and see its totals and latest battles, even if that player never signed up. It doesn't say whose battles they were, or who else was in them. Battles of private profiles and private lobbies don't count.
+- On a battle, only its owner sees the names of the other players, their own mood and their private note. Other players who are on InkLog with a public profile come with a link to it. InkLog knows them from the battles they upload, or else from the name in the game they fill in under Settings, which isn't checked.
+- Anyone can look up a Splashtag (a name and its number) and see its totals and latest battles, even if that player never signed up. Those battles open, and show who uploaded them, but not the names of the others. Battles of private profiles and private lobbies don't count.
 - A player on InkLog with a private profile can't be looked up by their Splashtag. InkLog knows it from the battles they upload.
 - A private profile is open to its owner and to their teammates.
 - The stat.ink token is used once, to check that the battles belong to the person importing them. It isn't stored.

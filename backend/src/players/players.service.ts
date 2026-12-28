@@ -181,6 +181,11 @@ export class PlayersService {
     ]);
     return {
       email: player.email,
+      /** Their name in the game, if they filled it in. */
+      splashtag:
+        player.splashtagName !== null && player.splashtagNumber !== null
+          ? { name: player.splashtagName, number: player.splashtagNumber }
+          : null,
       role: player.role,
       hasPassword: credentials.hasPassword,
       hasDiscord: discord > 0,

@@ -80,6 +80,8 @@ export type Profile = {
 
 export type Me = Profile & {
   email: string
+  /** Their name in the game, if they filled it in. */
+  splashtag: Splashtag | null
   role: "player" | "admin"
   hasPassword: boolean
   hasDiscord: boolean
@@ -328,7 +330,9 @@ export type SeenProfile = Omit<SeenPlayer, "battles"> & {
   weapons: Breakdown[]
   stages: Breakdown[]
   modes: Breakdown[]
-  latest: Omit<Battle, "id">[]
+  latest: Battle[]
+  /** Someone on Inklog who says it's them, but hasn't uploaded a battle. */
+  claimedBy: string | null
 }
 
 /** The one key a player has for uploaders. */
@@ -403,6 +407,7 @@ export const updateProfile = (changes: {
   handle?: string
   bio?: string | null
   isPublic?: boolean
+  splashtag?: Splashtag | null
 }) => request<Profile>("PATCH", "v1/players/me", changes)
 
 export const updateEmail = (input: { email: string; password?: string }) =>

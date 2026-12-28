@@ -22,6 +22,8 @@ import { BattlesService } from '../battles/battles.service.js';
 import type { Database } from '../database/database.js';
 import { follows, users } from '../database/schema.js';
 import { PlayersService } from '../players/players.service.js';
+import { splashtagSchema } from '../splashtags/splashtags.controller.js';
+import { SplashtagsService } from '../splashtags/splashtags.service.js';
 import { displayNameSchema, handleSchema, type User } from '../users/user.js';
 import { UsersRepository } from '../users/users.repository.js';
 
@@ -31,6 +33,7 @@ const updateProfileSchema = z
     displayName: displayNameSchema,
     bio: z.string().trim().max(300).nullable(),
     isPublic: z.boolean(),
+    splashtag: splashtagSchema.nullable(),
   })
   .partial()
   .refine((changes) => Object.keys(changes).length > 0, 'nothing to change');
@@ -50,6 +53,7 @@ export class PlayersController {
     private readonly battles: BattlesService,
     private readonly users: UsersRepository,
     private readonly audit: AuditService,
+    private readonly splashtags: SplashtagsService,
   ) {}
 
   @Authenticate({ optional: true })
@@ -64,9 +68,19 @@ export class PlayersController {
   @Patch('players/me')
   async update(
     @CurrentUser() viewer: User,
-    @Body({ schema: updateProfileSchema }) changes: UpdateProfileDto,
+    @Body({ schema: updateProfileSchema })
+    { splashtag, ...changes }: UpdateProfileDto,
   ) {
-    const user = await this.users.update(viewer.id, changes);
+    if (splashtag) {
+      await this.splashtags.checkClaim(splashtag, viewer.id);
+    }
+    const user = await this.users.update(viewer.id, {
+      ...changes,
+      ...(splashtag !== undefined && {
+        splashtagName: splashtag?.name ?? null,
+        splashtagNumber: splashtag?.number ?? null,
+      }),
+    });
     if (user.isPublic !== viewer.isPublic) {
       await this.audit.record(
         user.isPublic ? 'profile-public' : 'profile-private',

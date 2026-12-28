@@ -14,6 +14,7 @@ import { WeaponsCard } from "@/components/player/weapons-card"
 import { buttonVariants } from "@/components/ui/button"
 import { useApi } from "@/hooks/use-api"
 import { ApiError, type SeenProfile } from "@/lib/api"
+import { battleHref } from "@/lib/battles"
 import { onDay, timeAgo } from "@/lib/dates"
 import { reportHref } from "@/lib/reports"
 
@@ -68,8 +69,23 @@ export function SeenPlayerPage() {
       </ProfileBanner>
 
       <p className="rounded-xl bg-accent px-5 py-4 text-accent-foreground md:px-7">
-        <strong className="font-bold">Not on Inklog yet.</strong> These stats
-        come from battles that other players uploaded, so they only cover part
+        <strong className="font-bold">
+          {player.claimedBy ? (
+            <>
+              On Inklog as{" "}
+              <Link
+                href={`/players/${player.claimedBy}`}
+                className="underline underline-offset-4"
+              >
+                @{player.claimedBy}
+              </Link>
+              , without battles of their own yet.
+            </>
+          ) : (
+            "Not on Inklog yet."
+          )}
+        </strong>{" "}
+        These stats come from battles that other players uploaded, so they only cover part
         of what {player.name} has played.
       </p>
 
@@ -85,11 +101,11 @@ export function SeenPlayerPage() {
           Latest battles
         </h2>
         <BattleGrid>
-          {player.latest.map((battle, index) => (
+          {player.latest.map((battle) => (
             <BattleCard
-              // The server doesn't say which battle it was, or whose.
-              key={`${battle.playedAt}-${index}`}
-              battle={{ ...battle, id: `${battle.playedAt}-${index}` }}
+              key={battle.id}
+              battle={battle}
+              href={battleHref(battle)}
               time={timeAgo(battle.playedAt)}
             />
           ))}

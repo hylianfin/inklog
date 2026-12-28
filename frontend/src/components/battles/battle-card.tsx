@@ -42,7 +42,7 @@ export function BattleCard({
 }: {
   battle: Battle
   player?: PublicBattle["player"]
-  /** Its page. Battles found through someone's Splashtag don't have one. */
+  /** Its page. */
   href?: string
   /** How the time reads, such as "8 min ago" or "20:24". */
   time: string

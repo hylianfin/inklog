@@ -1,4 +1,8 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
+import {
+  ConflictException,
+  Injectable,
+  NotFoundException,
+} from '@nestjs/common';
 import { InjectDrizzle } from '@nestjs/drizzle';
 import { sql, type SQL } from 'drizzle-orm';
 import { scoreSeenFrom } from '../battles/battle-score.js';
@@ -71,6 +75,18 @@ const hidden = (tag: { name: SQL; number: SQL }) => sql`exists (
   where h.name = ${tag.name} and h.number = ${tag.number})`;
 
 /**
+ * The public account that says this Splashtag is theirs, without a battle to
+ * show for it. Nobody, once someone uploaded a battle under it.
+ */
+export const claimant = (tag: { name: SQL; number: SQL }) => sql`
+  inklog.users claimant
+  where claimant.splashtag_name = ${tag.name}
+    and claimant.splashtag_number = ${tag.number}
+    and claimant.is_public and claimant.suspended_at is null
+    and not ${hidden(tag)}
+    and not exists (select 1 from ${owners(tag)})`;
+
+/**
  * Finds players by the name they have in the game, whether or not they're on
  * InkLog, and adds up what InkLog knows about them from everyone's battles.
  */
@@ -128,7 +144,8 @@ export class SplashtagsService {
 
   /**
    * What everyone's battles say about one player. `handle` is set when they're
-   * on InkLog: their own profile knows more than this does.
+   * on InkLog: their own profile knows more than this does. `claimedBy` is the
+   * handle of someone who says it's them, but hasn't uploaded a battle.
    */
   async profile(splashtag: Splashtag) {
     const tag = {
@@ -148,16 +165,18 @@ export class SplashtagsService {
         title: string | null;
         lastSeenAt: string | null;
         isHidden: boolean;
+        claimedBy: string | null;
       }
     >(sql`
       with seen as (${this.seen(tag)})
       select ${totals},
         ${hidden(tag)} as "isHidden",
+        (select claimant.handle from ${claimant(tag)}) as "claimedBy",
         (array_agg(title order by played_at desc) filter (where title is not null))[1] as title,
         ${iso(sql`max(played_at)`)} as "lastSeenAt"
       from seen
     `);
-    const { title, lastSeenAt, isHidden, ...total } = summary[0];
+    const { title, lastSeenAt, isHidden, claimedBy, ...total } = summary[0];
     // Someone who made their profile private isn't to be found this way.
     if (
       total.battles === 0 ||
@@ -178,12 +197,48 @@ export class SplashtagsService {
       title,
       lastSeenAt,
       handle: accounts[0]?.handle ?? null,
+      claimedBy,
       total,
       weapons,
       stages,
       modes,
       latest,
     };
+  }
+
+  /** The Splashtag a player says is theirs, unless it turned out not to be. */
+  async claimedBy(userId: string): Promise<Splashtag | null> {
+    const tag = {
+      name: sql`self.splashtag_name`,
+      number: sql`self.splashtag_number`,
+    };
+    const { rows } = await this.db.execute<Splashtag>(sql`
+      select ${tag.name} as name, ${tag.number} as number
+      from inklog.users self
+      where self.id = ${userId} and ${tag.name} is not null
+        and not ${hidden(tag)}
+        and not exists (select 1 from ${owners(tag)} and owner.id <> self.id)
+    `);
+    return rows[0] ?? null;
+  }
+
+  /** Turns down a Splashtag that someone else has uploaded battles under. */
+  async checkClaim(splashtag: Splashtag, userId: string): Promise<void> {
+    const tag = {
+      name: sql`${splashtag.name}`,
+      number: sql`${splashtag.number}`,
+    };
+    const { rows } = await this.db.execute<{ others: boolean; own: boolean }>(
+      sql`
+        select coalesce(bool_or(owner.id <> ${userId}), false) as others,
+          coalesce(bool_or(owner.id = ${userId}), false) as own
+        from ${owners(tag)}`,
+    );
+    if (rows[0].others && !rows[0].own) {
+      throw new ConflictException(
+        'Another player already uploads battles with that name in the game',
+      );
+    }
   }
 
   /**
@@ -208,6 +263,17 @@ export class SplashtagsService {
       ) account
       where p.battle_id = ${battleId} and not p.is_me
         and not exists (select 1 from ${owners(tag)} and not owner.is_public)
+      union all
+      select p.id::int, claimed.*
+      from inklog.battle_players p
+      join inklog.battles b on b.id = p.battle_id
+      cross join lateral (
+        select claimant.handle, claimant.display_name, claimant.avatar_url
+        from ${claimant(tag)}
+          -- Whoever uploaded the battle is already in it as someone else.
+          and claimant.id <> b.user_id
+      ) claimed
+      where p.battle_id = ${battleId} and not p.is_me
     `);
     return new Map(rows.map(({ playerId, ...account }) => [playerId, account]));
   }
@@ -216,7 +282,7 @@ export class SplashtagsService {
   private seen(tag: { name: SQL; number: SQL }) {
     return sql`
       select distinct on (coalesce(b.client_uuid, b.id))
-        b.played_at, b.lobby, b.rule, b.stage, b.knockout, b.details,
+        b.id, b.played_at, b.lobby, b.rule, b.stage, b.knockout, b.details,
         p.team, p.weapon, p.kill, p.assist, p.death, p.special, p.inked,
         p.splashtag_title as title,
         case
@@ -254,6 +320,7 @@ export class SplashtagsService {
 
   private async latest(tag: { name: SQL; number: SQL }) {
     const { rows } = await this.db.execute<{
+      id: string;
       lobby: string | null;
       rule: string | null;
       stage: string | null;
@@ -270,14 +337,13 @@ export class SplashtagsService {
       playedAt: string;
     }>(sql`
       with seen as (${this.seen(tag)})
-      select lobby, rule, stage, weapon, result, knockout,
+      select id, lobby, rule, stage, weapon, result, knockout,
         kill, assist, death, special, inked, details, team,
         ${iso(sql`played_at`)} as "playedAt"
       from seen
       order by played_at desc
       limit ${LATEST}
     `);
-    // Without the battle's id: whose battle it was stays between its players.
     return rows.map(({ team, details, ...row }) => ({
       ...row,
       // The only game with Splashtags.

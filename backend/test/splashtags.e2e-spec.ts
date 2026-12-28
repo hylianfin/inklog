@@ -194,7 +194,10 @@ describe('Players seen in battles (e2e)', () => {
       'win',
       'win',
     ]);
-    expect(body.latest[0]).not.toHaveProperty('id');
+    // Each one opens, also for visitors.
+    for (const { id } of body.latest) {
+      await app.http().get(`/api/v1/battles/${id}`).expect(200);
+    }
     // Marina's team reached 88 against Kelp's.
     const scores = body.latest.map((battle: any) => battle.details);
     expect(scores).toContainEqual({
@@ -355,6 +358,103 @@ describe('Players seen in battles (e2e)', () => {
     expect(await find('shy')).toEqual([
       expect.objectContaining({ handle: 'hidden' }),
     ]);
+  });
+
+  describe('for someone who signed up but never uploaded', () => {
+    const claim = (handle: string, splashtag: object | null) =>
+      app
+        .http()
+        .patch('/api/v1/players/me')
+        .set('Cookie', cookies[handle])
+        .send({ splashtag });
+    const tag = { name: 'Kelp', number: '4242' };
+    /** Who Kelp#4242 is in the battles of Marina, as she sees them. */
+    const linked = async () => {
+      const get = (path: string) =>
+        app
+          .http()
+          .get(`/api/v1/${path}`)
+          .set('Cookie', cookies.marina)
+          .expect(200);
+      const { body } = await get('players/marina/battles');
+      const found = new Set();
+      for (const { id } of body.battles) {
+        const battle = (await get(`battles/${id}`)).body;
+        for (const player of battle.players) {
+          if (player.name === tag.name && player.number === tag.number) {
+            found.add(player.account?.handle ?? null);
+          }
+        }
+      }
+      return [...found];
+    };
+
+    beforeAll(async () => {
+      cookies.kelp = await app.signUp('kelpie');
+      cookies.other = await app.signUp('other');
+    });
+
+    it('links them once they fill in their name in the game', async () => {
+      expect(await linked()).toEqual([null]);
+      const { body } = await claim('kelp', tag).expect(200);
+      expect(body.splashtag).toEqual(tag);
+      expect(await linked()).toEqual(['kelpie']);
+      expect((await profile('Kelp', '4242')).body).toMatchObject({
+        handle: null,
+        claimedBy: 'kelpie',
+      });
+      const mentions = await app
+        .http()
+        .get('/api/v1/battles/mentions')
+        .set('Cookie', cookies.kelp)
+        .expect(200);
+      expect(mentions.body.names).toEqual([tag]);
+      expect(mentions.body.total).toBeGreaterThan(0);
+      // Only they see what they filled in.
+      const seen = await app.http().get('/api/v1/players/kelpie').expect(200);
+      expect(seen.body).not.toHaveProperty('splashtag');
+    });
+
+    it('keeps others from taking a name', async () => {
+      await claim('other', tag).expect(409);
+      // Pearl uploads battles under this one.
+      await claim('other', { name: 'MC.Princess', number: '2222' }).expect(409);
+      await claim('pearl', { name: 'MC.Princess', number: '2222' }).expect(200);
+      await claim('other', { name: 'Kelp', number: '4/2' }).expect(400);
+    });
+
+    it('follows their privacy, and what they take out again', async () => {
+      const setPublic = (isPublic: boolean) =>
+        app
+          .http()
+          .patch('/api/v1/players/me')
+          .set('Cookie', cookies.kelp)
+          .send({ isPublic })
+          .expect(200);
+      await setPublic(false);
+      expect(await linked()).toEqual([null]);
+      await setPublic(true);
+      expect(await linked()).toEqual(['kelpie']);
+      await claim('kelp', null).expect(200);
+      expect(await linked()).toEqual([null]);
+    });
+
+    it('believes whoever uploads a battle under the name instead', async () => {
+      await claim('kelp', tag).expect(200);
+      await app
+        .upload(
+          await app.apiKey(cookies.other),
+          uploadedBattle({ our_team_players: [me('Kelp', '4242')] }),
+        )
+        .expect(201);
+      expect(await linked()).toEqual(['other']);
+      const mentions = await app
+        .http()
+        .get('/api/v1/battles/mentions')
+        .set('Cookie', cookies.kelp)
+        .expect(200);
+      expect(mentions.body.names).toEqual([]);
+    });
   });
 
   it('says so when it has never seen someone', async () => {

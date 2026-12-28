@@ -14,9 +14,9 @@ const files = `${github}/releases/download/`
 
 /** What to offer while GitHub doesn't answer. */
 const known: DesktopApp = {
-  version: "0.1.0",
-  mac: `${files}desktop-v0.1.0/Inklog_0.1.0_universal.dmg`,
-  windows: `${files}desktop-v0.1.0/Inklog_0.1.0_x64-setup.exe`,
+  version: "0.2.0",
+  mac: `${files}desktop-v0.2.0/Inklog_0.2.0_universal.dmg`,
+  windows: `${files}desktop-v0.2.0/Inklog_0.2.0_x64-setup.exe`,
 }
 
 /** The newest release of the desktop app, looked up about once an hour. */

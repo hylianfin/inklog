@@ -1,5 +1,6 @@
 "use client"
 
+import Link from "next/link"
 import useSWRInfinite from "swr/infinite"
 
 import { BattleCard, BattleGrid } from "@/components/battles/battle-card"
@@ -49,13 +50,16 @@ function MentionList() {
       <Loading />
     )
   }
-  // Without a battle of their own, there's no name in the game to look for.
+  // Without a battle of their own or a name in Settings, there's no name in the game to look for.
   if (first.names.length === 0) {
     return (
       <>
         <p className="rounded-xl bg-accent px-5 py-4 text-accent-foreground md:px-7">
-          Inklog looks for the name you have in the game. It learns that from
-          your own battles, so add one with an uploader or from stat.ink first.
+          Inklog looks for the name you have in the game. Fill it in under{" "}
+          <Link href="/settings#profile" className="font-semibold underline underline-offset-4">
+            Settings
+          </Link>
+          , or add a battle with an uploader or from stat.ink.
         </p>
         <NoBattlesCard />
       </>

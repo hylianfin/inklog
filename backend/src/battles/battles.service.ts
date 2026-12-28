@@ -212,7 +212,7 @@ export class BattlesService {
 
   /**
    * Public battles that others uploaded with this user in them, found by the
-   * names they had in their own. Shown from their side, so a loss for whoever
+   * names they had in their own, or the one they said is theirs. Shown from their side, so a loss for whoever
    * uploaded it can be a win.
    */
   async mentions(
@@ -220,7 +220,7 @@ export class BattlesService {
     { limit, cursor }: { limit: number; cursor?: string },
   ) {
     const [ms, beforeId] = cursor?.split('_') ?? [];
-    const names = await this.db
+    const uploaded = await this.db
       .selectDistinct({
         name: battlePlayers.name,
         number: battlePlayers.number,
@@ -236,6 +236,15 @@ export class BattlesService {
         ),
       )
       .orderBy(battlePlayers.name);
+    const claimed = await this.splashtags.claimedBy(userId);
+    const names =
+      claimed &&
+      !uploaded.some(
+        ({ name, number }) =>
+          name === claimed.name && number === claimed.number,
+      )
+        ? [...uploaded, claimed]
+        : uploaded;
     if (names.length === 0) {
       return { names, total: 0, battles: [], nextCursor: null };
     }

@@ -27,7 +27,7 @@ export default function PrivacyPage() {
           <ul>
             <li>
               <strong>Your account:</strong> your name, handle, email address
-              and bio, and a scrambled form of your password. If you log in with
+              and bio, your name in the game if you fill it in, and a scrambled form of your password. If you log in with
               Discord, also your Discord ID and picture.
             </li>
             <li>
@@ -36,7 +36,8 @@ export default function PrivacyPage() {
             </li>
             <li id="others">
               <strong>The other players in them:</strong> their in-game names,
-              gear and results. Anyone can look them up by in-game name.
+              gear and results. Anyone can look them up by in-game name
+              and open the public battles they were in.
             </li>
             <li>
               <strong>Logins and account changes:</strong> the time, your

@@ -52,6 +52,18 @@ export const replayCode: Check = (value) =>
     ? undefined
     : "Replay codes look like R123-4567-89AB-CDEF."
 
+/** Splits "Kelp#1234". The name itself can have a # too. */
+export function parseSplashtag(value: string) {
+  const [, name, number] = /^(.{1,32})#([0-9a-z]{1,32})$/iu.exec(value.trim()) ?? []
+  return name ? { name, number } : null
+}
+
+/** An optional name in the game. */
+export const splashtag: Check = (value) =>
+  value.trim() === "" || parseSplashtag(value)
+    ? undefined
+    : "Enter your name and number, like Kelp#1234."
+
 /** Runs one check per field and keeps only the problems. */
 export function check<Name extends string>(
   values: Record<Name, string>,

@@ -14,7 +14,7 @@ import {
 } from '../catalog/catalog.js';
 import type { Database } from '../database/database.js';
 import { battles, users } from '../database/schema.js';
-import { owners } from '../splashtags/splashtags.service.js';
+import { claimant, owners } from '../splashtags/splashtags.service.js';
 
 export const dimensions = ['weapon', 'stage', 'rule', 'lobby'] as const;
 export type Dimension = (typeof dimensions)[number];
@@ -353,8 +353,11 @@ export class StatsService {
       select met.name, met.number, met.battles, met.wins, met.losses,
         round(100.0 * met.wins / nullif(met.wins + met.losses, 0), 1)::float8 as "winRate",
         to_char(met.last_played_at at time zone 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS"Z"') as "lastPlayedAt",
-        (select owner.handle from ${owners(tag)} and owner.is_public
-          order by mine.created_at limit 1) as "handle"
+        coalesce(
+          (select owner.handle from ${owners(tag)} and owner.is_public
+            order by mine.created_at limit 1),
+          (select claimant.handle from ${claimant(tag)})
+        ) as "handle"
       from met
       order by met.battles desc, met.last_played_at desc
     `);

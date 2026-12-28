@@ -17,7 +17,13 @@ import { Textarea } from "@/components/ui/textarea"
 import { useRefresh } from "@/hooks/use-api"
 import { useForm } from "@/hooks/use-form"
 import { type Me, updateProfile } from "@/lib/api"
-import { check, handle, required } from "@/lib/validation"
+import {
+  check,
+  handle,
+  parseSplashtag,
+  required,
+  splashtag,
+} from "@/lib/validation"
 
 const BIO_LENGTH = 160
 
@@ -25,17 +31,19 @@ export function ProfileForm({ me }: { me: Me }) {
   const [bio, setBio] = React.useState(me.bio ?? "")
   const { refresh } = useRefresh()
   const { errors, failure, pending, formProps } = useForm<
-    "displayName" | "handle" | "bio"
+    "displayName" | "handle" | "splashtag" | "bio"
   >({
     validate: (values) =>
       check(values, {
         displayName: required("Enter the name you want to show."),
         handle,
+        splashtag,
       }),
-    submit: async ({ displayName, handle, bio }) => {
+    submit: async ({ displayName, handle, splashtag, bio }) => {
       await updateProfile({
         displayName: displayName.trim(),
         handle: handle.trim(),
+        splashtag: parseSplashtag(splashtag),
         bio: bio.trim() || null,
       })
       await refresh()
@@ -70,6 +78,20 @@ export function ProfileForm({ me }: { me: Me }) {
             hint="Changing it changes your player link."
             defaultValue={me.handle}
             error={errors.handle}
+          />
+          <TextField
+            name="splashtag"
+            label="Name in the game"
+            hint="Links your profile in battles that other players upload. Your number is on your Splashtag in the game."
+            placeholder="Kelp#1234"
+            defaultValue={
+              me.splashtag ? `${me.splashtag.name}#${me.splashtag.number}` : ""
+            }
+            autoComplete="off"
+            autoCapitalize="off"
+            spellCheck={false}
+            maxLength={65}
+            error={errors.splashtag}
           />
         </div>
         <Field>
