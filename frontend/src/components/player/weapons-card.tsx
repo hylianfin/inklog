@@ -33,7 +33,7 @@ export function WeaponsCard({
     <Card className={cn("md:pb-6.5", className)}>
       <CardContent>
         <CardTitle>Weapons</CardTitle>
-        <ul className="mt-4 grid grid-cols-[repeat(auto-fit,minmax(180px,1fr))] gap-x-7 gap-y-5">
+        <ul className="mt-4 grid grid-cols-[repeat(auto-fit,minmax(180px,1fr))] gap-x-5 gap-y-5">
           {weapons.slice(0, SHOWN).map((weapon) => (
             <li key={weapon.key}>
               <GameIcon
@@ -49,8 +49,10 @@ export function WeaponsCard({
                   (weapon.winRate ?? 0) >= 50 ? "bg-win" : undefined
                 }
               >
-                <ProgressLabel>{weapon.name}</ProgressLabel>
-                <ProgressValue />
+                <ProgressLabel className="min-w-0 flex-1 truncate text-[0.9375rem]">
+                  {weapon.name}
+                </ProgressLabel>
+                <ProgressValue className="text-[0.9375rem]" />
               </Progress>
               <p className="mt-1 text-sm text-muted-foreground">
                 {count(weapon.battles, "battle", "battles")}
