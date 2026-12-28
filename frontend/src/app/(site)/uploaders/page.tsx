@@ -4,7 +4,7 @@ import Link from "next/link";
 import { PageMain } from "@/components/page-main";
 import { Card, CardContent, CardTitle } from "@/components/ui/card";
 import { Code } from "@/components/uploaders/code";
-import { uploaders } from "@/lib/nav";
+import { download, uploaders } from "@/lib/nav";
 
 export const metadata: Metadata = {
   title: uploaders.label,
@@ -49,6 +49,13 @@ export default function UploadersPage() {
       description="An uploader app reads your battles from Nintendo’s app and sends them to Inklog. Apps made for stat.ink work here too."
     >
       <div className="grid max-w-190 gap-3 md:gap-4">
+        <Section title="The easy way">
+          <p>
+            <Link href={download.href}>Inklog’s own app</Link> does all of this
+            for you, on Mac and Windows. The rest of this page is for people who
+            would rather use s3s.
+          </p>
+        </Section>
         <Section title="Before you start">
           <p>
             This guide is for s3s, a free app you run on your computer. You need
