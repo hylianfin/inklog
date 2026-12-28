@@ -108,7 +108,9 @@ describe('Uploaders (e2e)', () => {
   it('saves a shift once, and answers like stat.ink does', async () => {
     const shift = s3sShift();
     const first = await send('salmon', shift).expect(201);
-    expect(first.headers.location).toBe('http://localhost:3000/salmon-run');
+    expect(first.headers.location).toBe(
+      `http://localhost:3000/salmon-run/${first.body.id}`,
+    );
     expect(first.body.created_at.time).toBeCloseTo(Date.now() / 1000, -1);
     const again = await send('salmon', shift).expect(201);
     expect(again.body).toEqual(first.body);
@@ -132,6 +134,73 @@ describe('Uploaders (e2e)', () => {
     });
     // Nothing about who else was there.
     expect(JSON.stringify(list.body)).not.toContain('Bravo');
+  });
+
+  it('shows one shift, with names only for whoever uploaded it', async () => {
+    const { body: saved } = await send(
+      'salmon',
+      s3sShift({ private_note: 'Bring a charger', start_at: 1796030000 }),
+    ).expect(201);
+    const show = async (as?: string) => {
+      const asked = app.http().get(`/api/v1/shifts/${saved.id}`);
+      return (await (as ? asked.set('Cookie', as) : asked).expect(200)).body;
+    };
+
+    const own = await show(cookie);
+    expect(own).toMatchObject({
+      player: { handle: 'worker' },
+      stage: { name: 'Spawning Grounds' },
+      jobPoints: 600,
+      scales: { gold: 0, silver: 1, bronze: 2 },
+      titleBefore: { name: 'Profreshional +1' },
+      titleExpBefore: 400,
+      privateNote: 'Bring a charger',
+    });
+    expect(own.eggs).toEqual([
+      { quota: 21, delivered: 33 },
+      { quota: 23, delivered: 40 },
+      { quota: 25, delivered: 47 },
+    ]);
+    // The fourth is the king's.
+    expect(own.waves).toHaveLength(4);
+    expect(own.waves[1]).toEqual({
+      tide: 'high',
+      event: { key: 'rush', name: 'Rush' },
+      quota: 23,
+      delivered: 40,
+      appearances: 60,
+      dangerRate: null,
+      specials: [{ key: 'jetpack', name: 'Inkjet', uses: 1 }],
+    });
+    expect(own.bosses[0]).toEqual({
+      key: 'bakudan',
+      name: 'Steelhead',
+      appearances: 5,
+      defeated: 5,
+      defeatedByPlayer: 2,
+    });
+    expect(own.players[1]).toMatchObject({
+      isMe: false,
+      name: 'Bravo',
+      special: { name: 'Inkjet' },
+      goldenEggs: 30,
+    });
+    expect(own.players[0].weapons[0]).toEqual({
+      key: 'sshooter',
+      name: 'Splattershot',
+    });
+
+    for (const seen of [await show(), await show(other)]) {
+      expect(seen.players[0].name).toBe('Alpha');
+      expect(seen.players[1]).toMatchObject({ name: null, goldenEggs: 30 });
+      expect(JSON.stringify(seen)).not.toMatch(/Bravo|1002|Bring a/);
+    }
+    await app
+      .http()
+      .delete(`/api/v1/shifts/${saved.id}`)
+      .set('Cookie', cookie)
+      .expect(204);
+    await app.http().get(`/api/v1/shifts/${saved.id}`).expect(404);
   });
 
   it('knows a Big Run stage, a lost shift and a lost connection', async () => {
@@ -203,7 +272,11 @@ describe('Uploaders (e2e)', () => {
       .expect(200);
     await shifts().expect(403);
     await shifts('', other).expect(403);
-    await shifts('', cookie).expect(200);
+    const [mine] = (await shifts('', cookie).expect(200)).body.shifts;
+    const open = (as: string) =>
+      app.http().get(`/api/v1/shifts/${mine.id}`).set('Cookie', as);
+    await open(other).expect(404);
+    await open(cookie).expect(200);
   });
 
   it('tells an app whether its key works, and whose it is', async () => {

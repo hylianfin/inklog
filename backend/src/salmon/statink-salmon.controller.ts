@@ -35,7 +35,7 @@ export class StatinkSalmonController {
     }
     const shift = await this.salmon.insert(userId, data);
     const origin = this.config.get('WEB_ORIGIN', { infer: true });
-    const url = new URL('/salmon-run', origin).href;
+    const url = new URL(`/salmon-run/${shift.id}`, origin).href;
     response.status(201).location(url);
     return {
       id: shift.id,

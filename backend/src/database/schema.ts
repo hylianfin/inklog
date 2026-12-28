@@ -548,9 +548,40 @@ export interface ShiftDetails {
   jobScore?: number;
   jobRate?: number;
   jobBonus?: number;
-  waves: object[];
-  players: object[];
-  bosses?: Record<string, object | null>;
+  /** The one with the king comes last, without a quota. */
+  waves: ShiftWave[];
+  players: ShiftPlayer[];
+  bosses?: Record<string, ShiftBoss | null>;
+}
+export interface ShiftWave {
+  tide?: 'low' | 'normal' | 'high';
+  event?: string;
+  golden_quota?: number;
+  golden_delivered?: number;
+  golden_appearances?: number;
+  danger_rate?: number;
+  /** How often each special was used. */
+  special_uses?: Record<string, number>;
+}
+export interface ShiftPlayer {
+  me: boolean;
+  name?: string;
+  number?: string;
+  special?: string;
+  /** One for each wave. Null for a random one. */
+  weapons?: (string | null)[];
+  golden_eggs?: number;
+  golden_assist?: number;
+  power_eggs?: number;
+  rescue?: number;
+  rescued?: number;
+  defeat_boss?: number;
+  disconnected: boolean;
+}
+export interface ShiftBoss {
+  appearances: number;
+  defeated: number;
+  defeated_by_me: number;
 }
 
 export const salmonShifts = inklog.table(

@@ -34,6 +34,15 @@ export class SalmonController {
     return this.salmon.list(player.id, query);
   }
 
+  @Authenticate({ optional: true })
+  @Get('shifts/:id')
+  findOne(
+    @Param('id', ParseUUIDPipe) id: string,
+    @CurrentUser() viewer: User | null,
+  ) {
+    return this.salmon.findOne(id, viewer?.id ?? null);
+  }
+
   @Delete('shifts/:id')
   @HttpCode(204)
   remove(

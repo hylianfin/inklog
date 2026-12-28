@@ -1,11 +1,19 @@
 import { randomUUID } from 'node:crypto';
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { InjectDrizzle } from '@nestjs/drizzle';
-import { and, desc, eq, isNotNull, lt, or, sql } from 'drizzle-orm';
+import { and, desc, eq, getColumns, isNotNull, lt, or, sql } from 'drizzle-orm';
 import { z } from 'zod';
 import type { Database } from '../database/database.js';
-import { salmonShifts, type SalmonShift } from '../database/schema.js';
-import { salmonNamed } from './salmon-catalog.js';
+import {
+  salmonShifts,
+  users,
+  type SalmonShift,
+  type ShiftDetails,
+  type ShiftPlayer,
+  type ShiftWave,
+} from '../database/schema.js';
+import { PlayersService } from '../players/players.service.js';
+import { salmonKey, salmonNamed, type SalmonKind } from './salmon-catalog.js';
 import type { ParsedShift } from './salmon-input.js';
 
 export const shiftListSchema = z.object({
@@ -25,7 +33,10 @@ export type ShiftListQuery = z.infer<typeof shiftListSchema>;
 
 @Injectable()
 export class SalmonService {
-  constructor(@InjectDrizzle() private readonly db: Database) {}
+  constructor(
+    @InjectDrizzle() private readonly db: Database,
+    private readonly players: PlayersService,
+  ) {}
 
   /** Saves a shift. Sending it again returns the one already saved. */
   async insert(userId: string, shift: ParsedShift): Promise<SalmonShift> {
@@ -126,6 +137,43 @@ export class SalmonService {
     };
   }
 
+  /** Everything about one shift. */
+  async findOne(id: string, viewerId: string | null) {
+    const [row] = await this.db
+      .select({ shift: getColumns(salmonShifts), owner: getColumns(users) })
+      .from(salmonShifts)
+      .innerJoin(users, eq(users.id, salmonShifts.userId))
+      .where(eq(salmonShifts.id, id));
+    if (!row || !(await this.players.canView(row.owner, viewerId))) {
+      throw new NotFoundException('No such shift');
+    }
+    const { shift, owner } = row;
+    const { details } = shift;
+    const isOwner = owner.id === viewerId;
+    return {
+      ...toShiftView(shift),
+      player: {
+        handle: owner.handle,
+        displayName: owner.displayName,
+        avatarUrl: owner.avatarUrl,
+      },
+      endedAt: shift.endedAt,
+      waves: details.waves.map(toWaveView),
+      players: details.players.map((player) => toPlayerView(player, isOwner)),
+      bosses: bossViews(details),
+      failReason: details.failReason ?? null,
+      titleBefore: known('titles', details.titleBefore),
+      titleExpBefore: details.titleExpBefore ?? null,
+      scales: {
+        gold: details.goldScales ?? null,
+        silver: details.silverScales ?? null,
+        bronze: details.bronzeScales ?? null,
+      },
+      jobPoints: details.jobPoints ?? null,
+      ...(isOwner && { privateNote: shift.privateNote }),
+    };
+  }
+
   async remove(id: string, userId: string): Promise<void> {
     const removed = await this.db
       .delete(salmonShifts)
@@ -136,6 +184,62 @@ export class SalmonService {
     }
   }
 }
+
+/** Uploaders name things in different ways, which `details` keeps. */
+const known = (kind: SalmonKind, key: string | null | undefined) =>
+  salmonNamed(kind, key ? salmonKey(kind, key) : null);
+
+const toWaveView = (wave: ShiftWave) => ({
+  tide: wave.tide ?? null,
+  event: known('events', wave.event),
+  /** Null in the one with the king. */
+  quota: wave.golden_quota ?? null,
+  delivered: wave.golden_delivered ?? null,
+  appearances: wave.golden_appearances ?? null,
+  /** Only Eggstra Work has one for each wave. */
+  dangerRate: wave.danger_rate ?? null,
+  specials: Object.entries(wave.special_uses ?? {}).map(([key, uses]) => ({
+    ...known('specials', key)!,
+    uses,
+  })),
+});
+
+/** The ones there were most of come first. */
+const bossViews = ({ bosses }: ShiftDetails) =>
+  Object.entries(bosses ?? {})
+    .flatMap(([key, boss]) =>
+      boss
+        ? {
+            ...known('bosses', key)!,
+            appearances: boss.appearances,
+            defeated: boss.defeated,
+            defeatedByPlayer: boss.defeated_by_me,
+          }
+        : [],
+    )
+    .sort(
+      (a, b) => b.appearances - a.appearances || a.name.localeCompare(b.name),
+    );
+
+/** As in battles, only whoever uploaded a shift sees who was in it with them. */
+const toPlayerView = (player: ShiftPlayer, isOwner: boolean) => {
+  const showName = isOwner || player.me;
+  return {
+    isMe: player.me,
+    name: (showName && player.name) || null,
+    number: (showName && player.number) || null,
+    special: known('specials', player.special),
+    /** One for each wave. Null for a random one. */
+    weapons: (player.weapons ?? []).map((key) => known('weapons', key)),
+    goldenEggs: player.golden_eggs ?? null,
+    goldenAssist: player.golden_assist ?? null,
+    powerEggs: player.power_eggs ?? null,
+    rescues: player.rescue ?? null,
+    rescued: player.rescued ?? null,
+    bossesDefeated: player.defeat_boss ?? null,
+    disconnected: player.disconnected,
+  };
+};
 
 /** What anyone may see: nothing about the teammates, and no private note. */
 const toShiftView = (shift: SalmonShift) => ({
@@ -160,6 +264,13 @@ const toShiftView = (shift: SalmonShift) => ({
   bossesDefeated: shift.bossesDefeated,
   teamGoldenEggs: shift.teamGoldenEggs,
   teamPowerEggs: shift.teamPowerEggs,
+  /** How the golden eggs came in, without the wave of the king. */
+  eggs: shift.details.waves
+    .slice(0, shift.isEggstraWork ? 5 : 3)
+    .map((wave) => ({
+      quota: wave.golden_quota ?? null,
+      delivered: wave.golden_delivered ?? null,
+    })),
   note: shift.note,
   playedAt: shift.playedAt,
 });
