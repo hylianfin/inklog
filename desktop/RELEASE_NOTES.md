@@ -1,4 +1,4 @@
-Inklog is a fan-made app and isn't supported by Nintendo. You use it at your own risk, and we aren't responsible if Nintendo suspends or bans your account. If you're not sure how to use it, please don't.
+**Before you sign in:** Inklog gets your battles from Nintendo with help from [nxapi](https://github.com/samuelthomas2774/nxapi-znca-api), a non-Nintendo service. It never receives your password, and the app asks for your agreement first. Nintendo doesn't support this, so you use it at your own risk, and we aren't responsible for suspensions or bans. Not comfortable with that, or not sure how it works? You can [log battles by hand](https://inklog-app.vercel.app/battles/new) instead.
 
 Inklog saves your Splatoon 3 battles and Salmon Run shifts from SplatNet 3 and sends them to
 [Inklog](https://inklog-app.vercel.app).
@@ -30,4 +30,4 @@ The app isn't signed with a paid Apple or Microsoft certificate, so your compute
 - The Windows version passes its automatic tests, but it hasn't been tried with a real account yet.
 - Inklog isn't affiliated with Nintendo.
 
-Inklog is a fan-made app and isn't supported by Nintendo. You use it at your own risk, and we aren't responsible if Nintendo suspends or bans your account. If you're not sure how to use it, please don't.
+**Before you sign in:** Inklog gets your battles from Nintendo with help from [nxapi](https://github.com/samuelthomas2774/nxapi-znca-api), a non-Nintendo service. It never receives your password, and the app asks for your agreement first. Nintendo doesn't support this, so you use it at your own risk, and we aren't responsible for suspensions or bans. Not comfortable with that, or not sure how it works? You can [log battles by hand](https://inklog-app.vercel.app/battles/new) instead.
