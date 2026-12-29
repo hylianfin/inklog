@@ -1,5 +1,4 @@
-> **Use this app at your own risk.** It's unofficial, and Nintendo doesn't support it. Nintendo could suspend or ban your
-> account for using it, and we aren't responsible if that happens. If you don't know how to use it, don't use it.
+Inklog is a fan-made app and isn't supported by Nintendo. You use it at your own risk, and we aren't responsible if Nintendo suspends or bans your account. If you're not sure how to use it, please don't.
 
 Inklog saves your Splatoon 3 battles and Salmon Run shifts from SplatNet 3 and sends them to
 [Inklog](https://inklog-app.vercel.app).
@@ -31,5 +30,4 @@ The app isn't signed with a paid Apple or Microsoft certificate, so your compute
 - The Windows version passes its automatic tests, but it hasn't been tried with a real account yet.
 - Inklog isn't affiliated with Nintendo.
 
-> **Use this app at your own risk.** It's unofficial, and Nintendo doesn't support it. Nintendo could suspend or ban your
-> account for using it, and we aren't responsible if that happens. If you don't know how to use it, don't use it.
+Inklog is a fan-made app and isn't supported by Nintendo. You use it at your own risk, and we aren't responsible if Nintendo suspends or bans your account. If you're not sure how to use it, please don't.
