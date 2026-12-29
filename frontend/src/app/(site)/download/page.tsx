@@ -4,6 +4,7 @@ import Link from "next/link";
 import { PlusIcon } from "lucide-react";
 
 import { DownloadButtons } from "@/components/download/download-buttons";
+import { RiskWarning } from "@/components/download/risk-warning";
 import { latestDesktopApp } from "@/lib/desktop-app";
 import { download, github, uploaders } from "@/lib/nav";
 
@@ -110,6 +111,7 @@ export default async function DownloadPage() {
           Leave the app open, and every battle and Salmon Run shift lands on
           Inklog by itself.
         </p>
+        <RiskWarning className="mx-auto mt-6 max-w-150" />
         <DownloadButtons app={app} />
       </div>
 
@@ -167,6 +169,8 @@ export default async function DownloadPage() {
           </details>
         ))}
       </div>
+
+      <RiskWarning className="mt-10" />
     </main>
   );
 }
